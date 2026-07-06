@@ -26,7 +26,8 @@ export default function EditPage({
   printMultiple,
   clearSearch,
   searchCriteria,
-  onChangeCriteria
+  onChangeCriteria,
+  proveedores
 }) {
   const { selectedProducts } = useContext(SelectedIds);
   const isAllSelected = productos.length > 0 && productos.every(p => selectedProducts.some(sel => sel.id == p.id));
@@ -134,27 +135,51 @@ export default function EditPage({
     <div className="edit-page">
       <div className="searchBar">
         <div className="position-relative flex-grow-1" style={{ minWidth: "200px" }} ref={menuRef}>
-          <input
-            ref={searchInputRef}
-            value={searchTerm}
-            onChange={searchCode}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
+          {searchCriteria === "proveedor" ? (
+            <select
+              value={searchTerm}
+              onChange={searchCode}
+              className="search-input w-100"
+              style={{ 
+                paddingRight: "75px",
+                height: "44px",
+                borderRadius: "8px",
+                border: "1px solid var(--white-black)",
+                background: "var(--bg-contenedores)",
+                color: "var(--font-color)",
+                outline: "none"
+              }}
+            >
+              <option value="">Seleccionar Proveedor...</option>
+              {proveedores && proveedores.map((prov) => (
+                <option key={prov.id} value={prov.id}>
+                  {prov.nombre}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <input
+              ref={searchInputRef}
+              value={searchTerm}
+              onChange={searchCode}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                }
+              }}
+              className="search-input w-100"
+              placeholder={
+                searchCriteria === "articulo"
+                  ? "Buscar por Nombre..."
+                  : searchCriteria === "categoria"
+                  ? "Buscar por Categoría..."
+                  : searchCriteria === "codigo"
+                  ? "Buscar por Código..."
+                  : "Buscar por Código, Nombre o Categoría..."
               }
-            }}
-            className="search-input w-100"
-            placeholder={
-              searchCriteria === "articulo"
-                ? "Buscar por Nombre..."
-                : searchCriteria === "categoria"
-                ? "Buscar por Categoría..."
-                : searchCriteria === "codigo"
-                ? "Buscar por Código..."
-                : "Buscar por Código, Nombre o Categoría..."
-            }
-            style={{ paddingRight: "75px" }}
-          />
+              style={{ paddingRight: "75px" }}
+            />
+          )}
           <button
             type="button"
             onClick={() => setShowMenu(!showMenu)}
@@ -339,6 +364,35 @@ export default function EditPage({
                 </span>
                 <span>Categoría</span>
               </label>
+              <label 
+                className={`win-menu-item ${searchCriteria === "proveedor" ? "active" : ""}`}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  padding: "8px 12px",
+                  cursor: "pointer",
+                  fontSize: "0.9rem",
+                  margin: "0",
+                  transition: "background 0.15s"
+                }}
+              >
+                <input 
+                  type="radio" 
+                  name="searchCriteria" 
+                  value="proveedor" 
+                  checked={searchCriteria === "proveedor"} 
+                  onChange={() => {
+                    onChangeCriteria("proveedor");
+                    setShowMenu(false);
+                  }}
+                  style={{ display: "none" }}
+                />
+                <span className="menu-check-icon" style={{ width: "16px", display: "inline-flex", justifyContent: "center" }}>
+                  {searchCriteria === "proveedor" && <i className="fa-solid fa-check" style={{ color: "#f59e0b" }}></i>}
+                </span>
+                <span>Proveedor</span>
+              </label>
             </div>
           )}
         </div>
@@ -369,6 +423,7 @@ export default function EditPage({
           <span className="header-item">Código</span>
           <span className="header-item">Nombre</span>
           <span className="header-item categoria">Categoría</span>
+          <span className="header-item proveedor">Proveedor</span>
           <span className="header-item">Precio</span>
           <span className="header-item stock">Stock</span>
           <span className="header-item">Acciones</span>

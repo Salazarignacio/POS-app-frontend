@@ -1,18 +1,27 @@
 import { Form, Button, Modal } from "react-bootstrap";
 import { useState, useEffect, useRef } from "react";
 import { getByCode } from "../api/ProductoService";
+import { getAllProv, create as createProv } from "../api/ProveedorService";
 import { Html5Qrcode } from "html5-qrcode";
 import { toast } from "react-hot-toast";
 import { playScanBeep } from "../reutilizable/sound";
 
 export default function CreatePageForm({ onSave, initialData }) {
+  const [proveedores, setProveedores] = useState([]);
   const [formData, setFormData] = useState({
     articulo: initialData?.articulo || "",
     categoria: initialData?.categoria || "",
     precio: initialData?.precio || "",
     stock: initialData?.stock || "",
     codigo: initialData?.codigo || "",
+    proveedorId: initialData?.proveedorId || "",
   });
+
+  useEffect(() => {
+    getAllProv()
+      .then((data) => setProveedores(data))
+      .catch((err) => console.error("Error al obtener proveedores:", err));
+  }, []);
   const [touched, setTouched] = useState({
     codigo: false,
     articulo: false,
@@ -22,6 +31,27 @@ export default function CreatePageForm({ onSave, initialData }) {
 
   const [isScanning, setIsScanning] = useState(false);
   const html5QrCodeRef = useRef(null);
+
+  const [showNewProvModal, setShowNewProvModal] = useState(false);
+  const [newProvNombre, setNewProvNombre] = useState("");
+
+  const handleSaveNewProv = async () => {
+    if (!newProvNombre.trim()) {
+      toast.error("El nombre del proveedor no puede estar vacío");
+      return;
+    }
+    try {
+      const nuevoProv = await createProv({ nombre: newProvNombre.trim() });
+      toast.success(`Proveedor "${nuevoProv.nombre}" creado`);
+      setProveedores((prev) => [...prev, nuevoProv]);
+      setFormData((prev) => ({ ...prev, proveedorId: String(nuevoProv.id) }));
+      setNewProvNombre("");
+      setShowNewProvModal(false);
+    } catch (err) {
+      console.error(err);
+      toast.error("Error al crear el proveedor");
+    }
+  };
 
   const startCameraScan = () => {
     setIsScanning(true);
@@ -160,6 +190,7 @@ export default function CreatePageForm({ onSave, initialData }) {
       categoria: formData.categoria.trim() || "",
       precio: formData.precio === "" ? 0 : formData.precio,
       stock: formData.stock === "" ? 0 : formData.stock,
+      proveedorId: formData.proveedorId === "" ? null : Number(formData.proveedorId),
     };
 
     onSave(dataToSend);
@@ -228,7 +259,7 @@ export default function CreatePageForm({ onSave, initialData }) {
             )}
           </Form.Group>
 
-          <Form.Group className="mb-0">
+          <Form.Group className="mb-3">
             <Form.Label className="fw-bold">Categoría</Form.Label>
             <Form.Control
               type="text"
@@ -238,6 +269,34 @@ export default function CreatePageForm({ onSave, initialData }) {
               placeholder="Opcional"
               className="input-soft"
             />
+          </Form.Group>
+
+          <Form.Group className="mb-0">
+            <Form.Label className="fw-bold">Proveedor</Form.Label>
+            <div className="d-flex gap-2">
+              <Form.Select
+                name="proveedorId"
+                value={formData.proveedorId}
+                onChange={handleChange}
+                className="input-soft flex-grow-1"
+              >
+                <option value="">Seleccione un proveedor (Opcional)</option>
+                {proveedores.map((prov) => (
+                  <option key={prov.id} value={prov.id}>
+                    {prov.nombre}
+                  </option>
+                ))}
+              </Form.Select>
+              <button
+                type="button"
+                className="btn-camera-scan-input"
+                onClick={() => setShowNewProvModal(true)}
+                title="Añadir nuevo proveedor"
+                style={{ padding: "0 12px", width: "46px", height: "46px", borderRadius: "12px" }}
+              >
+                <i className="fa-solid fa-plus"></i>
+              </button>
+            </div>
           </Form.Group>
         </div>
 
@@ -308,6 +367,40 @@ export default function CreatePageForm({ onSave, initialData }) {
           <button className="btn-cancel" onClick={stopCameraScan} style={{ height: "40px", width: "120px" }}>
             Cancelar
           </button>
+        </Modal.Footer>
+      </Modal>
+
+      {/* MODAL PARA AGREGAR NUEVO PROVEEDOR */}
+      <Modal show={showNewProvModal} onHide={() => setShowNewProvModal(false)} centered size="sm">
+        <Modal.Header closeButton style={{ background: "var(--bg-contenedores)", color: "var(--font-color)", borderBottom: "1px solid var(--hover-color)" }}>
+          <Modal.Title style={{ fontSize: "1.1rem" }}>Nuevo Proveedor</Modal.Title>
+        </Modal.Header>
+        <Modal.Body style={{ background: "var(--bg-contenedores)", color: "var(--font-color)", padding: "15px" }}>
+          <Form.Group>
+            <Form.Label className="fw-bold">Nombre del Proveedor</Form.Label>
+            <Form.Control
+              type="text"
+              placeholder="Ej: Arcor"
+              value={newProvNombre}
+              onChange={(e) => setNewProvNombre(e.target.value)}
+              className="input-soft"
+              autoFocus
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleSaveNewProv();
+                }
+              }}
+            />
+          </Form.Group>
+        </Modal.Body>
+        <Modal.Footer style={{ background: "var(--bg-contenedores)", borderTop: "1px solid var(--hover-color)", padding: "10px" }}>
+          <Button variant="secondary" onClick={() => setShowNewProvModal(false)} className="btn-cancel" style={{ height: "35px", fontSize: "0.85rem" }}>
+            Cancelar
+          </Button>
+          <Button variant="primary" onClick={handleSaveNewProv} className="btn-mas" style={{ height: "35px", fontSize: "0.85rem" }}>
+            Guardar
+          </Button>
         </Modal.Footer>
       </Modal>
     </>

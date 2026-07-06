@@ -2334,17 +2334,23 @@ body.dark .input-soft:focus {
 
 /* Ocultar en móviles y tablets de forma predeterminada */
 .productos-header span.categoria, .producto-row span.categoria,
-.productos-header span.stock, .producto-row span.stock {
+.productos-header span.stock, .producto-row span.stock,
+.productos-header span.proveedor, .producto-row span.proveedor {
   display: none !important;
+}
+
+.producto-row span.proveedor {
+  color: var(--font-color);
 }
 
 /* Mostrar únicamente en vista escritorio (> 900px) */
 @media (min-width: 901px) {
   .productos-header, .producto-row {
-    grid-template-columns: 0.3fr 1.2fr 2.5fr 1.2fr 1fr 1fr auto !important;
+    grid-template-columns: 0.3fr 1.2fr 2fr 1.2fr 1.2fr 1fr 1fr auto !important;
   }
   .productos-header span.categoria, .producto-row span.categoria,
-  .productos-header span.stock, .producto-row span.stock {
+  .productos-header span.stock, .producto-row span.stock,
+  .productos-header span.proveedor, .producto-row span.proveedor {
     display: block !important;
   }
 }

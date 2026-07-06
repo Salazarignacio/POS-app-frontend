@@ -1,4 +1,5 @@
 import { getAll, getByCode, filterProducts } from "../api/ProductoService";
+import { getAllProv } from "../api/ProveedorService";
 import { useState, useEffect, useContext } from "react";   
 import EditPage from "../pages/EditPage";
 import { ProductContext } from "../context/ProductContext";
@@ -14,6 +15,7 @@ export default function EditComponent() {
 
   const [searchTerm, setSearchTerm] = useState("");
   const [searchCriteria, setSearchCriteria] = useState("todos");
+  const [proveedores, setProveedores] = useState([]);
 
   const [smartCreateData, setSmartCreateData] = useState(null);
   const [showSmartModal, setShowSmartModal] = useState(false);
@@ -29,6 +31,16 @@ export default function EditComponent() {
   }, []);
 
   useEffect(() => {
+    getAllProv()
+      .then((data) => {
+        setProveedores(data || []);
+      })
+      .catch((err) => {
+        console.error("Error al obtener proveedores:", err);
+      });
+  }, []);
+
+  useEffect(() => {
     const delayDebounceFn = setTimeout(() => {
       setLoading(true);
 
@@ -40,7 +52,8 @@ export default function EditComponent() {
           const params = {
             articulo: searchCriteria === "articulo" ? searchTerm : "",
             categoria: searchCriteria === "categoria" ? searchTerm : "",
-            codigo: searchCriteria === "codigo" ? searchTerm : ""
+            codigo: searchCriteria === "codigo" ? searchTerm : "",
+            proveedorId: searchCriteria === "proveedor" ? searchTerm : ""
           };
           request = filterProducts(params);
         }
@@ -118,7 +131,11 @@ export default function EditComponent() {
         printMultiple={handlePrintMultiple}
         clearSearch={clearSearch}
         searchCriteria={searchCriteria}
-        onChangeCriteria={(criteria) => setSearchCriteria(criteria)}
+        onChangeCriteria={(criteria) => {
+          setSearchCriteria(criteria);
+          setSearchTerm("");
+        }}
+        proveedores={proveedores}
       />
     </div>
   );

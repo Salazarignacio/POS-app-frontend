@@ -74,12 +74,13 @@ export async function getByCode(code) {
   }
 }
 
-export async function filterProducts({ articulo, categoria, codigo } = {}) {
+export async function filterProducts({ articulo, categoria, codigo, proveedorId } = {}) {
   try {
     const params = new URLSearchParams();
     if (articulo) params.append("articulo", articulo);
     if (categoria) params.append("categoria", categoria);
     if (codigo) params.append("codigo", codigo);
+    if (proveedorId) params.append("proveedorId", proveedorId);
 
     const res = await fetch(`${BASE_URL}/filtrar?${params.toString()}`);
     if (!res.ok) {
