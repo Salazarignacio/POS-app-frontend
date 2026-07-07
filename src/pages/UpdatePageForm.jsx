@@ -1,7 +1,8 @@
 import { Form, Button, Modal } from "react-bootstrap";
 import { useState, useEffect, useRef } from "react";
 import { getByCode } from "../api/ProductoService";
-import { getAllProv, create as createProv } from "../api/ProveedorService";
+import { getAllProv, create as createProv, update as updateProv, destroy as destroyProv } from "../api/ProveedorService";
+
 import { Html5Qrcode } from "html5-qrcode";
 import { toast } from "react-hot-toast";
 import { playScanBeep } from "../reutilizable/sound";
@@ -37,6 +38,9 @@ export default function UpdatePageForm({ updateFn, producto, isMultiple }) {
   const [showNewProvModal, setShowNewProvModal] = useState(false);
   const [newProvNombre, setNewProvNombre] = useState("");
 
+  const [showEditProvModal, setShowEditProvModal] = useState(false);
+  const [editProvNombre, setEditProvNombre] = useState("");
+
   const handleSaveNewProv = async () => {
     if (!newProvNombre.trim()) {
       toast.error("El nombre del proveedor no puede estar vacío");
@@ -54,6 +58,59 @@ export default function UpdatePageForm({ updateFn, producto, isMultiple }) {
       toast.error("Error al crear el proveedor");
     }
   };
+
+  const handleEditProv = () => {
+    const selectedProv = proveedores.find(p => String(p.id) === String(formData.proveedorId));
+    if (selectedProv) {
+      setEditProvNombre(selectedProv.nombre);
+      setShowEditProvModal(true);
+    }
+  };
+
+  const handleSaveEditProv = async () => {
+    if (!editProvNombre.trim()) {
+      toast.error("El nombre del proveedor no puede estar vacío");
+      return;
+    }
+    try {
+      const selectedId = Number(formData.proveedorId);
+      const res = await updateProv(selectedId, { nombre: editProvNombre.trim() });
+      if (!res.ok) {
+        throw new Error("No se pudo actualizar el proveedor");
+      }
+      toast.success("Proveedor actualizado con éxito");
+      
+      setProveedores((prev) =>
+        prev.map((p) =>
+          p.id === selectedId ? { ...p, nombre: editProvNombre.trim() } : p
+        )
+      );
+      setShowEditProvModal(false);
+    } catch (err) {
+      console.error(err);
+      toast.error("Error al actualizar el proveedor");
+    }
+  };
+
+  const handleDeleteProv = async () => {
+    const selectedProv = proveedores.find(p => String(p.id) === String(formData.proveedorId));
+    if (!selectedProv) return;
+    
+    if (window.confirm(`¿Estás seguro de que deseas eliminar al proveedor "${selectedProv.nombre}"? Los productos asociados quedarán sin proveedor (null).`)) {
+      try {
+        const selectedId = Number(formData.proveedorId);
+        await destroyProv(selectedId);
+        toast.success(`Proveedor "${selectedProv.nombre}" eliminado`);
+        
+        setProveedores((prev) => prev.filter((p) => p.id !== selectedId));
+        setFormData((prev) => ({ ...prev, proveedorId: "" }));
+      } catch (err) {
+        console.error(err);
+        toast.error("Error al eliminar el proveedor");
+      }
+    }
+  };
+
 
   const startCameraScan = () => {
     setIsScanning(true);
@@ -350,6 +407,28 @@ export default function UpdatePageForm({ updateFn, producto, isMultiple }) {
                   </option>
                 ))}
               </Form.Select>
+              {formData.proveedorId && (
+                <>
+                  <button
+                    type="button"
+                    className="btn-camera-scan-input text-warning"
+                    onClick={handleEditProv}
+                    title="Editar proveedor seleccionado"
+                    style={{ padding: "0 12px", width: "46px", height: "46px", borderRadius: "12px", border: "1px solid var(--hover-color)" }}
+                  >
+                    <i className="fa-solid fa-pen"></i>
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-camera-scan-input text-danger"
+                    onClick={handleDeleteProv}
+                    title="Eliminar proveedor seleccionado"
+                    style={{ padding: "0 12px", width: "46px", height: "46px", borderRadius: "12px", border: "1px solid var(--hover-color)" }}
+                  >
+                    <i className="fa-solid fa-trash-can"></i>
+                  </button>
+                </>
+              )}
               <button
                 type="button"
                 className="btn-camera-scan-input"
@@ -508,6 +587,40 @@ export default function UpdatePageForm({ updateFn, producto, isMultiple }) {
             Cancelar
           </Button>
           <Button variant="primary" onClick={handleSaveNewProv} className="btn-mas" style={{ height: "35px", fontSize: "0.85rem" }}>
+            Guardar
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      {/* MODAL PARA EDITAR PROVEEDOR EXISTENTE */}
+      <Modal show={showEditProvModal} onHide={() => setShowEditProvModal(false)} centered size="sm">
+        <Modal.Header closeButton style={{ background: "var(--bg-contenedores)", color: "var(--font-color)", borderBottom: "1px solid var(--hover-color)" }}>
+          <Modal.Title style={{ fontSize: "1.1rem" }}>Editar Proveedor</Modal.Title>
+        </Modal.Header>
+        <Modal.Body style={{ background: "var(--bg-contenedores)", color: "var(--font-color)", padding: "15px" }}>
+          <Form.Group>
+            <Form.Label className="fw-bold">Nombre del Proveedor</Form.Label>
+            <Form.Control
+              type="text"
+              placeholder="Ej: Arcor"
+              value={editProvNombre}
+              onChange={(e) => setEditProvNombre(e.target.value)}
+              className="input-soft"
+              autoFocus
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleSaveEditProv();
+                }
+              }}
+            />
+          </Form.Group>
+        </Modal.Body>
+        <Modal.Footer style={{ background: "var(--bg-contenedores)", borderTop: "1px solid var(--hover-color)", padding: "10px" }}>
+          <Button variant="secondary" onClick={() => setShowEditProvModal(false)} className="btn-cancel" style={{ height: "35px", fontSize: "0.85rem" }}>
+            Cancelar
+          </Button>
+          <Button variant="primary" onClick={handleSaveEditProv} className="btn-mas" style={{ height: "35px", fontSize: "0.85rem" }}>
             Guardar
           </Button>
         </Modal.Footer>
