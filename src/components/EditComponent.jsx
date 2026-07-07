@@ -31,14 +31,20 @@ export default function EditComponent() {
   }, []);
 
   useEffect(() => {
-    getAllProv()
-      .then((data) => {
-        setProveedores(data || []);
-      })
-      .catch((err) => {
-        console.error("Error al obtener proveedores:", err);
-      });
+    const fetchProv = () => {
+      getAllProv()
+        .then((data) => {
+          setProveedores(data || []);
+        })
+        .catch((err) => {
+          console.error("Error al obtener proveedores:", err);
+        });
+    };
+    fetchProv();
+    window.addEventListener('proveedores-updated', fetchProv);
+    return () => window.removeEventListener('proveedores-updated', fetchProv);
   }, []);
+
 
   useEffect(() => {
     const delayDebounceFn = setTimeout(() => {

@@ -4,7 +4,9 @@ import { toast } from 'react-hot-toast';
 import { Spinner, Modal } from 'react-bootstrap';
 import { ProductContext } from '../context/ProductContext';
 import { update, getAll, create, destroy } from '../api/ProductoService';
+import { getAllProv, create as createProv, update as updateProv, destroy as destroyProv } from '../api/ProveedorService';
 import ModalCreate from './ModalCreate';
+
 
 export default function GlobalAiChat() {
   const [isOpen, setIsOpen] = useState(false);
@@ -230,16 +232,17 @@ export default function GlobalAiChat() {
             const filtered = isAll ? productos : productos.filter(p => 
               (p.articulo && p.articulo.toLowerCase().includes(params.filter.toLowerCase())) ||
               (p.categoria && p.categoria.toLowerCase().includes(params.filter.toLowerCase())) ||
-              (p.codigo && p.codigo.toLowerCase() === params.filter.toLowerCase())
+              (p.codigo && p.codigo.toLowerCase() === params.filter.toLowerCase()) ||
+              (p.proveedorNombre && p.proveedorNombre.toLowerCase().includes(params.filter.toLowerCase()))
             );
 
             if (filtered.length === 0) {
               toast.error(`No encontré productos con "${params.filter}"`);
             } else {
               let message = "";
-              if (action === 'update_price') message = `Â¿Actualizar ${filtered.length} productos con un factor de ${params.percentage}?`;
-              else if (action === 'set_price') message = `Â¿Fijar el precio en $${params.price} para ${filtered.length} productos?`;
-              else if (action === 'update_stock') message = params.type === 'set' ? `Â¿Poner stock en ${params.value}?` : `Â¿Sumar ${params.value} al stock?`;
+              if (action === 'update_price') message = `¿Actualizar ${filtered.length} productos con un factor de ${params.percentage}?`;
+              else if (action === 'set_price') message = `¿Fijar el precio en $${params.price} para ${filtered.length} productos?`;
+              else if (action === 'update_stock') message = params.type === 'set' ? `¿Poner stock en ${params.value}?` : `¿Sumar ${params.value} al stock?`;
 
               if (window.confirm(message)) {
                 // Guardar snapshot de los productos modificados antes de la actualización
@@ -287,7 +290,8 @@ export default function GlobalAiChat() {
             const filtered = productos.filter(p => 
               (p.articulo && p.articulo.toLowerCase().includes(params.filter.toLowerCase())) ||
               (p.categoria && p.categoria.toLowerCase().includes(params.filter.toLowerCase())) ||
-              (p.codigo && p.codigo.toLowerCase() === params.filter.toLowerCase())
+              (p.codigo && p.codigo.toLowerCase() === params.filter.toLowerCase()) ||
+              (p.proveedorNombre && p.proveedorNombre.toLowerCase().includes(params.filter.toLowerCase()))
             );
             if (filtered.length === 0) {
               toast.error(`No encontré productos con "${params.filter}" para eliminar`);
@@ -324,15 +328,67 @@ export default function GlobalAiChat() {
             const filtered = productos.filter(p => 
               (p.articulo && p.articulo.toLowerCase().includes(params.filter.toLowerCase())) ||
               (p.categoria && p.categoria.toLowerCase().includes(params.filter.toLowerCase())) ||
-              (p.codigo && p.codigo.toLowerCase() === params.filter.toLowerCase())
+              (p.codigo && p.codigo.toLowerCase() === params.filter.toLowerCase()) ||
+              (p.proveedorNombre && p.proveedorNombre.toLowerCase().includes(params.filter.toLowerCase()))
             );
             if (filtered.length === 0) {
-              toast.error(`No encontré productos con "" para imprimir`);
+              toast.error(`No encontré productos con "${params.filter}" para imprimir`);
             } else {
-              if (window.confirm(`¿Deseas imprimir etiquetas para  productos?`)) {
+              if (window.confirm(`¿Deseas imprimir etiquetas para ${filtered.length} productos?`)) {
                 window.dispatchEvent(new CustomEvent('ai-print-tags', { detail: { products: filtered } }));
               }
             }
+          } else if (action === 'create_supplier') {
+            if (params.name) {
+              if (window.confirm(`¿Deseas crear el proveedor "${params.name}"?`)) {
+                try {
+                  await createProv({ nombre: params.name.trim() });
+                  toast.success(`Proveedor "${params.name}" creado con éxito`);
+                  window.dispatchEvent(new CustomEvent('proveedores-updated'));
+                } catch (err) {
+                  toast.error("Error al crear el proveedor");
+                }
+              }
+            }
+          } else if (action === 'update_supplier') {
+            if (params.filter && params.name) {
+              try {
+                const suppliers = await getAllProv();
+                const target = suppliers.find(s => s.nombre.toLowerCase().includes(params.filter.toLowerCase()));
+                if (!target) {
+                  toast.error(`No encontré el proveedor "${params.filter}"`);
+                } else {
+                  if (window.confirm(`¿Deseas renombrar el proveedor "${target.nombre}" a "${params.name}"?`)) {
+                    await updateProv(target.id, { nombre: params.name.trim() });
+                    toast.success("Proveedor actualizado con éxito");
+                    window.dispatchEvent(new CustomEvent('proveedores-updated'));
+                    setRenderProducts(prev => !prev);
+                  }
+                }
+              } catch (err) {
+                toast.error("Error al actualizar el proveedor");
+              }
+            }
+          } else if (action === 'delete_supplier') {
+            if (params.filter) {
+              try {
+                const suppliers = await getAllProv();
+                const target = suppliers.find(s => s.nombre.toLowerCase().includes(params.filter.toLowerCase()));
+                if (!target) {
+                  toast.error(`No encontré el proveedor "${params.filter}" para eliminar`);
+                } else {
+                  if (window.confirm(`¿Deseas eliminar al proveedor "${target.nombre}"? Los productos asociados quedarán sin proveedor (null).`)) {
+                    await destroyProv(target.id);
+                    toast.success(`Proveedor "${target.nombre}" eliminado`);
+                    window.dispatchEvent(new CustomEvent('proveedores-updated'));
+                    setRenderProducts(prev => !prev);
+                  }
+                }
+              } catch (err) {
+                toast.error("Error al eliminar el proveedor");
+              }
+            }
+
           } else if (action === 'undo') {
             if (undoStack.length === 0) {
               toast.error("No hay cambios recientes para deshacer");

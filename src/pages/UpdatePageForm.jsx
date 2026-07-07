@@ -21,10 +21,16 @@ export default function UpdatePageForm({ updateFn, producto, isMultiple }) {
   });
 
   useEffect(() => {
-    getAllProv()
-      .then((data) => setProveedores(data))
-      .catch((err) => console.error("Error al obtener proveedores:", err));
+    const fetchProv = () => {
+      getAllProv()
+        .then((data) => setProveedores(data || []))
+        .catch((err) => console.error("Error al obtener proveedores:", err));
+    };
+    fetchProv();
+    window.addEventListener('proveedores-updated', fetchProv);
+    return () => window.removeEventListener('proveedores-updated', fetchProv);
   }, []);
+
   const [touched, setTouched] = useState({
     codigo: false,
     articulo: false,

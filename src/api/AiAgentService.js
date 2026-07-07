@@ -1,8 +1,17 @@
+import { getAllProv } from './ProveedorService';
+
 const GROQ_API_KEY = import.meta.env.VITE_GROQ_KEY || import.meta.env.VITE_GROQ_API_KEY;
 
 export async function processAiAction(prompt, currentProducts, history = []) {
   if (!GROQ_API_KEY) {
     throw new Error("No se encontró la API KEY de Groq");
+  }
+
+  let suppliers = [];
+  try {
+    suppliers = await getAllProv();
+  } catch (err) {
+    console.error("Error fetching suppliers for AI context:", err);
   }
 
   // --- 1. RAG DINÁMICO (CLIENT-SIDE) ---
@@ -12,7 +21,8 @@ export async function processAiAction(prompt, currentProducts, history = []) {
     keywords.some(k =>
       p.articulo?.toLowerCase().includes(k) ||
       p.categoria?.toLowerCase().includes(k) ||
-      p.codigo?.toLowerCase().includes(k)
+      p.codigo?.toLowerCase().includes(k) ||
+      p.proveedorNombre?.toLowerCase().includes(k)
     )
   );
 
@@ -28,7 +38,13 @@ export async function processAiAction(prompt, currentProducts, history = []) {
     articulo: p.articulo,
     precio: p.precio,
     stock: p.stock,
-    categoria: p.categoria
+    categoria: p.categoria,
+    proveedor: p.proveedorNombre || ''
+  }));
+
+  const suppliersContext = suppliers.map(s => ({
+    id: s.id,
+    nombre: s.nombre
   }));
 
   const systemPrompt = `Eres el "Cerebro" de un sistema de gestión comercial.
@@ -37,7 +53,7 @@ Tu objetivo es ayudar al usuario a gestionar su inventario y ventas de forma ult
 REGLAS DE ORO:
 1. MEMORIA: Revisa el historial de mensajes para entender referencias como "ese", "el anterior" o "subiles más".
 2. MULTI-ACCIÓN: Puedes devolver una LISTA de acciones si el usuario pide varias cosas a la vez.
-3. PRECISIÓN: Usa los datos del CONTEXTO DE PRODUCTOS para ser exacto.
+3. PRECISIÓN: Usa los datos del CONTEXTO DE PRODUCTOS y del CONTEXTO DE PROVEEDORES para ser exacto.
 4. FORMATO: Cuando el usuario pida resúmenes, reportes de stock, listas de productos o comparaciones, escribe la respuesta en tu campo "mensaje" usando tablas markdown (ej: | Producto | Stock | Precio |) o listas con viñetas (-) para que se visualicen ordenadas y estéticas.
 
 ESTRUCTURA DE RESPUESTA (JSON):
@@ -51,30 +67,35 @@ ESTRUCTURA DE RESPUESTA (JSON):
 }
 
 ACCIONES DISPONIBLES:
-- update_price: { "filter": "texto", "percentage": 1.10 }
-- set_price: { "filter": "texto", "price": 1500 }
-- update_stock: { "filter": "texto", "value": 10, "type": "set" | "add" }
-- create_product: { "data": { "articulo": "...", "codigo": "...", "precio": 0, "stock": 0, "categoria": "..." } }
+- update_price: { "filter": "texto", "percentage": 1.10 } // 'filter' puede ser nombre, categoría, código o nombre del proveedor
+- set_price: { "filter": "texto", "price": 1500 } // 'filter' puede ser nombre, categoría, código o nombre del proveedor
+- update_stock: { "filter": "texto", "value": 10, "type": "set" | "add" } // 'filter' puede ser nombre, categoría, código o nombre del proveedor
+- create_product: { "data": { "articulo": "...", "codigo": "...", "precio": 0, "stock": 0, "categoria": "...", "proveedorId": "id_proveedor_como_string_o_null" } }
 - delete_product: { "filter": "texto" } // Eliminar productos que coincidan con el filtro
 - add_to_cart: { "filter": "texto", "quantity": 1 }
 - clear_cart: {}
 - checkout: {}
-- filter_view: { "filter": "texto" }
+- filter_view: { "filter": "texto" } // Filtrar la vista del catálogo (puede ser nombre de proveedor)
 - print_labels: { "filter": "texto" }
-- undo: {} // Deshacer la última acción de modificación (precio o stock). Úsalo cuando el usuario pida "deshacer", "volver atrás", "deshacer cambios", "cancelar último cambio", etc.
+- undo: {} // Deshacer la última acción de modificación (precio o stock)
+- create_supplier: { "name": "Nombre del proveedor" }
+- update_supplier: { "filter": "nombre_actual_del_proveedor", "name": "nuevo_nombre" }
+- delete_supplier: { "filter": "nombre_del_proveedor" }
+
+CONTEXTO DE PROVEEDORES DISPONIBLES:
+${JSON.stringify(suppliersContext)}
 
 CONTEXTO DE PRODUCTOS RELEVANTES:
 ${JSON.stringify(productContext)}
 
 EJEMPLO DE MULTI-ACCIÓN:
-Usuario: "Aumentá 10% a Coca, filtrame las cervezas e imprimí etiquetas de Arcor"
+Usuario: "Aumentá 10% a los productos de Arcor, y creá el proveedor Pepsi"
 Respuesta: {
-  "razonamiento": "El usuario quiere tres cosas: cambio de precio, cambio de vista e impresión de etiquetas.",
-  "mensaje": "Perfecto, he procedido a aumentar el 10% a los productos Coca-Cola, filtré la vista para mostrar cervezas y preparé la impresión de etiquetas para Arcor.",
+  "razonamiento": "El usuario quiere dos cosas: cambio de precio de productos del proveedor Arcor y registrar un nuevo proveedor Pepsi.",
+  "mensaje": "Entendido. Aumenté el precio de los productos de Arcor en un 10% y registré el nuevo proveedor 'Pepsi' en el sistema.",
   "actions": [
-    { "action": "update_price", "params": { "filter": "Coca", "percentage": 1.10 } },
-    { "action": "filter_view", "params": { "filter": "cervezas" } },
-    { "action": "print_labels", "params": { "filter": "Arcor" } }
+    { "action": "update_price", "params": { "filter": "Arcor", "percentage": 1.10 } },
+    { "action": "create_supplier", "params": { "name": "Pepsi" } }
   ]
 }`;
 
