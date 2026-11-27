@@ -3,6 +3,12 @@ import { toast } from "react-hot-toast";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import mammoth from "mammoth";
 import * as XLSX from "xlsx";
+import {
+  GROQ_TEXT_MODEL,
+  GROQ_VISION_MODEL,
+  GROQ_CHAT_URL,
+  cleanModelText,
+} from "../api/groqConfig";
 
 export const SmartImportContext = createContext();
 
@@ -114,8 +120,9 @@ export function SmartImportProvider({ children }) {
       ];
     }
 
+    const hasImage = content.some((part) => part.type === "image_url");
     const response = await fetch(
-      "https://api.groq.com/openai/v1/chat/completions",
+      GROQ_CHAT_URL,
       {
         method: "POST",
         headers: {
@@ -123,8 +130,11 @@ export function SmartImportProvider({ children }) {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model: "meta-llama/llama-4-scout-17b-16e-instruct",
-          messages: [{ role: "user", content }],
+          model: hasImage ? GROQ_VISION_MODEL : GROQ_TEXT_MODEL,
+          // Los modelos de solo texto (gpt-oss) exigen content como string.
+          messages: [
+            { role: "user", content: hasImage ? content : content[0].text },
+          ],
           temperature: 0.1,
           response_format: { type: "json_object" },
         }),
@@ -137,7 +147,7 @@ export function SmartImportProvider({ children }) {
         data.error?.message || `Error en Groq: ${response.status}`,
       );
 
-    const resText = data.choices[0].message.content;
+    const resText = cleanModelText(data.choices[0].message.content);
     const jsonMatch = resText.match(/\[.*\]/s) || resText.match(/\{.*\}/s);
     const cleanText = jsonMatch ? jsonMatch[0] : resText;
 
@@ -373,7 +383,7 @@ ${JSON.stringify(extractedProducts)}`;
         products = JSON.parse(jsonMatch ? jsonMatch[0] : text);
       } else {
         const response = await fetch(
-          "https://api.groq.com/openai/v1/chat/completions",
+          GROQ_CHAT_URL,
           {
             method: "POST",
             headers: {
@@ -381,7 +391,7 @@ ${JSON.stringify(extractedProducts)}`;
               "Content-Type": "application/json",
             },
             body: JSON.stringify({
-              model: "llama-3.3-70b-versatile",
+              model: GROQ_TEXT_MODEL,
               messages: [{ role: "user", content: instruction }],
               temperature: 0.1,
               response_format: { type: "json_object" },
@@ -389,7 +399,9 @@ ${JSON.stringify(extractedProducts)}`;
           },
         );
         const data = await response.json();
-        const resText = data.choices[0].message.content;
+        if (!response.ok)
+          throw new Error(data.error?.message || `Error en Groq: ${response.status}`);
+        const resText = cleanModelText(data.choices[0].message.content);
 
         const parsed = JSON.parse(resText);
         if (Array.isArray(parsed)) {
@@ -669,7 +681,7 @@ ${JSON.stringify(extractedProducts)}`;
         setAiResponseCallback((await result.response).text());
       } else {
         const response = await fetch(
-          "https://api.groq.com/openai/v1/chat/completions",
+          GROQ_CHAT_URL,
           {
             method: "POST",
             headers: {
@@ -677,7 +689,7 @@ ${JSON.stringify(extractedProducts)}`;
               "Content-Type": "application/json",
             },
             body: JSON.stringify({
-              model: "llama-3.3-70b-versatile",
+              model: GROQ_TEXT_MODEL,
               messages: [{ role: "user", content: testPrompt }],
             }),
           },
@@ -685,7 +697,7 @@ ${JSON.stringify(extractedProducts)}`;
         const data = await response.json();
         if (!response.ok)
           throw new Error(data.error?.message || "Error en Groq");
-        setAiResponseCallback(data.choices[0].message.content);
+        setAiResponseCallback(cleanModelText(data.choices[0].message.content));
       }
       toast.success("¡Respuesta recibida!");
     } catch (error) {

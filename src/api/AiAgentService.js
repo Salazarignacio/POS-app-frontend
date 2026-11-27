@@ -1,4 +1,5 @@
 import { getAllProv } from './ProveedorService';
+import { GROQ_TEXT_MODEL, GROQ_CHAT_URL, cleanModelText } from './groqConfig';
 
 const GROQ_API_KEY = import.meta.env.VITE_GROQ_KEY || import.meta.env.VITE_GROQ_API_KEY;
 
@@ -107,14 +108,14 @@ Respuesta: {
   ];
 
   try {
-    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    const response = await fetch(GROQ_CHAT_URL, {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${GROQ_API_KEY}`,
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        model: "llama-3.3-70b-versatile",
+        model: GROQ_TEXT_MODEL,
         messages,
         response_format: { type: "json_object" },
         temperature: 0.1
@@ -124,7 +125,7 @@ Respuesta: {
     const data = await response.json();
     if (!response.ok) throw new Error(data.error?.message || "Error en Groq");
 
-    return JSON.parse(data.choices[0].message.content);
+    return JSON.parse(cleanModelText(data.choices[0].message.content));
   } catch (error) {
     console.error("Error en Advanced AI Agent:", error);
     throw error;

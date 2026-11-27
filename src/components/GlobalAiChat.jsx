@@ -217,7 +217,14 @@ export default function GlobalAiChat() {
 
     setLoading(true);
     try {
-      const productos = await getAll();
+      // Si el backend no responde, seguimos sin productos para que el chat funcione igual
+      let productos = [];
+      try {
+        productos = await getAll();
+      } catch (err) {
+        console.warn("No se pudieron cargar productos para la IA:", err);
+        toast("Sin conexión al backend: respondo sin datos del inventario", { icon: "⚠️" });
+      }
       // Pasamos el historial actual
       const aiResponse = await processAiAction(prompt, productos, history);
       console.log("Global AI Full Response:", aiResponse);
@@ -431,7 +438,7 @@ export default function GlobalAiChat() {
       setHistory(newHistory);
       setPrompt('');
     } catch (error) {
-      toast.error("Error al procesar con IA");
+      toast.error(`Error al procesar con IA: ${error.message}`);
       console.error(error);
     } finally {
       setLoading(false);
