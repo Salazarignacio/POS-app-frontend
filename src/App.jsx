@@ -11,6 +11,7 @@ import BalanceWeb from "./components/BalanceWeb.jsx";
 import GlobalAiChat from "./components/GlobalAiChat.jsx";
 import PrintTagsProvider from "./components/PrintTagsProvider.jsx";
 import { SmartImportProvider } from "./context/SmartImportContext.jsx";
+import PaletaSelector from "./components/PaletaSelector.jsx";
 import { useEffect, useState } from "react";
 
 function App() {
@@ -31,6 +32,7 @@ function App() {
       <button className="darkMode" onClick={() => setDark(!dark)}>
         {dark ? "☀️" : "🌙"}
       </button>
+      <PaletaSelector />
       <div className="app">
         <ProductProviderWrapper>
           <SelectedProviderWrapper>

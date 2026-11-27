@@ -12,6 +12,10 @@
       crossorigin="anonymous"
     ></script>
     <title>POS</title>
+    <script>
+      // Aplica la paleta guardada antes de pintar, para evitar un parpadeo de colores
+      try { document.documentElement.dataset.paleta = localStorage.getItem("paleta") || "actual"; } catch (e) {}
+    </script>
   </head>
   <body>
     <script

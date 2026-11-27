@@ -273,7 +273,7 @@ export default function EditPage({
                   style={{ display: "none" }}
                 />
                 <span className="menu-check-icon" style={{ width: "16px", display: "inline-flex", justifyContent: "center" }}>
-                  {searchCriteria === "todos" && <i className="fa-solid fa-check" style={{ color: "#f59e0b" }}></i>}
+                  {searchCriteria === "todos" && <i className="fa-solid fa-check" style={{ color: 'var(--acento)' }}></i>}
                 </span>
                 <span>Todos</span>
               </label>
@@ -302,7 +302,7 @@ export default function EditPage({
                   style={{ display: "none" }}
                 />
                 <span className="menu-check-icon" style={{ width: "16px", display: "inline-flex", justifyContent: "center" }}>
-                  {searchCriteria === "codigo" && <i className="fa-solid fa-check" style={{ color: "#f59e0b" }}></i>}
+                  {searchCriteria === "codigo" && <i className="fa-solid fa-check" style={{ color: 'var(--acento)' }}></i>}
                 </span>
                 <span>Código</span>
               </label>
@@ -331,7 +331,7 @@ export default function EditPage({
                   style={{ display: "none" }}
                 />
                 <span className="menu-check-icon" style={{ width: "16px", display: "inline-flex", justifyContent: "center" }}>
-                  {searchCriteria === "articulo" && <i className="fa-solid fa-check" style={{ color: "#f59e0b" }}></i>}
+                  {searchCriteria === "articulo" && <i className="fa-solid fa-check" style={{ color: 'var(--acento)' }}></i>}
                 </span>
                 <span>Nombre</span>
               </label>
@@ -360,7 +360,7 @@ export default function EditPage({
                   style={{ display: "none" }}
                 />
                 <span className="menu-check-icon" style={{ width: "16px", display: "inline-flex", justifyContent: "center" }}>
-                  {searchCriteria === "categoria" && <i className="fa-solid fa-check" style={{ color: "#f59e0b" }}></i>}
+                  {searchCriteria === "categoria" && <i className="fa-solid fa-check" style={{ color: 'var(--acento)' }}></i>}
                 </span>
                 <span>Categoría</span>
               </label>
@@ -389,7 +389,7 @@ export default function EditPage({
                   style={{ display: "none" }}
                 />
                 <span className="menu-check-icon" style={{ width: "16px", display: "inline-flex", justifyContent: "center" }}>
-                  {searchCriteria === "proveedor" && <i className="fa-solid fa-check" style={{ color: "#f59e0b" }}></i>}
+                  {searchCriteria === "proveedor" && <i className="fa-solid fa-check" style={{ color: 'var(--acento)' }}></i>}
                 </span>
                 <span>Proveedor</span>
               </label>

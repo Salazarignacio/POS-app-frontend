@@ -26,7 +26,7 @@ button, input, select, textarea, span, p, div, table, th, td, h1, h2, h3, h4, h5
 }
 
 .dark .ai-chat-popup {
-  background: rgba(30, 41, 59, 0.7) !important;
+  background: color-mix(in srgb, var(--n-800) 70%, transparent) !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
   box-shadow: 
     0 20px 45px rgba(0, 0, 0, 0.25), 
@@ -34,7 +34,7 @@ button, input, select, textarea, span, p, div, table, th, td, h1, h2, h3, h4, h5
 }
 
 .ai-chat-header {
-  background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+  background: linear-gradient(135deg, var(--acento), var(--acento-hover)) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   font-weight: 800 !important;
 }
@@ -56,7 +56,7 @@ button, input, select, textarea, span, p, div, table, th, td, h1, h2, h3, h4, h5
 }
 
 .dark .ai-greeting-bubble {
-  background: rgba(30, 41, 59, 0.8) !important;
+  background: color-mix(in srgb, var(--n-800) 80%, transparent) !important;
   border: 1px solid rgba(255, 255, 255, 0.05) !important;
 }
 
@@ -65,7 +65,7 @@ button, input, select, textarea, span, p, div, table, th, td, h1, h2, h3, h4, h5
 }
 
 .dark .ai-greeting-bubble::after {
-  border-color: transparent rgba(30, 41, 59, 0.8) transparent transparent !important;
+  border-color: transparent color-mix(in srgb, var(--n-800) 80%, transparent) transparent transparent !important;
 }
 
 /* Bubbles del Historial de Chat */
@@ -79,21 +79,21 @@ button, input, select, textarea, span, p, div, table, th, td, h1, h2, h3, h4, h5
 
 /* Mensajes del usuario con gradiente elegante */
 .ai-message-bubble[style*="background-color: rgb(245, 158, 11)"],
-.ai-message-bubble[style*="background-color: #f59e0b"] {
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
-  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25) !important;
+.ai-message-bubble[style*="background-color: var(--acento)"] {
+  background: linear-gradient(135deg, var(--acento) 0%, var(--acento-hover) 100%) !important;
+  box-shadow: 0 4px 12px rgba(var(--acento-rgb), 0.25) !important;
   border: none !important;
   color: white !important;
 }
 
 /* Mensajes del asistente con fondo suave */
 .ai-message-bubble[style*="background-color: var(--white-black)"] {
-  background: rgba(241, 245, 249, 0.6) !important;
+  background: color-mix(in srgb, var(--n-100) 60%, transparent) !important;
   border: 1px solid rgba(0, 0, 0, 0.03) !important;
 }
 
 .dark .ai-message-bubble[style*="background-color: var(--white-black)"] {
-  background: rgba(51, 65, 85, 0.6) !important;
+  background: color-mix(in srgb, var(--n-700) 60%, transparent) !important;
   border: 1px solid rgba(255, 255, 255, 0.04) !important;
 }
 
@@ -109,14 +109,14 @@ button, input, select, textarea, span, p, div, table, th, td, h1, h2, h3, h4, h5
 }
 
 .tab-link:hover:not(.tab-active) {
-  background: rgba(245, 158, 11, 0.06) !important;
-  color: #d97706 !important;
+  background: rgba(var(--acento-rgb), 0.06) !important;
+  color: var(--acento-hover) !important;
   transform: translateY(-2px);
 }
 
 .tab-active {
   background: #ffffff !important;
-  color: #d97706 !important;
+  color: var(--acento-hover) !important;
   border: 1px solid rgba(0, 0, 0, 0.08) !important;
   border-bottom: 3px solid #ffffff !important;
   position: relative;
@@ -127,10 +127,10 @@ button, input, select, textarea, span, p, div, table, th, td, h1, h2, h3, h4, h5
 }
 
 .dark .tab-active {
-  background: #1e293b !important;
+  background: var(--n-800) !important;
   border: 1px solid rgba(255, 255, 255, 0.05) !important;
-  border-bottom: 3px solid #1e293b !important;
-  color: #f59e0b !important;
+  border-bottom: 3px solid var(--n-800) !important;
+  color: var(--acento) !important;
 }
 
 .panel-content {
@@ -140,7 +140,7 @@ button, input, select, textarea, span, p, div, table, th, td, h1, h2, h3, h4, h5
 }
 
 .dark .panel-content {
-  background: #1e293b !important;
+  background: var(--n-800) !important;
   border: 1px solid rgba(255, 255, 255, 0.05) !important;
 }
 
@@ -154,12 +154,12 @@ button, input, select, textarea, span, p, div, table, th, td, h1, h2, h3, h4, h5
 
 .btn-mas:hover, .btn-form-submit:hover {
   transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3) !important;
+  box-shadow: 0 8px 20px rgba(var(--acento-rgb), 0.3) !important;
 }
 
 .btn-print:hover {
   transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3) !important;
+  box-shadow: 0 8px 20px rgba(var(--acento-rgb), 0.3) !important;
 }
 
 .btn-confirm-save:hover {
@@ -177,9 +177,9 @@ button, input, select, textarea, span, p, div, table, th, td, h1, h2, h3, h4, h5
 }
 
 .search-input:focus {
-  border-color: #f59e0b !important;
+  border-color: var(--acento) !important;
   box-shadow: 
-    0 0 0 4px rgba(245, 158, 11, 0.18), 
+    0 0 0 4px rgba(var(--acento-rgb), 0.18), 
     0 4px 10px rgba(0, 0, 0, 0.05) !important;
 }
 
@@ -209,7 +209,7 @@ button, input, select, textarea, span, p, div, table, th, td, h1, h2, h3, h4, h5
 /* Animación sutil de pulso al actualizar total */
 @keyframes pulseTotal {
   0% { transform: scale(1); }
-  50% { transform: scale(1.04); color: #f59e0b; }
+  50% { transform: scale(1.04); color: var(--acento); }
   100% { transform: scale(1); }
 }
 

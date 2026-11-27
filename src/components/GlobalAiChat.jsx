@@ -581,8 +581,8 @@ export default function GlobalAiChat() {
                 history.map((msg, index) => (
                   <div key={index} className="ai-message-bubble" style={{ 
                     alignSelf: msg.role === 'user' ? 'flex-end' : 'flex-start',
-                    backgroundColor: msg.role === 'user' ? '#f59e0b' : 'var(--white-black)',
-                    color: msg.role === 'user' ? 'white' : 'var(--font-color)',
+                    backgroundColor: msg.role === 'user' ? 'var(--acento)' : 'var(--white-black)',
+                    color: msg.role === 'user' ? 'var(--texto-sobre-ppal)' : 'var(--font-color)',
                     padding: '8px 12px',
                     borderRadius: msg.role === 'user' ? '14px 14px 0 14px' : '14px 14px 14px 0',
                     maxWidth: '85%',

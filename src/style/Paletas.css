@@ -1,0 +1,242 @@
+/* ============================================================
+   PALETAS DE COLOR
+   Cada paleta define:
+   - el color principal (--acento y derivados), con valores propios
+     para modo oscuro cuando hace falta;
+   - una escala de 10 grises (--n-50 ... --n-900) teñida con el tono
+     de la paleta. Style.css arma sus variables a partir de estas.
+   La paleta elegida va en <html data-paleta="...">; el modo oscuro
+   sigue siendo la clase .dark del <body>.
+   ============================================================ */
+
+/* Actual (ámbar sobre grises pizarra): es la de siempre y la de por defecto */
+:root,
+:root[data-paleta="actual"] {
+  --acento: #f59e0b;
+  --acento-hover: #d97706;
+  --acento-oscuro: #b45309;
+  --acento-rgb: 245, 158, 11;
+  --texto-sobre-ppal: #ffffff;
+
+  --n-50: #f8fafc;
+  --n-100: #f1f5f9;
+  --n-200: #e2e8f0;
+  --n-300: #cbd5e1;
+  --n-400: #94a3b8;
+  --n-500: #64748b;
+  --n-600: #475569;
+  --n-700: #334155;
+  --n-800: #1e293b;
+  --n-900: #0f172a;
+}
+
+/* Naranja tostado sobre grises piedra */
+:root[data-paleta="tostado"] {
+  --acento: #c2410c;
+  --acento-hover: #9a3412;
+  --acento-oscuro: #7c2d12;
+  --acento-rgb: 194, 65, 12;
+  --texto-sobre-ppal: #ffffff;
+
+  --n-50: #fafaf9;
+  --n-100: #f5f5f4;
+  --n-200: #e7e5e4;
+  --n-300: #d6d3d1;
+  --n-400: #a8a29e;
+  --n-500: #78716c;
+  --n-600: #57534e;
+  --n-700: #44403c;
+  --n-800: #292524;
+  --n-900: #1c1917;
+}
+:root[data-paleta="tostado"] body.dark {
+  --acento: #fb923c;
+  --acento-hover: #f97316;
+  --acento-oscuro: #ea580c;
+  --acento-rgb: 251, 146, 60;
+  --texto-sobre-ppal: #1c1917;
+}
+
+/* Verde caja: esmeralda sobre grises verdosos */
+:root[data-paleta="esmeralda"] {
+  --acento: #047857;
+  --acento-hover: #065f46;
+  --acento-oscuro: #064e3b;
+  --acento-rgb: 4, 120, 87;
+  --texto-sobre-ppal: #ffffff;
+
+  --n-50: #f6f8f7;
+  --n-100: #eef3f0;
+  --n-200: #dbe5e0;
+  --n-300: #c2d1ca;
+  --n-400: #8fa39a;
+  --n-500: #5b6b64;
+  --n-600: #435049;
+  --n-700: #2c3833;
+  --n-800: #15211d;
+  --n-900: #0d1714;
+}
+:root[data-paleta="esmeralda"] body.dark {
+  --acento: #34d399;
+  --acento-hover: #10b981;
+  --acento-oscuro: #059669;
+  --acento-rgb: 52, 211, 153;
+  --texto-sobre-ppal: #052e1f;
+}
+
+/* Azul tinta sobre grises fríos */
+:root[data-paleta="tinta"] {
+  --acento: #1d4ed8;
+  --acento-hover: #1e40af;
+  --acento-oscuro: #1e3a8a;
+  --acento-rgb: 29, 78, 216;
+  --texto-sobre-ppal: #ffffff;
+
+  --n-50: #f5f7fb;
+  --n-100: #eef2f8;
+  --n-200: #dde3ee;
+  --n-300: #c5cede;
+  --n-400: #8d98b0;
+  --n-500: #5a6478;
+  --n-600: #434c5e;
+  --n-700: #2a3349;
+  --n-800: #141c30;
+  --n-900: #0c1222;
+}
+:root[data-paleta="tinta"] body.dark {
+  --acento: #7aa2ff;
+  --acento-hover: #5b8cff;
+  --acento-oscuro: #3b6ff5;
+  --acento-rgb: 122, 162, 255;
+  --texto-sobre-ppal: #0b1530;
+}
+
+/* Ciruela sobre grises rosados */
+:root[data-paleta="ciruela"] {
+  --acento: #8a2c63;
+  --acento-hover: #6d2150;
+  --acento-oscuro: #561a3f;
+  --acento-rgb: 138, 44, 99;
+  --texto-sobre-ppal: #ffffff;
+
+  --n-50: #f9f6f8;
+  --n-100: #f4eef1;
+  --n-200: #e8dde4;
+  --n-300: #d6c6d0;
+  --n-400: #ab97a4;
+  --n-500: #6f5f69;
+  --n-600: #54444e;
+  --n-700: #3b2b35;
+  --n-800: #22151e;
+  --n-900: #170d14;
+}
+:root[data-paleta="ciruela"] body.dark {
+  --acento: #e48ac0;
+  --acento-hover: #d86aa9;
+  --acento-oscuro: #c04d8f;
+  --acento-rgb: 228, 138, 192;
+  --texto-sobre-ppal: #2a0f20;
+}
+
+/* ============================================================
+   SELECTOR DE PALETA (botón debajo del de modo oscuro)
+   ============================================================ */
+.paleta-selector {
+  position: fixed;
+  top: 74px;
+  right: 22px;
+  z-index: 9999;
+}
+
+.paleta-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  font-size: 1.15rem;
+  background: var(--bg-contenedores);
+  color: var(--acento);
+  box-shadow: var(--sh-contenedores);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.paleta-btn:hover {
+  transform: translateY(-3px) scale(1.08);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+}
+.paleta-btn:focus-visible,
+.paleta-opcion:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+
+.paleta-menu {
+  position: absolute;
+  top: 56px;
+  right: 0;
+  width: 230px;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--bg-contenedores);
+  color: var(--font-color);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(var(--acento-rgb), 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.paleta-menu-titulo {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.6;
+  padding: 4px 8px 6px;
+}
+
+.paleta-opcion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.paleta-opcion:hover {
+  background: var(--hover-color);
+}
+.paleta-opcion[aria-checked="true"] {
+  background: rgba(var(--acento-rgb), 0.12);
+  font-weight: 700;
+}
+.paleta-opcion .fa-check {
+  margin-left: auto;
+  color: var(--acento);
+}
+
+.paleta-muestras {
+  display: flex;
+  flex: none;
+}
+.paleta-muestras i {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--n-50);
+  margin-left: -5px;
+}
+.dark .paleta-muestras i {
+  border-color: var(--n-800);
+}
+.paleta-muestras i:first-child {
+  margin-left: 0;
+}
