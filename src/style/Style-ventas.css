@@ -222,8 +222,11 @@
   margin-right: 8px;
 }
 
+/* Placeholder en gris para que no se confunda con un valor escrito */
 .search-input::placeholder {
-  color: var(--font-color);
+  color: #64748b;
+  opacity: 1;
+  font-weight: 400;
 }
 
 .sell-input {
