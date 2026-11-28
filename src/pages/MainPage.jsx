@@ -27,6 +27,7 @@ export default function MainPage({ children }) {
         F2: "/edicion",
         F3: "/balance",
         F4: "/import",
+        F6: "/historial",
       };
 
       if (routes[e.key]) {
@@ -65,6 +66,14 @@ export default function MainPage({ children }) {
           className={({ isActive }) => `tab-link ${isActive ? "tab-active" : ""}`}
         >
           <span className="tab-label">Balance</span>
+        </NavLink>
+
+        <NavLink
+          to="/historial"
+          title="Historial de ventas (F6)"
+          className={({ isActive }) => `tab-link ${isActive ? "tab-active" : ""}`}
+        >
+          <span className="tab-label">Historial</span>
         </NavLink>
 
         <NavLink

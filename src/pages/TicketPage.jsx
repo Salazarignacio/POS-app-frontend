@@ -1,7 +1,8 @@
 import { Button } from "react-bootstrap";
 import printlogo from "../assets/printlogo.png";
 import { useState, useEffect } from "react";
-import { update } from "../api/ProductoService";
+import { toast } from "react-hot-toast";
+import { registrarVenta } from "../api/VentaService";
 
 const TicketToPrint = ({ total, subtotal, discount, items, prods, fecha, hora }) => {
   // Generar un ID de transacción aleatorio estable para esta impresión
@@ -135,24 +136,20 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
 
     setIsPrinting(true);
 
-    // Actualizar stock en el backend
+    // Registrar la venta: el backend guarda el detalle y descuenta el stock en una sola operación
     try {
-      for (const element of prods) {
-        const nuevoStock = element.stock - element.cantidad;
-
-        const productToUpdate = {
-          id: element.id,
-          codigo: element.codigo,
-          articulo: element.articulo,
-          categoria: element.categoria,
-          stock: nuevoStock,
-          precio: element.originalPrecio !== undefined ? element.originalPrecio : element.precio
-        };
-
-        await update(element.id, productToUpdate);
-      }
+      await registrarVenta(prods, discount);
+      toast.success("Venta registrada");
     } catch (error) {
-      console.error("Error al actualizar stock:", error);
+      console.error("Error al registrar la venta:", error);
+      const seguir = window.confirm(
+        `No se pudo registrar la venta (${error.message}).\n\n` +
+          "¿Imprimir el ticket igual? La venta no va a quedar en el historial ni se va a descontar el stock.",
+      );
+      if (!seguir) {
+        setIsPrinting(false);
+        return;
+      }
     }
 
     // Esperamos a que termine la animación antes de abrir el cuadro de diálogo de impresión

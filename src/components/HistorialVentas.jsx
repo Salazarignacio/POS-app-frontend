@@ -1,0 +1,314 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Spinner } from "react-bootstrap";
+import { getVentas } from "../api/VentaService";
+import "../style/Historial.css";
+
+// Fecha local en formato AAAA-MM-DD (sin pasar por UTC)
+function isoLocal(d) {
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+function sumarDias(iso, dias) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return isoLocal(new Date(y, m - 1, d + dias));
+}
+
+const pesos = (n) => `$${Number(n || 0).toLocaleString("es-AR", { maximumFractionDigits: 2 })}`;
+
+function tituloDia(iso, hoy) {
+  if (iso === hoy) return "Hoy";
+  if (iso === sumarDias(hoy, -1)) return "Ayer";
+  const [y, m, d] = iso.split("-").map(Number);
+  const txt = new Date(y, m - 1, d).toLocaleDateString("es-AR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    ...(y !== Number(hoy.slice(0, 4)) ? { year: "numeric" } : {}),
+  });
+  return txt.charAt(0).toUpperCase() + txt.slice(1);
+}
+
+const RANGOS = [
+  { id: "hoy", texto: "Hoy" },
+  { id: "7", texto: "7 días" },
+  { id: "30", texto: "30 días" },
+  { id: "mes", texto: "Este mes" },
+];
+
+function rangoDe(id, hoy) {
+  if (id === "hoy") return { desde: hoy, hasta: hoy };
+  if (id === "7") return { desde: sumarDias(hoy, -6), hasta: hoy };
+  if (id === "mes") return { desde: `${hoy.slice(0, 8)}01`, hasta: hoy };
+  return { desde: sumarDias(hoy, -29), hasta: hoy };
+}
+
+export default function HistorialVentas() {
+  const hoy = isoLocal(new Date());
+  const [rango, setRango] = useState("7");
+  const [desde, setDesde] = useState(rangoDe("7", hoy).desde);
+  const [hasta, setHasta] = useState(hoy);
+  const [ventas, setVentas] = useState([]);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState("");
+  const [abiertas, setAbiertas] = useState(() => new Set());
+
+  const cargar = useCallback(async () => {
+    setCargando(true);
+    setError("");
+    try {
+      setVentas(await getVentas(desde, hasta));
+    } catch (e) {
+      setError(e.message || "No se pudieron cargar las ventas");
+      setVentas([]);
+    } finally {
+      setCargando(false);
+    }
+  }, [desde, hasta]);
+
+  useEffect(() => {
+    cargar();
+  }, [cargar]);
+
+  const elegirRango = (id) => {
+    const r = rangoDe(id, hoy);
+    setRango(id);
+    setDesde(r.desde);
+    setHasta(r.hasta);
+  };
+
+  const resumen = useMemo(() => {
+    const total = ventas.reduce((s, v) => s + v.total, 0);
+    const articulos = ventas.reduce((s, v) => s + v.cantidadArticulos, 0);
+    return { total, cantidad: ventas.length, promedio: ventas.length ? total / ventas.length : 0, articulos };
+  }, [ventas]);
+
+  const dias = useMemo(() => {
+    const mapa = new Map();
+    for (const v of ventas) {
+      const dia = v.fecha.slice(0, 10);
+      if (!mapa.has(dia)) mapa.set(dia, { dia, ventas: [], total: 0 });
+      const g = mapa.get(dia);
+      g.ventas.push(v);
+      g.total += v.total;
+    }
+    return [...mapa.values()];
+  }, [ventas]);
+
+  const masVendidos = useMemo(() => {
+    const m = new Map();
+    for (const v of ventas) {
+      for (const it of v.items) {
+        const k = it.productoId ?? it.articulo;
+        const prev = m.get(k) || { articulo: it.articulo, cantidad: 0, total: 0 };
+        prev.cantidad += it.cantidad;
+        prev.total += it.subtotal;
+        m.set(k, prev);
+      }
+    }
+    return [...m.values()].sort((a, b) => b.cantidad - a.cantidad).slice(0, 5);
+  }, [ventas]);
+
+  const alternar = (id) =>
+    setAbiertas((prev) => {
+      const s = new Set(prev);
+      if (s.has(id)) s.delete(id);
+      else s.add(id);
+      return s;
+    });
+
+  return (
+    <div className="historial">
+      <header className="historial-cabecera">
+        <h2 className="historial-titulo">Historial de ventas</h2>
+        <div className="historial-filtros">
+          <div className="historial-rangos" role="group" aria-label="Período">
+            {RANGOS.map((r) => (
+              <button
+                key={r.id}
+                type="button"
+                className={rango === r.id ? "activo" : ""}
+                aria-pressed={rango === r.id}
+                onClick={() => elegirRango(r.id)}
+              >
+                {r.texto}
+              </button>
+            ))}
+          </div>
+          <div className="historial-fechas">
+            <label>
+              <span>Desde</span>
+              <input
+                type="date"
+                value={desde}
+                max={hasta}
+                onChange={(e) => {
+                  setRango("");
+                  setDesde(e.target.value);
+                }}
+              />
+            </label>
+            <label>
+              <span>Hasta</span>
+              <input
+                type="date"
+                value={hasta}
+                min={desde}
+                max={hoy}
+                onChange={(e) => {
+                  setRango("");
+                  setHasta(e.target.value);
+                }}
+              />
+            </label>
+          </div>
+        </div>
+      </header>
+
+      <section className="historial-resumen" aria-label="Resumen del período">
+        <div className="historial-dato principal">
+          <span>Total vendido</span>
+          <strong>{pesos(resumen.total)}</strong>
+        </div>
+        <div className="historial-dato">
+          <span>Ventas</span>
+          <strong>{resumen.cantidad}</strong>
+        </div>
+        <div className="historial-dato">
+          <span>Ticket promedio</span>
+          <strong>{pesos(resumen.promedio)}</strong>
+        </div>
+        <div className="historial-dato">
+          <span>Artículos</span>
+          <strong>{resumen.articulos}</strong>
+        </div>
+      </section>
+
+      <div className="historial-cuerpo">
+        <section className="historial-lista" aria-label="Ventas por día">
+          {cargando ? (
+            <div className="historial-vacio">
+              <Spinner animation="border" className="custom-spinner" />
+            </div>
+          ) : error ? (
+            <div className="historial-vacio">
+              <i className="fa-solid fa-plug-circle-xmark fa-2x mb-3 opacity-50"></i>
+              <p className="mb-2">{error}</p>
+              <p className="small opacity-75 mb-3">Revisá que el backend esté corriendo.</p>
+              <button type="button" className="historial-btn" onClick={cargar}>
+                Reintentar
+              </button>
+            </div>
+          ) : dias.length === 0 ? (
+            <div className="historial-vacio">
+              <i className="fa-solid fa-receipt fa-2x mb-3 opacity-50"></i>
+              <p className="fw-bold mb-1">No hay ventas en este período</p>
+              <p className="small opacity-75 mb-0">Las ventas se registran solas al cobrar desde la pestaña Ventas.</p>
+            </div>
+          ) : (
+            dias.map((g) => (
+              <div key={g.dia} className="historial-dia">
+                <div className="historial-dia-cabecera">
+                  <h3>{tituloDia(g.dia, hoy)}</h3>
+                  <span className="historial-dia-meta">
+                    {g.ventas.length} {g.ventas.length === 1 ? "venta" : "ventas"}
+                  </span>
+                  <strong className="num">{pesos(g.total)}</strong>
+                </div>
+                <ul className="historial-ventas">
+                  {g.ventas.map((v) => {
+                    const abierta = abiertas.has(v.id);
+                    return (
+                      <li key={v.id} className={abierta ? "abierta" : ""}>
+                        <button
+                          type="button"
+                          className="historial-venta"
+                          aria-expanded={abierta}
+                          onClick={() => alternar(v.id)}
+                        >
+                          <span className="hora num">{v.fecha.slice(11, 16)}</span>
+                          <span className="resumen-items">
+                            {v.items
+                              .slice(0, 2)
+                              .map((it) => it.articulo)
+                              .join(", ")}
+                            {v.items.length > 2 && ` y ${v.items.length - 2} más`}
+                          </span>
+                          <span className="articulos">
+                            {v.cantidadArticulos} {v.cantidadArticulos === 1 ? "artículo" : "artículos"}
+                          </span>
+                          <span className="total num">{pesos(v.total)}</span>
+                          <i className={`fa-solid fa-chevron-${abierta ? "up" : "down"} flecha`} aria-hidden="true"></i>
+                        </button>
+                        {abierta && (
+                          <div className="historial-detalle">
+                            <table>
+                              <thead>
+                                <tr>
+                                  <th>Producto</th>
+                                  <th className="num">Cant.</th>
+                                  <th className="num">Precio</th>
+                                  <th className="num">Subtotal</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {v.items.map((it) => (
+                                  <tr key={it.id}>
+                                    <td>
+                                      {it.articulo}
+                                      {it.codigo && <small className="codigo">#{it.codigo}</small>}
+                                    </td>
+                                    <td className="num">{it.cantidad}</td>
+                                    <td className="num">{pesos(it.precioUnitario)}</td>
+                                    <td className="num">{pesos(it.subtotal)}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                              <tfoot>
+                                {v.descuento > 0 && (
+                                  <>
+                                    <tr>
+                                      <td colSpan={3}>Subtotal</td>
+                                      <td className="num">{pesos(v.subtotal)}</td>
+                                    </tr>
+                                    <tr className="descuento">
+                                      <td colSpan={3}>Descuento</td>
+                                      <td className="num">-{pesos(v.descuento)}</td>
+                                    </tr>
+                                  </>
+                                )}
+                                <tr className="total">
+                                  <td colSpan={3}>Total</td>
+                                  <td className="num">{pesos(v.total)}</td>
+                                </tr>
+                              </tfoot>
+                            </table>
+                            <p className="historial-venta-id">Venta #{v.id}</p>
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))
+          )}
+        </section>
+
+        {masVendidos.length > 0 && !cargando && !error && (
+          <aside className="historial-top" aria-label="Más vendidos del período">
+            <h3>Más vendidos</h3>
+            <ol>
+              {masVendidos.map((p, i) => (
+                <li key={i}>
+                  <span className="nombre">{p.articulo}</span>
+                  <span className="cant num">{p.cantidad} u.</span>
+                  <span className="monto num">{pesos(p.total)}</span>
+                </li>
+              ))}
+            </ol>
+          </aside>
+        )}
+      </div>
+    </div>
+  );
+}
