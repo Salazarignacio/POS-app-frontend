@@ -21,13 +21,15 @@ export default function MainPage({ children }) {
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      // Mapeo de teclas F a rutas
+      // Cada pestaña usa la tecla F de su posición (F1 = primera pestaña, F2 = segunda...).
+      // F5 también se usa, así que dentro de la app no recarga la página (Ctrl+R sí).
       const routes = {
         F1: "/",
         F2: "/edicion",
         F3: "/balance",
-        F4: "/import",
-        F6: "/historial",
+        F4: "/historial",
+        F5: "/fiado",
+        F6: "/import",
       };
 
       if (routes[e.key]) {
@@ -70,7 +72,7 @@ export default function MainPage({ children }) {
 
         <NavLink
           to="/historial"
-          title="Historial de ventas (F6)"
+          title="Historial de ventas (F4)"
           className={({ isActive }) => `tab-link ${isActive ? "tab-active" : ""}`}
         >
           <span className="tab-label">Historial</span>
@@ -78,7 +80,7 @@ export default function MainPage({ children }) {
 
         <NavLink
           to="/fiado"
-          title="Fiado: cuentas de clientes"
+          title="Fiado: cuentas de clientes (F5)"
           className={({ isActive }) => `tab-link ${isActive ? "tab-active" : ""}`}
         >
           <span className="tab-label">Fiado</span>
@@ -86,7 +88,7 @@ export default function MainPage({ children }) {
 
         <NavLink
           to="/import"
-          title="IA Carga (F4)"
+          title="IA Carga (F6)"
           className={({ isActive }) => `tab-link ${isActive ? "tab-active" : ""}`}
         >
           <span className="tab-label d-flex align-items-center gap-2">
