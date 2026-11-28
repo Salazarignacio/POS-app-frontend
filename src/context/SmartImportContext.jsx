@@ -41,6 +41,19 @@ export function SmartImportProvider({ children }) {
       .toLowerCase();
   };
 
+  // Al actualizar un producto que ya existe, se conserva lo que la lista no trae:
+  // proveedor siempre, y stock / precio / categoría / código cuando vienen vacíos o en 0.
+  const mergeWithExisting = (existing, clean) => ({
+    ...existing,
+    articulo: clean.articulo || existing.articulo,
+    codigo: clean.codigo || existing.codigo || "",
+    categoria: clean.categoria || existing.categoria || "",
+    precio: clean.precio > 0 ? clean.precio : existing.precio,
+    stock: clean.stock > 0 ? clean.stock : existing.stock,
+    proveedorId: existing.proveedorId ?? null,
+    porcentaje: null,
+  });
+
   const validateAndSetFile = (selectedFile) => {
     const allowedTypes = [
       "image/jpeg",
@@ -174,6 +187,29 @@ export function SmartImportProvider({ children }) {
     });
   };
 
+  // Lee un archivo (imagen, PDF, DOCX o XLSX) y devuelve la lista que pide `instruction`.
+  // Imágenes, Word y Excel van directo a Groq; solo el PDF necesita que Gemini lo transcriba antes.
+  const extractProductsFromFile = async (selectedFile, instruction) => {
+    if (selectedFile.type !== "application/pdf") {
+      return processWithGroq(selectedFile, instruction);
+    }
+    if (!apiKey) {
+      throw new Error(
+        "Para leer PDF falta VITE_GEMINI_API_KEY en el .env. Probá con una foto o un Excel de la lista.",
+      );
+    }
+    const model = genAI.getGenerativeModel(
+      { model: "gemini-flash-latest" },
+      { apiVersion: "v1beta" },
+    );
+    const result = await model.generateContent([
+      "Transcribe el contenido completo de este documento a texto plano, sin resumir ni inferir nada.",
+      await fileToGenerativePart(selectedFile),
+    ]);
+    const extractedText = (await result.response).text();
+    return processWithGroq(selectedFile, instruction, extractedText);
+  };
+
   const checkProductMatches = async (products) => {
     const matches = {};
     let updatedSome = false;
@@ -292,50 +328,7 @@ Salida: [{"codigo": "101", "articulo": "Coca Cola 1.5L", "categoria": "Bebidas",
 
 Entrada: "Alfajor Havanna x12 unidades - Precio $5000"
 Salida: [{"codigo": "null", "articulo": "Alfajor Havanna x12 unidades", "categoria": "Dulces", "precio": 5000, "stock": 0}]`;
-      const transcriptionPrompt =
-        "Transcribe el contenido completo de este documento a texto plano, sin resumir ni inferir nada.";
-
-      let products = [];
-
-      if (file.type.startsWith("image/")) {
-        products = await processWithGroq(file, instruction);
-      } else {
-        const model = genAI.getGenerativeModel(
-          { model: "gemini-flash-latest" },
-          { apiVersion: "v1beta" },
-        );
-        let geminiInput = [];
-
-        if (file.type === "application/pdf") {
-          geminiInput = [transcriptionPrompt, await fileToGenerativePart(file)];
-        } else if (
-          file.type ===
-          "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-        ) {
-          const { value: text } = await mammoth.extractRawText({
-            arrayBuffer: await file.arrayBuffer(),
-          });
-          geminiInput = [`${transcriptionPrompt}\n\nContenido DOCX:\n${text}`];
-        } else if (
-          file.type ===
-          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-        ) {
-          const workbook = XLSX.read(await file.arrayBuffer());
-          const csv = XLSX.utils.sheet_to_csv(
-            workbook.Sheets[workbook.SheetNames[0]],
-          );
-          geminiInput = [
-            `${transcriptionPrompt}\n\nContenido XLSX (CSV):\n${csv}`,
-          ];
-        } else {
-          throw new Error("Tipo de archivo no soportado.");
-        }
-
-        const result = await model.generateContent(geminiInput);
-        const extractedText = (await result.response).text();
-
-        products = await processWithGroq(file, instruction, extractedText);
-      }
+      const products = await extractProductsFromFile(file, instruction);
 
       const sanitized = (Array.isArray(products) ? products : []).map((p) => ({
         ...p,
@@ -499,10 +492,7 @@ ${JSON.stringify(extractedProducts)}`;
 
           let response;
           if (existingProduct) {
-            const mergedProduct = {
-              ...cleanProduct,
-              codigo: cleanProduct.codigo || existingProduct.codigo || ""
-            };
+            const mergedProduct = mergeWithExisting(existingProduct, cleanProduct);
             response = await fetch(`${apiUrl}/${existingProduct.id}`, {
               method: "PUT",
               headers: { "Content-Type": "application/json" },
@@ -612,10 +602,7 @@ ${JSON.stringify(extractedProducts)}`;
 
           let response;
           if (existingProduct) {
-            const mergedProduct = {
-              ...cleanProduct,
-              codigo: cleanProduct.codigo || existingProduct.codigo || ""
-            };
+            const mergedProduct = mergeWithExisting(existingProduct, cleanProduct);
             response = await fetch(`${apiUrl}/${existingProduct.id}`, {
               method: "PUT",
               headers: { "Content-Type": "application/json" },
@@ -734,6 +721,7 @@ ${JSON.stringify(extractedProducts)}`;
         pendingProducts,
         setPendingProducts,
         validateAndSetFile,
+        extractProductsFromFile,
         handleProcessFile,
         handleApplyAiToImport,
         handleConfirmImport,

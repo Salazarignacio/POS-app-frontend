@@ -1,0 +1,412 @@
+/* ============================================================
+   IA CARGA: selector de modo + Actualizar precios
+   Usa las variables de las paletas (Paletas.css / Style.css)
+   ============================================================ */
+
+:root {
+  --ap-sube: #b91c1c;
+  --ap-sube-suave: rgba(185, 28, 28, 0.08);
+  --ap-baja: #047857;
+  --ap-baja-suave: rgba(4, 120, 87, 0.08);
+  --ap-aviso: #b45309;
+}
+.dark {
+  --ap-sube: #f87171;
+  --ap-sube-suave: rgba(248, 113, 113, 0.12);
+  --ap-baja: #34d399;
+  --ap-baja-suave: rgba(52, 211, 153, 0.12);
+  --ap-aviso: #fbbf24;
+}
+
+/* Selector de modo */
+.modo-ia {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--white-black);
+}
+.modo-ia-opcion {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--font-color);
+  opacity: 0.7;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
+}
+.modo-ia-opcion:hover {
+  opacity: 1;
+}
+.modo-ia-opcion.activo {
+  background: var(--bg-contenedores);
+  color: var(--acento);
+  opacity: 1;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+.modo-ia-opcion:focus-visible,
+.ap-btn-secundario:focus-visible,
+.ap-chip-boton:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+
+/* Panel izquierdo */
+.ap-upload {
+  min-height: 170px !important;
+}
+.ap-upload h5 {
+  color: var(--font-color);
+}
+.ap-opciones {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ap-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  color: var(--font-color);
+}
+.ap-campo > span,
+.ap-campo > legend {
+  font-size: 0.8rem;
+  font-weight: 600;
+  opacity: 0.75;
+  margin: 0;
+  padding: 0;
+  float: none;
+  width: auto;
+}
+.ap-campo select,
+.ap-input-sufijo {
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--n-200);
+  background: var(--bg-contenedores);
+  color: var(--font-color);
+  padding: 0 12px;
+  font: inherit;
+}
+.dark .ap-campo select,
+.dark .ap-input-sufijo {
+  border-color: var(--n-700);
+  background: var(--n-900);
+}
+.ap-campo select:focus,
+.ap-input-sufijo:focus-within {
+  outline: none;
+  border-color: var(--acento);
+  box-shadow: 0 0 0 3px rgba(var(--acento-rgb), 0.2);
+}
+.ap-input-sufijo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ap-input-sufijo input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+.ap-fila-campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.ap-segmentado {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--white-black);
+}
+.ap-segmentado label {
+  flex: 1;
+  text-align: center;
+  padding: 8px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  opacity: 0.7;
+}
+.ap-segmentado label.activo {
+  background: var(--bg-contenedores);
+  color: var(--acento);
+  opacity: 1;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+.ap-segmentado input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.ap-segmentado label:focus-within {
+  outline: 2px solid var(--acento);
+  outline-offset: 1px;
+}
+
+/* Panel derecho */
+.ap-resultados {
+  color: var(--font-color);
+  min-width: 0;
+}
+.ap-vacio {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+}
+.ap-texto-ancho {
+  max-width: 52ch;
+  line-height: 1.5;
+}
+.ap-ok {
+  color: var(--ap-baja);
+}
+
+.ap-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--n-200);
+}
+.dark .ap-cabecera {
+  border-bottom-color: var(--n-700);
+}
+.ap-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ap-chip {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--white-black);
+  color: var(--font-color);
+  border: none;
+  font-variant-numeric: tabular-nums;
+}
+.ap-chip.sube {
+  background: var(--ap-sube-suave);
+  color: var(--ap-sube);
+}
+.ap-chip.baja {
+  background: var(--ap-baja-suave);
+  color: var(--ap-baja);
+}
+.ap-chip-boton {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.ap-sin-encontrar {
+  background: var(--white-black);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+.ap-sin-encontrar ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.ap-sin-encontrar li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.85rem;
+}
+
+.ap-tabla-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.ap-tabla {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.ap-tabla th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg-contenedores);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.85;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--n-200);
+  text-align: left;
+}
+.dark .ap-tabla th {
+  border-bottom-color: var(--n-700);
+}
+.ap-tabla td {
+  padding: 10px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--n-100);
+}
+.dark .ap-tabla td {
+  border-bottom-color: var(--n-800);
+}
+.ap-tabla .num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ap-col-check {
+  width: 36px;
+}
+.ap-tabla input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--acento);
+  cursor: pointer;
+  margin-top: 2px;
+}
+.ap-tabla tr.ap-off td:not(.ap-col-check) {
+  opacity: 0.5;
+}
+.ap-tabla tr.ap-alerta td {
+  background: rgba(var(--acento-rgb), 0.04);
+}
+
+.ap-nombre {
+  font-weight: 600;
+}
+.ap-lista {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  opacity: 0.75;
+  margin-top: 2px;
+}
+.ap-origen {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--white-black);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.ap-origen.ia {
+  background: rgba(var(--acento-rgb), 0.14);
+  color: var(--acento);
+}
+.ap-aviso {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ap-aviso);
+  margin-top: 4px;
+}
+
+.ap-precio-input {
+  width: 110px;
+  height: 34px;
+  text-align: right;
+  border-radius: 8px;
+  border: 1px solid var(--n-200);
+  background: var(--bg-contenedores);
+  color: var(--font-color);
+  padding: 0 8px;
+  font: inherit;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.dark .ap-precio-input {
+  border-color: var(--n-700);
+  background: var(--n-900);
+}
+.ap-precio-input:focus {
+  outline: none;
+  border-color: var(--acento);
+  box-shadow: 0 0 0 3px rgba(var(--acento-rgb), 0.2);
+}
+.ap-cambio {
+  font-weight: 700;
+}
+.ap-cambio.sube {
+  color: var(--ap-sube);
+}
+.ap-cambio.baja {
+  color: var(--ap-baja);
+}
+
+.ap-pie {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 12px;
+  margin-top: 4px;
+  border-top: 1px solid var(--n-200);
+}
+.dark .ap-pie {
+  border-top-color: var(--n-700);
+}
+.ap-btn-secundario {
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 1px solid var(--n-200);
+  background: transparent;
+  color: var(--font-color);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.dark .ap-btn-secundario {
+  border-color: var(--n-700);
+}
+.ap-btn-secundario:hover {
+  background: var(--hover-color);
+}
+
+@media (max-width: 768px) {
+  .ap-precio-input {
+    width: 90px;
+  }
+  .ap-tabla td,
+  .ap-tabla th {
+    padding: 8px 6px;
+  }
+}

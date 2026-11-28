@@ -2,6 +2,8 @@ import React, { useContext, useState } from "react";
 import { Spinner, Modal } from "react-bootstrap";
 import iaIcon from "../assets/ia.png";
 import { SmartImportContext } from "../context/SmartImportContext";
+import ActualizarPrecios from "./ActualizarPrecios";
+import ModoIA from "./ModoIA";
 
 export default function SmartImport() {
   const {
@@ -28,6 +30,7 @@ export default function SmartImport() {
   } = useContext(SmartImportContext);
 
   const [showModal, setShowModal] = useState(false);
+  const [modo, setModo] = useState("cargar"); // cargar | precios
 
   const renderProductList = () => {
     if (extractedProducts.length === 0 && pendingProducts.length === 0) return null;
@@ -396,15 +399,15 @@ export default function SmartImport() {
     setPendingProducts(pendingProducts.filter((_, i) => i !== index));
   };
 
+  if (modo === "precios") {
+    return <ActualizarPrecios modo={modo} setModo={setModo} />;
+  }
+
   return (
     <div className="ia-carga-container">
       {/* PANEL IZQUIERDO: CONFIGURACIÓN Y CARGA */}
       <div className="ia-carga-panel">
-        <div className="d-flex justify-content-between align-items-center">
-          <div className="d-flex align-items-center gap-3">
-            <h2 className="section-title mb-0">IA Multimodal</h2>
-          </div>
-        </div>
+        <ModoIA modo={modo} setModo={setModo} />
 
         <div
           className={`ia-carga-upload ${isDragging ? "is-dragging" : ""}`}
