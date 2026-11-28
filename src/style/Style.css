@@ -2320,13 +2320,37 @@ body.dark .input-soft:focus {
 }
 
 @media (max-width: 768px) {
+  /* Pestañas en una sola fila que se desliza de costado; termina antes de los
+     botones de tema y paleta (esquina superior derecha) para que nunca los tapen */
   .tabs-header {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    margin-right: 92px;
+  }
+  .tabs-header::-webkit-scrollbar {
+    display: none;
   }
   .tab-link {
+    flex: none;
+    white-space: nowrap;
     padding: 8px 12px;
     font-size: 0.8rem;
     border-radius: 12px 12px 0 0;
+  }
+  .tab-link:hover:not(.tab-active) {
+    transform: none;
+  }
+
+  /* Botón de modo oscuro: más chico y a la derecha del de paleta */
+  .darkMode {
+    width: 38px;
+    height: 38px;
+    top: max(14px, env(safe-area-inset-top, 0px));
+    right: max(10px, env(safe-area-inset-right, 0px));
+    font-size: 1.05rem;
   }
 }
 

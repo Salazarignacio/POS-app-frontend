@@ -19,6 +19,13 @@ export default function MainPage({ children }) {
     setSelectedProducts([]);
   }, [location.pathname, setSelectedProducts]);
 
+  // En celular las pestañas se deslizan de costado: se lleva la activa a la vista
+  useEffect(() => {
+    document
+      .querySelector(".tabs-header .tab-active")
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [location.pathname]);
+
   useEffect(() => {
     const handleKeyDown = (e) => {
       // Cada pestaña usa la tecla F de su posición (F1 = primera pestaña, F2 = segunda...).
