@@ -9,6 +9,7 @@ import { SelectedProviderWrapper } from "./context/SelectedIds.jsx";
 import VentasComponent from "./components/VentasComponent.jsx";       
 import BalanceWeb from "./components/BalanceWeb.jsx";
 import HistorialVentas from "./components/HistorialVentas.jsx";
+import CuentasFiado from "./components/CuentasFiado.jsx";
 import GlobalAiChat from "./components/GlobalAiChat.jsx";
 import PrintTagsProvider from "./components/PrintTagsProvider.jsx";
 import { SmartImportProvider } from "./context/SmartImportContext.jsx";
@@ -51,6 +52,7 @@ function App() {
 
                       <Route path="/balance" element={<BalanceWeb isDarkMode={dark} />} />
                       <Route path="/historial" element={<HistorialVentas />} />
+                      <Route path="/fiado" element={<CuentasFiado />} />
                     </Routes>
                     <GlobalAiChat />
                   </MainPage>

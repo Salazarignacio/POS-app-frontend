@@ -6,7 +6,7 @@ import { Modal } from "react-bootstrap";
 import { toast } from "react-hot-toast";
 import { playScanBeep } from "./sound";
 
-export default function SearchIndex({ searchPosible, searchCode, posibles, inputRef, onAjustarUltimo }) {
+export default function SearchIndex({ searchPosible, searchCode, posibles, inputRef, onAjustarUltimo, onFiar, puedeFiar }) {
   const [code, setCode] = useState("");
   const [open, setOpen] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(-1);
@@ -278,6 +278,21 @@ export default function SearchIndex({ searchPosible, searchCode, posibles, input
       <div className="create-product-btn-wrapper">
         <ModalCreate />
       </div>
+
+      {onFiar && (
+        <button
+          type="button"
+          className="btn-fiar-caja"
+          onClick={onFiar}
+          disabled={!puedeFiar}
+          tabIndex={-1}
+          title={puedeFiar ? "Anotar la venta en la cuenta de un cliente (F8)" : "Cargá productos para poder fiar"}
+        >
+          <i className="fa-solid fa-book-open" aria-hidden="true"></i>
+          Fiar
+          <kbd>F8</kbd>
+        </button>
+      )}
 
       {/* MODAL DE ESCANEO POR CÁMARA */}
       <Modal show={isScanning} onHide={stopCameraScan} centered size="md">

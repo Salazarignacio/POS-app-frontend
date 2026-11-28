@@ -186,6 +186,8 @@ export default function VentasComponent({}) {
             posibles={prodPosibles}
             inputRef={firstInputRef}
             onAjustarUltimo={ajustarUltimo}
+            onFiar={() => window.dispatchEvent(new Event("abrir-fiar"))}
+            puedeFiar={productos.length > 0}
           ></SearchIndex>
           {productos.length === 0 ? (
             <div className="no-products d-flex flex-column align-items-center justify-content-center py-5 h-100">

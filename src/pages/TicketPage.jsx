@@ -3,6 +3,7 @@ import printlogo from "../assets/printlogo.png";
 import { useState, useEffect, useRef } from "react";
 import { toast } from "react-hot-toast";
 import { registrarVenta } from "../api/VentaService";
+import FiarModal from "../components/FiarModal";
 
 const TicketToPrint = ({ total, subtotal, discount, items, prods, fecha, hora }) => {
   // Generar un ID de transacción aleatorio estable para esta impresión
@@ -122,12 +123,13 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
   // Bloqueo inmediato (el estado de React tarda un render): evita registrar dos veces
   // la misma venta si se aprieta F9 dos veces o se repite la tecla.
   const procesandoRef = useRef(false);
+  const [showFiar, setShowFiar] = useState(false);
 
   const volverAlBuscador = () =>
     setTimeout(() => document.querySelector(".searcher-container .search-input")?.focus(), 0);
 
   const handleCancelarVenta = () => {
-    if (procesandoRef.current || prods.length === 0) return;
+    if (procesandoRef.current || prods.length === 0 || showFiar) return;
     const ok = window.confirm("¿Cancelar la venta actual?");
     if (ok) {
       setProductos([]);
@@ -136,8 +138,30 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
     volverAlBuscador();
   };
 
-  const handlePrint = async () => {
+  // Fiar: se elige el cliente en un cartel y la venta queda anotada en su cuenta (sin imprimir)
+  const abrirFiar = () => {
     if (prods.length === 0 || procesandoRef.current) return;
+    setShowFiar(true);
+  };
+
+  const fiarA = async (cliente) => {
+    if (procesandoRef.current) return;
+    procesandoRef.current = true;
+    try {
+      await registrarVenta(prods, discount, cliente.id);
+    } finally {
+      procesandoRef.current = false;
+    }
+    const deuda = (cliente.saldo || 0) + total;
+    toast.success(`Anotado a ${cliente.nombre}. Ahora debe $${deuda.toLocaleString("es-AR")}`);
+    setShowFiar(false);
+    setProductos([]);
+    localStorage.removeItem("productos");
+    volverAlBuscador();
+  };
+
+  const handlePrint = async () => {
+    if (prods.length === 0 || procesandoRef.current || showFiar) return;
     procesandoRef.current = true;
 
     const ok = window.confirm("¿Confirmar venta e imprimir ticket?");
@@ -188,12 +212,21 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
         e.preventDefault();
         if (!e.repeat) handleCancelarVenta();
       }
+      if (e.key === "F8") {
+        e.preventDefault();
+        if (!e.repeat) abrirFiar();
+      }
     };
 
+    // El botón "Fiar" está junto al buscador y avisa con este evento
+    const alPedirFiar = () => abrirFiar();
+
     window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("abrir-fiar", alPedirFiar);
 
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("abrir-fiar", alPedirFiar);
     };
   }, [prods, handlePrint, handleCancelarVenta]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -293,6 +326,16 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
           Cancelar <span className="btn-text-extra">Compra</span> <i className="fa-solid fa-arrow-rotate-left"></i>
         </Button>
       </div>
+
+      <FiarModal
+        show={showFiar}
+        total={total}
+        onCerrar={() => {
+          setShowFiar(false);
+          volverAlBuscador();
+        }}
+        onElegir={fiarA}
+      />
     </div>
   );
 }

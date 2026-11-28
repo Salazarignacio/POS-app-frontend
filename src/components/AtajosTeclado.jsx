@@ -23,6 +23,7 @@ const GRUPOS = [
       [["+", "-"], "Con el buscador vacío: cantidad del último producto"],
       [["Esc"], "Cerrar sugerencias / borrar lo escrito"],
       [["F9"], "Cobrar e imprimir (también Ctrl+P)"],
+      [["F8"], "Fiar: anotar la venta a un cliente"],
       [["F10"], "Cancelar la venta"],
     ],
   },

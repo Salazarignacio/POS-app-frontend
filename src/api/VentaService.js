@@ -13,10 +13,12 @@ async function leerError(res, porDefecto) {
  * Registra una venta y descuenta el stock en el backend (todo junto).
  * @param carrito  productos del carrito (con precio y cantidad de esta venta)
  * @param descuento importe descontado en pesos
+ * @param clienteId si es una venta fiada, el cliente al que se le anota
  */
-export async function registrarVenta(carrito, descuento = 0) {
+export async function registrarVenta(carrito, descuento = 0, clienteId = null) {
   const venta = {
     descuento,
+    clienteId,
     items: carrito.map((p) => ({
       productoId: p.id ?? null,
       codigo: p.codigo ?? null,

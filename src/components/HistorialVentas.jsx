@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Spinner } from "react-bootstrap";
 import { getVentas } from "../api/VentaService";
 import "../style/Historial.css";
+import "../style/Fiado.css";
 
 // Fecha local en formato AAAA-MM-DD (sin pasar por UTC)
 function isoLocal(d) {
@@ -227,6 +228,12 @@ export default function HistorialVentas() {
                         >
                           <span className="hora num">{v.fecha.slice(11, 16)}</span>
                           <span className="resumen-items">
+                            {v.clienteId && (
+                              <span className="historial-fiado me-2" title="Venta fiada">
+                                <i className="fa-solid fa-book-open" aria-hidden="true"></i>
+                                Fiado{v.clienteNombre ? ` · ${v.clienteNombre}` : ""}
+                              </span>
+                            )}
                             {v.items
                               .slice(0, 2)
                               .map((it) => it.articulo)

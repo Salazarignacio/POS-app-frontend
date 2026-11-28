@@ -77,6 +77,14 @@ export default function MainPage({ children }) {
         </NavLink>
 
         <NavLink
+          to="/fiado"
+          title="Fiado: cuentas de clientes"
+          className={({ isActive }) => `tab-link ${isActive ? "tab-active" : ""}`}
+        >
+          <span className="tab-label">Fiado</span>
+        </NavLink>
+
+        <NavLink
           to="/import"
           title="IA Carga (F4)"
           className={({ isActive }) => `tab-link ${isActive ? "tab-active" : ""}`}
