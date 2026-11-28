@@ -1,6 +1,6 @@
 import { Button } from "react-bootstrap";
 import printlogo from "../assets/printlogo.png";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { toast } from "react-hot-toast";
 import { registrarVenta } from "../api/VentaService";
 
@@ -119,20 +119,33 @@ const TicketToPrint = ({ total, subtotal, discount, items, prods, fecha, hora })
 export default function TicketPage({ total, subtotal, discount, items, prods, setProductos }) {
   const [animarTotal, setAnimarTotal] = useState(false);
   const [isPrinting, setIsPrinting] = useState(false);
+  // Bloqueo inmediato (el estado de React tarda un render): evita registrar dos veces
+  // la misma venta si se aprieta F9 dos veces o se repite la tecla.
+  const procesandoRef = useRef(false);
+
+  const volverAlBuscador = () =>
+    setTimeout(() => document.querySelector(".searcher-container .search-input")?.focus(), 0);
 
   const handleCancelarVenta = () => {
+    if (procesandoRef.current || prods.length === 0) return;
     const ok = window.confirm("¿Cancelar la venta actual?");
-    if (!ok) return;
-
-    setProductos([]);
-    localStorage.removeItem("productos");
+    if (ok) {
+      setProductos([]);
+      localStorage.removeItem("productos");
+    }
+    volverAlBuscador();
   };
 
   const handlePrint = async () => {
-    if (prods.length === 0) return;
+    if (prods.length === 0 || procesandoRef.current) return;
+    procesandoRef.current = true;
 
     const ok = window.confirm("¿Confirmar venta e imprimir ticket?");
-    if (!ok) return;
+    if (!ok) {
+      procesandoRef.current = false;
+      volverAlBuscador();
+      return;
+    }
 
     setIsPrinting(true);
 
@@ -148,6 +161,8 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
       );
       if (!seguir) {
         setIsPrinting(false);
+        procesandoRef.current = false;
+        volverAlBuscador();
         return;
       }
     }
@@ -158,6 +173,8 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
       setProductos([]);
       localStorage.removeItem("productos");
       setIsPrinting(false);
+      procesandoRef.current = false;
+      volverAlBuscador();
     }, 1000);
   };
 
@@ -165,11 +182,11 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
     const handleKeyDown = (e) => {
       if ((e.ctrlKey && e.key.toLowerCase() === "p") || e.key === "F9") {
         e.preventDefault();
-        handlePrint();
+        if (!e.repeat) handlePrint();
       }
       if (e.key === "F10") {
         e.preventDefault();
-        handleCancelarVenta();
+        if (!e.repeat) handleCancelarVenta();
       }
     };
 

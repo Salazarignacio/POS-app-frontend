@@ -122,7 +122,7 @@ export default function VentasComponent({}) {
     } else setProdPosibles([]);
   };
 
-  const searchCode = async (code) => {
+  const searchCode = async (code, cantidad = 1) => {
     if (!code) return false;
 
     let data = await getByCode(code);
@@ -133,16 +133,26 @@ export default function VentasComponent({}) {
         const existe = prev.find((p) => p.codigo == data.codigo);
 
         if (existe) {
-          return prev.map((p) =>
-            p.codigo === data.codigo ? { ...p, cantidad: p.cantidad + 1 } : p,
-          );
+          // Al repetir un producto, se sube su cantidad y pasa arriba de la lista,
+          // así + y - del buscador siempre actúan sobre el último que se tocó
+          const actualizado = { ...existe, cantidad: existe.cantidad + cantidad };
+          return [actualizado, ...prev.filter((p) => p.codigo !== data.codigo)];
         }
 
-        return [{ ...data, cantidad: 1, originalPrecio: data.precio }, ...prev];
+        return [{ ...data, cantidad, originalPrecio: data.precio }, ...prev];
       });
       return true;
     }
     return false;
+  };
+
+  // + / - en el buscador vacío: cambia la cantidad del último producto agregado
+  const ajustarUltimo = (delta) => {
+    setProductos((prev) => {
+      if (prev.length === 0) return prev;
+      const [ultimo, ...resto] = prev;
+      return [{ ...ultimo, cantidad: Math.max(1, ultimo.cantidad + delta) }, ...resto];
+    });
   };
 
   const eliminarProducto = (codigo) => {
@@ -175,6 +185,7 @@ export default function VentasComponent({}) {
             searchPosible={searchPosible}
             posibles={prodPosibles}
             inputRef={firstInputRef}
+            onAjustarUltimo={ajustarUltimo}
           ></SearchIndex>
           {productos.length === 0 ? (
             <div className="no-products d-flex flex-column align-items-center justify-content-center py-5 h-100">

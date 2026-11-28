@@ -6,7 +6,7 @@ import { Modal } from "react-bootstrap";
 import { toast } from "react-hot-toast";
 import { playScanBeep } from "./sound";
 
-export default function SearchIndex({ searchPosible, searchCode, posibles, inputRef }) {
+export default function SearchIndex({ searchPosible, searchCode, posibles, inputRef, onAjustarUltimo }) {
   const [code, setCode] = useState("");
   const [open, setOpen] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(-1);
@@ -85,8 +85,12 @@ export default function SearchIndex({ searchPosible, searchCode, posibles, input
     };
   }, [isScanning]);
 
+  // Volver al buscador cuando llegan resultados, pero sin robarle el foco a otro campo
+  // (por ejemplo, si se está escribiendo una cantidad en el carrito)
   useEffect(() => {
-    if (!isScanning) {
+    const activo = document.activeElement;
+    const libre = !activo || activo === document.body || containerRef.current?.contains(activo);
+    if (!isScanning && libre) {
       inputRef.current?.focus();
     }
     setSelectedIndex(-1);
@@ -108,9 +112,18 @@ export default function SearchIndex({ searchPosible, searchCode, posibles, input
   const handleSearch = async (value) => {
     if (!value.trim()) return;
 
+    // "3*779123" agrega 3 unidades de ese código
+    let cantidad = 1;
+    let codigo = value.trim();
+    const multiplicador = codigo.match(/^(\d{1,3})\s*\*\s*(.+)$/);
+    if (multiplicador) {
+      cantidad = Math.max(1, Number(multiplicador[1]));
+      codigo = multiplicador[2].trim();
+    }
+
     setOpen(false);
     setCode("");
-    const found = await searchCode(value); // agrega producto real
+    const found = await searchCode(codigo, cantidad); // agrega producto real
 
     if (!found) {
       setPlaceholder("⚠️ Producto no encontrado");
@@ -150,7 +163,15 @@ export default function SearchIndex({ searchPosible, searchCode, posibles, input
     }
 
     if (e.key === "Escape") {
-      setOpen(false);
+      // Primero cierra el desplegable; con el desplegable cerrado, borra lo escrito
+      if (open) setOpen(false);
+      else setCode("");
+    }
+
+    // Con el buscador vacío, + y - cambian la cantidad del último producto agregado
+    if ((e.key === "+" || e.key === "-") && !code && onAjustarUltimo) {
+      e.preventDefault();
+      onAjustarUltimo(e.key === "+" ? 1 : -1);
     }
   };
 
@@ -171,10 +192,12 @@ export default function SearchIndex({ searchPosible, searchCode, posibles, input
     }
 
     const timer = setTimeout(async () => {
+      if (/^\d{1,3}\s*\*/.test(code.trim())) return; // "3*..." es una cantidad, no se busca
       await searchPosible(code); // busca en BD remoto
-      
-      // Solo abrir si todavía hay texto en el input
-      if (code.trim()) {
+
+      // Solo abrir si el texto no cambió mientras se buscaba (si se apretó Enter,
+      // el producto ya se agregó y el campo quedó vacío)
+      if (code.trim() && inputRef.current?.value === code) {
         setOpen(true);
       }
     }, 300); // tiempo clave (250-350 ideal)

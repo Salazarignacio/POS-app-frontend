@@ -13,6 +13,7 @@ import GlobalAiChat from "./components/GlobalAiChat.jsx";
 import PrintTagsProvider from "./components/PrintTagsProvider.jsx";
 import { SmartImportProvider } from "./context/SmartImportContext.jsx";
 import PaletaSelector from "./components/PaletaSelector.jsx";
+import AtajosTeclado from "./components/AtajosTeclado.jsx";
 import { useEffect, useState } from "react";
 
 function App() {
@@ -34,6 +35,7 @@ function App() {
         {dark ? "☀️" : "🌙"}
       </button>
       <PaletaSelector />
+      <AtajosTeclado />
       <div className="app">
         <ProductProviderWrapper>
           <SelectedProviderWrapper>

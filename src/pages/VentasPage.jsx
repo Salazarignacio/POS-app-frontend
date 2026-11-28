@@ -27,8 +27,10 @@ export default function VentasPage({
                   soloNumeros ? Number(soloNumeros) : 0
                 );
               }}
+              onFocus={(e) => e.target.select()}
               onKeyDown={(e) => {
-                if (e.key === "Enter") {
+                if (e.key === "Enter" || e.key === "Escape") {
+                  e.preventDefault();
                   focusFirstInput();
                 }
               }}
@@ -49,9 +51,20 @@ export default function VentasPage({
                   soloNumeros ? Math.max(1, Number(soloNumeros)) : 1
                 );
               }}
+              // Al entrar se selecciona todo: escribir "3" reemplaza la cantidad en vez de dar "13"
+              onFocus={(e) => e.target.select()}
               onKeyDown={(e) => {
-                if (e.key === "Enter") {
+                if (e.key === "Enter" || e.key === "Escape") {
+                  e.preventDefault();
                   focusFirstInput();
+                }
+                if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                  e.preventDefault();
+                  actualizarCantidad(a.codigo, Math.max(1, a.cantidad + (e.key === "ArrowUp" ? 1 : -1)));
+                  // El nuevo valor deja el cursor al final: se vuelve a seleccionar para que
+                  // escribir un número lo reemplace
+                  const campo = e.target;
+                  setTimeout(() => campo.select(), 0);
                 }
               }}
             />
@@ -64,8 +77,12 @@ export default function VentasPage({
           <div>
             <Button
               className="btn-edit"
-              onClick={() => eliminarProducto(a.codigo)}
+              onClick={() => {
+                eliminarProducto(a.codigo);
+                focusFirstInput();
+              }}
               tabIndex={-1}
+              title="Quitar del carrito"
             >
               <i className="fa-regular fa-trash-can"></i>
             </Button>

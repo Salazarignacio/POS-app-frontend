@@ -85,10 +85,20 @@ export default function GlobalAiChat() {
     };
   }, [isDragging]);
 
+  // Dónde estaba el cursor antes de abrir el chat, para devolverlo al cerrarlo.
+  // Se guarda al abrir (antes de que el campo del chat tome el foco).
+  const focoAnteriorRef = useRef(null);
+  const chatInputRef = useRef(null);
+  const recordarFoco = () => {
+    const activo = document.activeElement;
+    focoAnteriorRef.current = activo && activo !== document.body ? activo : null;
+  };
+
   const toggleChat = (e) => {
     // Si el clic duró poco, lo tomamos como intención de abrir el chat, no de arrastrar
     const dragDuration = Date.now() - dragStartTime.current;
     if (dragDuration < 200) {
+      if (!isOpen) recordarFoco();
       setIsOpen(!isOpen);
     }
   };
@@ -464,16 +474,37 @@ export default function GlobalAiChat() {
     };
   }, []);
 
-  // Cerrar al presionar la tecla Escape
+  // F7 abre/cierra el chat; Escape lo cierra. Al cerrar, el cursor vuelve a donde estaba.
+  // (focoAnteriorRef y chatInputRef se declaran arriba, junto a toggleChat)
+  useEffect(() => {
+    if (!isOpen && focoAnteriorRef.current) {
+      const anterior = focoAnteriorRef.current;
+      focoAnteriorRef.current = null;
+      setTimeout(() => {
+        if (document.contains(anterior)) anterior.focus();
+      }, 0);
+    }
+  }, [isOpen]);
+
   useEffect(() => {
     const handleKeyDown = (event) => {
-      if (event.key === "Escape" && isOpen) {
+      if (event.key === "F7") {
+        event.preventDefault();
+        if (event.repeat) return;
+        if (!isOpen) recordarFoco();
+        setIsOpen(!isOpen);
+      } else if (event.key === "Escape" && isOpen) {
         setIsOpen(false);
       }
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [isOpen]);
+
+  // Mientras la IA responde el campo se deshabilita y pierde el foco: se lo devolvemos
+  useEffect(() => {
+    if (isOpen && !loading) chatInputRef.current?.focus();
+  }, [loading, isOpen]);
 
   return (
     <>
@@ -599,9 +630,11 @@ export default function GlobalAiChat() {
             <form onSubmit={handleSubmit} style={{ marginTop: 'auto' }}>
               <div className="position-relative">
                 <input
+                  ref={chatInputRef}
                   autoFocus
                   type="text"
                   className="search-input w-100"
+                  aria-label="Mensaje para la IA"
                   placeholder="Ej: Aumentá 10% a las galletitas..."
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}

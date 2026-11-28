@@ -240,3 +240,77 @@
 .paleta-muestras i:first-child {
   margin-left: 0;
 }
+
+/* ============================================================
+   AYUDA DE ATAJOS DE TECLADO
+   ============================================================ */
+.atajos-modal {
+  background: var(--bg-contenedores);
+  color: var(--font-color);
+  border-radius: 16px;
+  border: none;
+}
+.atajos-modal .modal-header {
+  border-bottom-color: var(--n-200);
+}
+.dark .atajos-modal .modal-header {
+  border-bottom-color: var(--n-700);
+}
+.dark .atajos-modal .btn-close {
+  filter: invert(1);
+}
+.atajos-grupos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 20px 28px;
+}
+.atajos-grupos h3 {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--acento);
+  margin: 0 0 10px;
+}
+.atajos-grupos dl {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.atajo {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+}
+.atajo dt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-weight: 400;
+}
+.atajo dd {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.atajo kbd {
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--white-black);
+  color: var(--font-color);
+  border: 1px solid var(--n-300);
+  box-shadow: 0 1px 0 var(--n-300);
+}
+.dark .atajo kbd {
+  border-color: var(--n-600);
+  box-shadow: 0 1px 0 var(--n-600);
+}
+.atajo-texto {
+  font-size: 0.78rem;
+  opacity: 0.7;
+  align-self: center;
+}
