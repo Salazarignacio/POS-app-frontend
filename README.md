@@ -1,66 +1,123 @@
-﻿# 🛒 Product Management POS – Frontend
+﻿# 🛒 POS – Frontend
 
-Aplicación frontend de gestión de productos y ventas, diseñada para funcionar como un punto de venta (POS) para pequeños comercios.
+Punto de venta (POS) para pequeños comercios: kioscos, almacenes y negocios de barrio. Permite vender rápido desde el mostrador, administrar productos y proveedores, llevar el fiado de los clientes y consultar las ventas, con un asistente de IA integrado.
 
-El sistema permite administrar productos y registrar ventas de forma rápida, intuitiva y optimizada para uso con teclado, priorizando la velocidad de operación en mostrador.
+Está pensado para usarse casi sin mouse: todo tiene atajo de teclado.
 
-La aplicación consume una API REST externa desarrollada en Java.
+La aplicación consume la API REST de [POS-app-backend](https://github.com/Salazarignacio/POS-app-backend) (Java + Spring Boot) y muestra, en la pestaña **Balance**, la app de caja diaria [daily-box-control](https://github.com/Salazarignacio/daily-box-control).
 
-🚀 Demo
+🚀 **Demo:** [Ver aplicación](https://producto-front-lqpuye7af-salazarignacios-projects.vercel.app/)
 
-*   **Deploy:** [Ver Aplicación](https://producto-front-lqpuye7af-salazarignacios-projects.vercel.app/)
-*   **Backend:** [Repositorio Backend](https://github.com/Salazarignacio/producto-api)
+---
 
-⚙️ Tecnologías utilizadas
+## ⚙️ Tecnologías
 
-*   **React** (Vite)
-*   **Google Gemini AI** & **Groq AI** (Llama 3.3 & Vision)
-*   **Mammoth.js** (Procesamiento de Word)
-*   **XLSX** (Procesamiento de Excel)
-*   **React Bootstrap** & **Hot Toast**
-*   **JavaScript** (Fetch API)
+* **React** (Vite) + **React Router**
+* **React Bootstrap** y **React Hot Toast**
+* **Groq AI**: `openai/gpt-oss-120b` para texto y `qwen/qwen3.8-27b` para imágenes (los modelos se configuran en `src/api/groqConfig.js`)
+* **Google Gemini**: solo para leer PDF en la carga con IA
+* **Mammoth.js** (Word) y **XLSX** (Excel)
 
-📦 Funcionalidades principales
+---
 
-### 🧠 Agente de IA "Cerebro" (Novedad)
-El sistema incluye un Agente de IA agéntico (Llama 3.3 vía Groq) capaz de ejecutar acciones complejas mediante lenguaje natural.
-*   **Control por Chat:** Modifica precios, aumenta stocks, filtra vistas o gestiona el carrito de ventas simplemente escribiendo comandos como *"Aumentá 10% a las cervezas"* o *"Limpiá el carrito"*.
-*   **Multi-acción:** Capacidad de procesar múltiples órdenes en un solo prompt.
-*   **Context Aware:** El agente conoce el inventario actual para realizar búsquedas y actualizaciones precisas.
+## 🗂️ Pestañas
 
-### 🖨️ Sistema de Impresión de Precios (Novedad)
-Funcionalidad diseñada para agilizar el etiquetado de góndolas en comercios físicos.
-*   **Etiquetas Térmicas:** Impresión optimizada para impresoras térmicas de etiquetas o tickets.
-*   **Diseño de Alto Impacto:** El nombre del artículo se imprime en tamaño estándar y el precio en tamaño extra grande (42px) para máxima visibilidad.
-*   **Impresión Múltiple:** Permite seleccionar varios productos y generar una tira continua de etiquetas de precios lista para cortar y pegar.
+| Tecla | Pestaña | Para qué sirve |
+|-------|---------|----------------|
+| F1 | **Ventas** | La caja: buscar o escanear productos, armar el carrito, cobrar o fiar |
+| F2 | **Edición** | Productos y proveedores: crear, editar, edición múltiple, filtros, etiquetas de precio |
+| F3 | **Balance** | Caja diaria (app [daily-box-control](https://github.com/Salazarignacio/daily-box-control) embebida, con el mismo tema y paleta) |
+| F4 | **Historial** | Ventas registradas por día, con detalle, totales y más vendidos |
+| F5 | **Fiado** | Cuentas de clientes: lo que debe cada uno, movimientos y pagos |
+| F6 | **IA Carga** | Cargar productos o actualizar precios desde la lista de un proveedor |
 
-### 🤖 Carga Inteligente con IA
-El sistema integra Inteligencia Artificial avanzada para automatizar la carga de inventario a partir de documentos externos.
-*   **Lectura Multiformato:** Procesa imágenes (JPG, PNG), documentos PDF, archivos de Word (.docx) y planillas de Excel (.xlsx).
-*   **Extracción Automática:** La IA analiza el archivo, identifica productos, categorías, precios y stock, devolviendo una lista editable.
-*   **Sincronización Inteligente (Upsert):** Al confirmar la carga, el sistema verifica automáticamente si el producto ya existe mediante su código.
+> Dentro de la app, F5 abre Fiado en lugar de recargar la página. Para recargar, usá Ctrl+R.
 
-### Gestión de productos
-*   Listado completo con renderizado inmediato.
-*   Creación, edición individual y **edición múltiple dinámica**.
-*   Eliminación de productos con confirmación.
-*   Limpieza automática de códigos (alfanuméricos únicamente) para evitar errores de duplicidad.
+---
 
-### Ventas (POS)
-*   Sistema optimizado para entorno de mostrador.
-*   Modificación de precio y cantidad en tiempo real durante la venta.
-*   Impresión directa de tickets con diseño profesional.
+## 📦 Funcionalidades
 
-🔎 Búsqueda inteligente de productos
-Selector con búsqueda reactiva por nombre, código de barras o categoría con actualización dinámica.
+### 🛒 Caja (Ventas)
+* Búsqueda por código, nombre o categoría con sugerencias, lector de código de barras y escaneo con la cámara del celular.
+* Precio y cantidad editables en el carrito.
+* **Cobrar e imprimir** (F9): registra la venta y descuenta el stock en una sola operación. Si el servidor no responde, ofrece imprimir el ticket igual.
+* **Fiar** (F8): anota la venta en la cuenta de un cliente. Se escribe el nombre y Enter; si el cliente no existe, se crea en el momento.
+* El stock nunca bloquea una venta: baja hasta 0 como mínimo.
 
-⌨️ Optimización para uso con teclado
-Diseño enfocado en la operación sin mouse:
-*   Foco automático en campos clave.
-*   Navegación completa mediante TAB y flechas del teclado.
-*   Atajos para confirmación rápida de acciones.
+### 📒 Fiado
+* Total que deben todos los clientes y lista ordenada por deuda.
+* Movimientos de cada cliente: compras (con su detalle) y pagos.
+* Pagos parciales o totales ("Pagó todo"), con nota opcional.
+* **Enviar el resumen por WhatsApp** si el cliente tiene teléfono cargado.
+* Las ventas fiadas se marcan en el Historial con el nombre del cliente.
 
-🎨 Experiencia de usuario
-*   **Modo Oscuro / Claro** integrado.
-*   Interfaz basada en contenedores modernos y animaciones sutiles.
-*   Feedback visual inmediato mediante notificaciones (Toasts).
+### 📈 Historial
+* Períodos rápidos (Hoy, 7 días, 30 días, Este mes) o fechas a elección.
+* Total vendido, cantidad de ventas, ticket promedio y artículos.
+* Ventas agrupadas por día, con el detalle de cada una.
+* Los 5 productos más vendidos del período.
+
+> Solo incluye las ventas que se cobran o fían desde la caja. Si se cancela el carrito sin cobrar, esa venta no queda registrada.
+
+### 🤖 Asistente de IA (chat, F7)
+* Ejecuta acciones escritas en lenguaje natural: *"Aumentá 10% a las cervezas"*, *"Agregá 2 Coca al carrito"*, *"Creá el proveedor Pepsi"*. Varias acciones en un mismo mensaje.
+* Responde preguntas de ventas con datos reales: *"¿Cómo me fue hoy?"*, *"¿Qué fue lo más vendido esta semana?"*. Los números los calcula la app y la IA solo redacta la respuesta.
+* Funciona aunque el backend no responda (en ese caso, sin datos del inventario).
+* Entrada por voz.
+
+### 🧠 IA Carga
+* **Cargar productos**: lee fotos, PDF, Word o Excel de una lista y arma los productos para revisar antes de guardar. Al actualizar uno existente, conserva su proveedor y su stock si la lista no los trae.
+* **Actualizar precios**: cruza la lista del proveedor con tus productos aunque estén escritos distinto (código, nombre y emparejamiento con IA entre pocos candidatos). Muestra precio actual, nuevo y variación; permite tomar la lista como costo y sumar un margen, redondear a $10, $50 o $100, editar a mano y deshacer. Solo cambia el precio.
+
+### 🖨️ Etiquetas de precio
+* Impresión de etiquetas para góndola en impresoras térmicas, de a una o varias juntas.
+
+### 🎨 Apariencia
+* **Modo claro y oscuro**.
+* **5 paletas de colores** para elegir (Ámbar, Naranja tostado, Verde caja, Azul tinta y Ciruela), con contraste legible en ambos modos. La elección se guarda en el dispositivo y se aplica también a Balance.
+* Diseño adaptado a celular.
+
+---
+
+## ⌨️ Atajos de teclado
+
+Con **`?`** se abre la lista completa dentro de la app.
+
+| Atajo | Acción |
+|-------|--------|
+| F1 – F6 | Cambiar de pestaña |
+| F7 | Abrir o cerrar el chat de IA |
+| F8 | Fiar la venta actual |
+| F9 o Ctrl+P | Cobrar e imprimir |
+| F10 | Cancelar la venta |
+| Enter | Agregar el código escrito o escaneado |
+| `3*` + código | Agregar 3 unidades de una vez |
+| `+` / `-` (buscador vacío) | Cambiar la cantidad del último producto |
+| Esc | Cerrar sugerencias o borrar lo escrito |
+| ↑ / ↓ en la cantidad | Sumar o restar 1 |
+
+---
+
+## 🚀 Instalación
+
+```bash
+npm install
+npm run dev
+```
+
+### Variables de entorno (`.env`)
+
+```env
+VITE_API_URL=http://localhost:8080/api/productos
+VITE_API_URL_PROV=http://localhost:8080/api/proveedores
+VITE_GROQ_API_KEY=tu_key_de_groq
+# Opcionales
+VITE_GEMINI_API_KEY=tu_key_de_gemini          # solo para leer PDF en IA Carga
+VITE_BALANCE_WEB_URL=https://balance-five-gamma.vercel.app/
+```
+
+Las URLs de ventas y clientes se derivan solas de `VITE_API_URL` (`/api/ventas` y `/api/clientes`). Se pueden definir aparte con `VITE_API_URL_VENTAS` y `VITE_API_URL_CLIENTES`.
+
+> Vite lee el `.env` solo al arrancar: después de cambiarlo, reiniciá `npm run dev`.
+
+> ⚠️ La key de Groq se usa desde el navegador, así que queda visible para quien use la app. Si la app es pública, conviene rotarla periódicamente o pasar esas llamadas por el backend.
