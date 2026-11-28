@@ -1,5 +1,6 @@
 import { getAllProv } from './ProveedorService';
 import { GROQ_TEXT_MODEL, GROQ_CHAT_URL, cleanModelText } from './groqConfig';
+import { pareceConsultaDeVentas, armarResumenVentas } from './ResumenVentas';
 
 const GROQ_API_KEY = import.meta.env.VITE_GROQ_KEY || import.meta.env.VITE_GROQ_API_KEY;
 
@@ -15,6 +16,11 @@ export async function processAiAction(prompt, currentProducts, history = []) {
     console.error("Error fetching suppliers for AI context:", err);
   }
 
+  // En consultas de ventas se mandan menos productos: el resumen de ventas ya ocupa
+  // lugar y Groq gratis permite pocos tokens por minuto.
+  const esConsultaVentas = pareceConsultaDeVentas(prompt, history);
+  const limiteProductos = esConsultaVentas ? 10 : 40;
+
   // --- 1. RAG DINÁMICO (CLIENT-SIDE) ---
   // Filtramos los productos más relevantes basados en el prompt para no saturar el contexto
   const keywords = prompt.toLowerCase().split(' ').filter(w => w.length > 2);
@@ -29,9 +35,9 @@ export async function processAiAction(prompt, currentProducts, history = []) {
 
   // Si no hay coincidencias claras, enviamos una muestra general
   if (relevantProducts.length === 0) {
-    relevantProducts = currentProducts.slice(0, 40);
+    relevantProducts = currentProducts.slice(0, limiteProductos);
   } else {
-    relevantProducts = relevantProducts.slice(0, 40); // Limitamos a 40 para eficiencia
+    relevantProducts = relevantProducts.slice(0, limiteProductos);
   }
 
   const productContext = relevantProducts.map(p => ({
@@ -47,6 +53,31 @@ export async function processAiAction(prompt, currentProducts, history = []) {
     id: s.id,
     nombre: s.nombre
   }));
+
+  // --- 2. VENTAS: solo si la pregunta es sobre ventas, para no demorar el resto ---
+  let salesSection = "";
+  if (esConsultaVentas) {
+    try {
+      const resumen = await armarResumenVentas();
+      salesSection = `
+
+CONTEXTO DE VENTAS (calculado por el sistema a partir de las ventas registradas; montos en pesos argentinos):
+${JSON.stringify(resumen)}
+
+CÓMO RESPONDER PREGUNTAS DE VENTAS ("¿cómo me fue hoy?", "¿cuánto vendí ayer?", "¿qué se vendió más?"):
+- Usá SOLO los números del CONTEXTO DE VENTAS. No calcules ni inventes cifras: si un dato no está, decilo.
+- Respondé corto y concreto, en español rioplatense, con viñetas (-) y montos en formato $12.345.
+- Para "¿cómo me fue hoy?": total vendido, cantidad de ventas, ticket promedio, lo más vendido y una comparación con ayer y con el mismo día de la semana pasada (usá "comparaciones").
+- Si hoy no hay ventas, decilo y mencioná cómo fue el último día con ventas de "ultimos14DiasPorDia".
+- Si el día todavía no terminó, aclaralo al comparar (por ejemplo "por ahora", "hasta las HH:MM").
+- Estas preguntas son solo de consulta: devolvé "actions": [].`;
+    } catch (err) {
+      console.error("Error armando el resumen de ventas:", err);
+      salesSection = `
+
+CONTEXTO DE VENTAS: no disponible (no se pudo conectar con el servidor). Si preguntan por ventas, explicá que no se pudieron cargar y que revise que el backend esté corriendo. No inventes cifras.`;
+    }
+  }
 
   const systemPrompt = `Eres el "Cerebro" de un sistema de gestión comercial.
 Tu objetivo es ayudar al usuario a gestionar su inventario y ventas de forma ultra-eficiente.
@@ -87,7 +118,7 @@ CONTEXTO DE PROVEEDORES DISPONIBLES:
 ${JSON.stringify(suppliersContext)}
 
 CONTEXTO DE PRODUCTOS RELEVANTES:
-${JSON.stringify(productContext)}
+${JSON.stringify(productContext)}${salesSection}
 
 EJEMPLO DE MULTI-ACCIÓN:
 Usuario: "Aumentá 10% a los productos de Arcor, y creá el proveedor Pepsi"
@@ -107,8 +138,8 @@ Respuesta: {
     { role: "user", content: prompt }
   ];
 
-  try {
-    const response = await fetch(GROQ_CHAT_URL, {
+  const pedir = () =>
+    fetch(GROQ_CHAT_URL, {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${GROQ_API_KEY}`,
@@ -122,7 +153,24 @@ Respuesta: {
       })
     });
 
-    const data = await response.json();
+  try {
+    let response = await pedir();
+    let data = await response.json();
+
+    // Límite gratuito de Groq por minuto: si la espera es corta, se reintenta solo una vez
+    if (response.status === 429) {
+      const espera = Number(data.error?.message?.match(/try again in ([\d.]+)s/i)?.[1]);
+      if (espera && espera <= 15) {
+        await new Promise((r) => setTimeout(r, (espera + 0.5) * 1000));
+        response = await pedir();
+        data = await response.json();
+      }
+      if (response.status === 429) {
+        throw new Error(
+          `La IA llegó al límite gratuito de uso por minuto. Esperá ${espera ? Math.ceil(espera) + " segundos" : "un momento"} y volvé a preguntar.`
+        );
+      }
+    }
     if (!response.ok) throw new Error(data.error?.message || "Error en Groq");
 
     return JSON.parse(cleanModelText(data.choices[0].message.content));
