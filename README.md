@@ -6,7 +6,7 @@ Está pensado para usarse casi sin mouse: todo tiene atajo de teclado.
 
 La aplicación consume la API REST de [POS-app-backend](https://github.com/Salazarignacio/POS-app-backend) (Java + Spring Boot) y muestra, en la pestaña **Balance**, la app de caja diaria [daily-box-control](https://github.com/Salazarignacio/daily-box-control).
 
-🚀 **Demo:** [Ver aplicación](https://producto-front-lqpuye7af-salazarignacios-projects.vercel.app/)
+🚀 **Demo:** [Ver aplicación](https://producto-front.vercel.app/)
 
 ---
 
