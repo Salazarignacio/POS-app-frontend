@@ -6,8 +6,9 @@ import { registrarVenta } from "../api/VentaService";
 import FiarModal from "../components/FiarModal";
 
 const TicketToPrint = ({ total, subtotal, discount, items, prods, fecha, hora }) => {
-  // Generar un ID de transacción aleatorio estable para esta impresión
-  const txId = fecha.replace(/\//g, "") + hora.replace(/:/g, "") + Math.floor(100 + Math.random() * 900);
+  // Sufijo al azar elegido una sola vez: el número no cambia si el ticket se vuelve a renderizar
+  const [sufijo] = useState(() => Math.floor(100 + Math.random() * 900));
+  const txId = fecha.replace(/\//g, "") + hora.replace(/:/g, "") + sufijo;
 
   return (
     <div className="printable-ticket">

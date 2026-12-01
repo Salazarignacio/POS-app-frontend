@@ -1,5 +1,6 @@
 import { apiFetch } from "../api/http";
-import React, { createContext, useState } from "react";
+import { useState } from "react";
+import { SmartImportContext } from "./smartImport";
 import { toast } from "react-hot-toast";
 import mammoth from "mammoth";
 import * as XLSX from "xlsx";
@@ -11,7 +12,6 @@ import {
   geminiTexto,
 } from "../api/groqConfig";
 
-export const SmartImportContext = createContext();
 
 export function SmartImportProvider({ children }) {
   const [file, setFile] = useState(null);

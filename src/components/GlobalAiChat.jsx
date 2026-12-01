@@ -94,7 +94,7 @@ export default function GlobalAiChat() {
     focoAnteriorRef.current = activo && activo !== document.body ? activo : null;
   };
 
-  const toggleChat = (e) => {
+  const toggleChat = () => {
     // Si el clic duró poco, lo tomamos como intención de abrir el chat, no de arrastrar
     const dragDuration = Date.now() - dragStartTime.current;
     if (dragDuration < 200) {
@@ -362,7 +362,7 @@ export default function GlobalAiChat() {
                   await createProv({ nombre: params.name.trim() });
                   toast.success(`Proveedor "${params.name}" creado con éxito`);
                   window.dispatchEvent(new CustomEvent('proveedores-updated'));
-                } catch (err) {
+                } catch {
                   toast.error("Error al crear el proveedor");
                 }
               }
@@ -382,7 +382,7 @@ export default function GlobalAiChat() {
                     setRenderProducts(prev => !prev);
                   }
                 }
-              } catch (err) {
+              } catch {
                 toast.error("Error al actualizar el proveedor");
               }
             }
@@ -401,7 +401,7 @@ export default function GlobalAiChat() {
                     setRenderProducts(prev => !prev);
                   }
                 }
-              } catch (err) {
+              } catch {
                 toast.error("Error al eliminar el proveedor");
               }
             }

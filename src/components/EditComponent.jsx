@@ -4,7 +4,7 @@ import { useState, useEffect, useContext } from "react";
 import EditPage from "../pages/EditPage";
 import { ProductContext } from "../context/ProductContext";
 import { SelectedIds } from "../context/SelectedIds";      
-import { usePrint } from "./PrintTagsProvider";
+import { usePrint } from "../context/printTags";
 
 export default function EditComponent() {
   const [productos, setProductos] = useState([]);

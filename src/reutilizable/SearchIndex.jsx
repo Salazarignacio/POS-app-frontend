@@ -21,93 +21,6 @@ export default function SearchIndex({ searchPosible, searchCode, posibles, input
     setIsScanning(true);
   };
 
-  const stopCameraScan = async () => {
-    if (html5QrCodeRef.current && html5QrCodeRef.current.isScanning) {
-      try {
-        await html5QrCodeRef.current.stop();
-      } catch (err) {
-        console.error("Error stopping scanner:", err);
-      }
-    }
-    html5QrCodeRef.current = null;
-    setIsScanning(false);
-  };
-
-  useEffect(() => {
-    if (isScanning) {
-      setTimeout(() => {
-        const html5QrCode = new Html5Qrcode("camera-reader");
-        html5QrCodeRef.current = html5QrCode;
-
-        const config = { 
-          fps: 15, 
-          qrbox: (width, height) => {
-            return { width: Math.min(width * 0.85, 320), height: 160 };
-          },
-          aspectRatio: 1.0,
-          experimentalFeatures: {
-            useBarCodeDetectorIfSupported: true
-          },
-          videoConstraints: {
-            facingMode: "environment",
-            width: { ideal: 1280 },
-            height: { ideal: 720 }
-          }
-        };
-
-        html5QrCode.start(
-          { facingMode: "environment" },
-          config,
-          (decodedText) => {
-            const cleanText = decodedText.replace(/-/g, "");
-            playScanBeep();
-            handleSearch(cleanText);
-            toast.success(`Código escaneado: ${cleanText}`);
-            stopCameraScan();
-          },
-          (errorMessage) => {
-            // Silently ignore scan frame errors
-          }
-        ).catch((err) => {
-          console.error("Error starting camera reader:", err);
-          toast.error("No se pudo iniciar la cámara.");
-          setIsScanning(false);
-        });
-      }, 500);
-    } else {
-      stopCameraScan();
-    }
-
-    return () => {
-      if (html5QrCodeRef.current && html5QrCodeRef.current.isScanning) {
-        html5QrCodeRef.current.stop().catch(err => console.error(err));
-      }
-    };
-  }, [isScanning]);
-
-  // Volver al buscador cuando llegan resultados, pero sin robarle el foco a otro campo
-  // (por ejemplo, si se está escribiendo una cantidad en el carrito)
-  useEffect(() => {
-    const activo = document.activeElement;
-    const libre = !activo || activo === document.body || containerRef.current?.contains(activo);
-    if (!isScanning && libre) {
-      inputRef.current?.focus();
-    }
-    setSelectedIndex(-1);
-  }, [posibles]);
-
-  // Cerrar al hacer click afuera
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (containerRef.current && !containerRef.current.contains(event.target)) {
-        setOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
   // 🔎 BUSQUEDA FINAL (cuando se presiona ENTER o se selecciona)
   const handleSearch = async (value) => {
     if (!value.trim()) return;
@@ -132,6 +45,105 @@ export default function SearchIndex({ searchPosible, searchCode, posibles, input
       }, 2000);
     }
   };
+
+  // Apaga la cámara sin tocar el estado (se puede llamar desde un efecto)
+  const apagarLector = async () => {
+    if (html5QrCodeRef.current && html5QrCodeRef.current.isScanning) {
+      try {
+        await html5QrCodeRef.current.stop();
+      } catch (err) {
+        console.error("Error stopping scanner:", err);
+      }
+    }
+    html5QrCodeRef.current = null;
+  };
+
+  const stopCameraScan = async () => {
+    await apagarLector();
+    setIsScanning(false);
+  };
+
+  useEffect(() => {
+    if (isScanning) {
+      setTimeout(() => {
+        const html5QrCode = new Html5Qrcode("camera-reader");
+        html5QrCodeRef.current = html5QrCode;
+
+        const config = { 
+          fps: 15, 
+          qrbox: (width) => {
+            return { width: Math.min(width * 0.85, 320), height: 160 };
+          },
+          aspectRatio: 1.0,
+          experimentalFeatures: {
+            useBarCodeDetectorIfSupported: true
+          },
+          videoConstraints: {
+            facingMode: "environment",
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          }
+        };
+
+        html5QrCode.start(
+          { facingMode: "environment" },
+          config,
+          (decodedText) => {
+            const cleanText = decodedText.replace(/-/g, "");
+            playScanBeep();
+            handleSearch(cleanText);
+            toast.success(`Código escaneado: ${cleanText}`);
+            stopCameraScan();
+          },
+          () => {
+            // Se ignoran los errores de cada cuadro sin código
+          }
+        ).catch((err) => {
+          console.error("Error starting camera reader:", err);
+          toast.error("No se pudo iniciar la cámara.");
+          setIsScanning(false);
+        });
+      }, 500);
+    } else {
+      apagarLector();
+    }
+
+    return () => {
+      if (html5QrCodeRef.current && html5QrCodeRef.current.isScanning) {
+        html5QrCodeRef.current.stop().catch(err => console.error(err));
+      }
+    };
+  }, [isScanning]);
+
+  // Volver al buscador cuando llegan resultados, pero sin robarle el foco a otro campo
+  // (por ejemplo, si se está escribiendo una cantidad en el carrito)
+  useEffect(() => {
+    const activo = document.activeElement;
+    const libre = !activo || activo === document.body || containerRef.current?.contains(activo);
+    if (!isScanning && libre) {
+      inputRef.current?.focus();
+    }
+  }, [posibles]);
+
+  // Con resultados nuevos no queda ninguno marcado. Se ajusta durante el render
+  // (y no en un efecto) para no hacer un render extra.
+  const [posiblesPrevios, setPosiblesPrevios] = useState(posibles);
+  if (posibles !== posiblesPrevios) {
+    setPosiblesPrevios(posibles);
+    setSelectedIndex(-1);
+  }
+
+  // Cerrar al hacer click afuera
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (containerRef.current && !containerRef.current.contains(event.target)) {
+        setOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   // ⌨️ ENTER del lector o teclado
   const handleKeyDown = async (e) => {
@@ -186,10 +198,8 @@ export default function SearchIndex({ searchPosible, searchCode, posibles, input
 
   // 🧠 DEBOUNCE PRO (dropdown humano)
   useEffect(() => {
-    if (!code.trim()) {
-      setOpen(false);
-      return;
-    }
+    // Vacío no se busca (quien vacía el campo ya cierra la lista)
+    if (!code.trim()) return;
 
     const timer = setTimeout(async () => {
       if (/^\d{1,3}\s*\*/.test(code.trim())) return; // "3*..." es una cantidad, no se busca

@@ -1,13 +1,13 @@
 import SearchIndex from "../reutilizable/SearchIndex";
 import { useState, useEffect } from "react";
-import { getByCode, test } from "../api/ProductoService";
+import { getByCode } from "../api/ProductoService";
 import VentasPage from "../pages/VentasPage";
 import "../style/Style-ventas.css";
 import TicketComponent from "./TicketComponent";
 import { useRef } from "react";
 import { toast } from "react-hot-toast";
 
-export default function VentasComponent({}) {
+export default function VentasComponent() {
   const [prodPosibles, setProdPosibles] = useState([]);
   const [productos, setProductos] = useState(() => {
     const guardados = localStorage.getItem("productos");

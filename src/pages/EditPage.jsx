@@ -53,7 +53,8 @@ export default function EditPage({
     setIsScanning(true);
   };
 
-  const stopCameraScan = async () => {
+  // Apaga la cámara sin tocar el estado (se puede llamar desde un efecto)
+  const apagarLector = async () => {
     if (html5QrCodeRef.current && html5QrCodeRef.current.isScanning) {
       try {
         await html5QrCodeRef.current.stop();
@@ -62,6 +63,10 @@ export default function EditPage({
       }
     }
     html5QrCodeRef.current = null;
+  };
+
+  const stopCameraScan = async () => {
+    await apagarLector();
     setIsScanning(false);
   };
 
@@ -73,7 +78,7 @@ export default function EditPage({
 
         const config = { 
           fps: 15, 
-          qrbox: (width, height) => {
+          qrbox: (width) => {
             return { width: Math.min(width * 0.85, 320), height: 160 };
           },
           aspectRatio: 1.0,
@@ -97,8 +102,8 @@ export default function EditPage({
             toast.success(`Código escaneado: ${cleanText}`);
             stopCameraScan();
           },
-          (errorMessage) => {
-            // Silently ignore scan frame errors
+          () => {
+            // Se ignoran los errores de cada cuadro sin código
           }
         ).catch((err) => {
           console.error("Error starting camera reader:", err);
@@ -107,7 +112,7 @@ export default function EditPage({
         });
       }, 500);
     } else {
-      stopCameraScan();
+      apagarLector();
     }
 
     return () => {

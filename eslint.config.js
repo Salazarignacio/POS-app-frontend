@@ -23,7 +23,12 @@ export default defineConfig([
       },
     },
     rules: {
-      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+      'no-unused-vars': ['error', {
+        varsIgnorePattern: '^[A-Z_]',
+        // Descartar campos con const { campo, ...resto } o ([_, valor]) es intencional
+        ignoreRestSiblings: true,
+        destructuredArrayIgnorePattern: '^_',
+      }],
     },
   },
 ])

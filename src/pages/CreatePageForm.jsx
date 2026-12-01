@@ -140,7 +140,7 @@ export default function CreatePageForm({ onSave, initialData }) {
 
         const config = { 
           fps: 15, 
-          qrbox: (width, height) => {
+          qrbox: (width) => {
             return { width: Math.min(width * 0.85, 320), height: 160 };
           },
           aspectRatio: 1.0,
@@ -181,8 +181,8 @@ export default function CreatePageForm({ onSave, initialData }) {
               }
             }
           },
-          (errorMessage) => {
-            // Silently ignore scan frame errors
+          () => {
+            // Se ignoran los errores de cada cuadro sin código
           }
         ).catch((err) => {
           console.error("Error starting camera reader:", err);

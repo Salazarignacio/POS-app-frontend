@@ -19,7 +19,7 @@ export default function ModalCreate({ externalShow, externalOnHide, initialData 
 
   const save = async (prod) => {
     try {
-      const data = await create(prod);
+      await create(prod);
       toast.success("Producto creado exitosamente");
       setRenderProducts((prev) => !prev);
       handleClose();

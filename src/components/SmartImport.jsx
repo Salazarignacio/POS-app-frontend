@@ -1,7 +1,6 @@
 import React, { useContext, useState } from "react";
 import { Spinner, Modal } from "react-bootstrap";
-import iaIcon from "../assets/ia.png";
-import { SmartImportContext } from "../context/SmartImportContext";
+import { SmartImportContext } from "../context/smartImport";
 import ActualizarPrecios from "./ActualizarPrecios";
 import ModoIA from "./ModoIA";
 
@@ -26,7 +25,6 @@ export default function SmartImport() {
     handleConfirmImport,
     handleConfirmPending,
     checkSingleMatch,
-    normalizeName,
   } = useContext(SmartImportContext);
 
   const [showModal, setShowModal] = useState(false);

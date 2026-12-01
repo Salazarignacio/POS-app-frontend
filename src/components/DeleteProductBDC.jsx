@@ -11,7 +11,7 @@ export default function DeleteProductoBDC({ id }) {
     const ok = window.confirm("¿Eliminar producto de la BD?");
     if (!ok) return;
     destroy(parseInt(id))
-      .then((data) => setRenderProducts((prev) => !prev))
+      .then(() => setRenderProducts((prev) => !prev))
       .catch((err) => console.error(err));
   };
   return (

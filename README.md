@@ -106,6 +106,15 @@ npm install
 npm run dev
 ```
 
+### Tests y lint
+
+```bash
+npm test       # Vitest
+npm run lint   # ESLint
+```
+
+Los tests cubren el cliente HTTP con sesión (`http.test.js`), el cruce de la lista de un proveedor con el catálogo (`PreciosIA.test.js`: precios como "$1.234,50", coincidencias por código y por nombre, y que solo se acepte lo que la IA elige entre los candidatos) y la detección de preguntas de ventas para el asistente.
+
 ### Variables de entorno (`.env`)
 
 ```env

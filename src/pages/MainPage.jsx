@@ -1,12 +1,8 @@
 import { useEffect, useContext } from "react";
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import { SelectedIds } from "../context/SelectedIds";
-import { SmartImportContext } from "../context/SmartImportContext";
+import { SmartImportContext } from "../context/smartImport";
 import "../style/Style.css";
-import ventasicon from "../assets/ventas.png";
-import editicon from "../assets/edit.png";
-import balanceicon from "../assets/balance.png";
-import aiicon from "../assets/ia.png";
 
 export default function MainPage({ children }) {
   const navigate = useNavigate();

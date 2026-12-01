@@ -1,7 +1,7 @@
 import { useContext, useEffect, useMemo, useState } from "react";
 import { Spinner } from "react-bootstrap";
 import { toast } from "react-hot-toast";
-import { SmartImportContext } from "../context/SmartImportContext";
+import { SmartImportContext } from "../context/smartImport";
 import { getAll, update } from "../api/ProductoService";
 import { getAllProv } from "../api/ProveedorService";
 import { cruzarListaConCatalogo, calcularPrecioNuevo, parsearPrecio } from "../api/PreciosIA";

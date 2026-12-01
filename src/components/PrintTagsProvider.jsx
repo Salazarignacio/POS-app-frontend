@@ -1,9 +1,6 @@
-import { useContext, useState, useEffect, createContext } from "react";
+import { useContext, useState, useEffect } from "react";
+import { PrintContext } from "../context/printTags";
 import { SelectedIds } from "../context/SelectedIds";      
-
-const PrintContext = createContext();
-
-export const usePrint = () => useContext(PrintContext);
 
 export default function PrintTagsProvider({ children }) {  
   const [tagsToPrint, setTagsToPrint] = useState([]);      
