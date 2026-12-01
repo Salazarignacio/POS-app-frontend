@@ -1,7 +1,8 @@
+import { apiFetch } from "./http";
 const BASE_URL_PROV = import.meta.env.VITE_API_URL_PROV;
 
 export async function getAllProv() {
-  const res = await fetch(BASE_URL_PROV + "/all");
+  const res = await apiFetch(BASE_URL_PROV + "/all");
   console.log(BASE_URL_PROV);
 
   if (!res.ok) {
@@ -11,7 +12,7 @@ export async function getAllProv() {
 }
 
 export async function getByIdProv(id) {
-  const res = await fetch(BASE_URL_PROV + `/${id}`);
+  const res = await apiFetch(BASE_URL_PROV + `/${id}`);
   if (!res.ok) {
     throw new Error("Error al encontrar id " + id);
   }
@@ -19,7 +20,7 @@ export async function getByIdProv(id) {
 }
 
 export async function create(prov) {
-  const res = await fetch(BASE_URL_PROV, {
+  const res = await apiFetch(BASE_URL_PROV, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -33,13 +34,13 @@ export async function create(prov) {
 }
 
 export async function destroy(id) {
-  const res = await fetch(BASE_URL_PROV + `/${id}`, { method: "DELETE" });
+  const res = await apiFetch(BASE_URL_PROV + `/${id}`, { method: "DELETE" });
   if (!res.ok) {
     throw new Error("No se pudo eliminar archivo");
   }
 }
 export async function update(id, product) {
-  const res = await fetch(BASE_URL_PROV + `/${id}`, {
+  const res = await apiFetch(BASE_URL_PROV + `/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(product),

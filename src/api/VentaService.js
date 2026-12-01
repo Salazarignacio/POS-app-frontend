@@ -1,3 +1,4 @@
+import { apiFetch } from "./http";
 // URL de ventas: se puede definir aparte; si no, se deriva de la de productos
 // (.../api/productos -> .../api/ventas), así no hace falta tocar el .env.
 const BASE_URL_VENTAS =
@@ -6,7 +7,9 @@ const BASE_URL_VENTAS =
 
 async function leerError(res, porDefecto) {
   const texto = await res.text().catch(() => "");
-  return new Error(texto || porDefecto);
+  const error = new Error(texto || porDefecto);
+  error.status = res.status;
+  return error;
 }
 
 /**
@@ -27,7 +30,7 @@ export async function registrarVenta(carrito, descuento = 0, clienteId = null) {
       cantidad: Number(p.cantidad) || 0,
     })),
   };
-  const res = await fetch(BASE_URL_VENTAS, {
+  const res = await apiFetch(BASE_URL_VENTAS, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(venta),
@@ -41,7 +44,7 @@ export async function getVentas(desde, hasta) {
   const params = new URLSearchParams();
   if (desde) params.set("desde", desde);
   if (hasta) params.set("hasta", hasta);
-  const res = await fetch(`${BASE_URL_VENTAS}?${params}`);
+  const res = await apiFetch(`${BASE_URL_VENTAS}?${params}`);
   if (!res.ok) throw await leerError(res, "No se pudieron cargar las ventas");
   return res.json();
 }

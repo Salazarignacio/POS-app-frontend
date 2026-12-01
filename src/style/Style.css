@@ -2321,14 +2321,14 @@ body.dark .input-soft:focus {
 
 @media (max-width: 768px) {
   /* Pestañas en una sola fila que se desliza de costado; termina antes de los
-     botones de tema y paleta (esquina superior derecha) para que nunca los tapen */
+     botones de tema, paleta y sesión (esquina superior derecha) para que nunca los tapen */
   .tabs-header {
     flex-wrap: nowrap;
     overflow-x: auto;
     overflow-y: hidden;
     scrollbar-width: none;
     overscroll-behavior-x: contain;
-    margin-right: 92px;
+    margin-right: 136px;
   }
   .tabs-header::-webkit-scrollbar {
     display: none;

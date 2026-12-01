@@ -1,6 +1,6 @@
+import { apiFetch } from "../api/http";
 import React, { createContext, useState } from "react";
 import { toast } from "react-hot-toast";
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import mammoth from "mammoth";
 import * as XLSX from "xlsx";
 import {
@@ -8,6 +8,7 @@ import {
   GROQ_VISION_MODEL,
   GROQ_CHAT_URL,
   cleanModelText,
+  geminiTexto,
 } from "../api/groqConfig";
 
 export const SmartImportContext = createContext();
@@ -25,10 +26,7 @@ export function SmartImportProvider({ children }) {
   const [isDragging, setIsDragging] = useState(false);
   const [pendingProducts, setPendingProducts] = useState([]);
 
-  const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
-  const groqKey = import.meta.env.VITE_GROQ_API_KEY;
   const apiUrl = import.meta.env.VITE_API_URL;
-  const genAI = new GoogleGenerativeAI(apiKey);
 
   const normalizeName = (str) => {
     if (!str) return "";
@@ -134,12 +132,11 @@ export function SmartImportProvider({ children }) {
     }
 
     const hasImage = content.some((part) => part.type === "image_url");
-    const response = await fetch(
+    const response = await apiFetch(
       GROQ_CHAT_URL,
       {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${groqKey.trim()}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
@@ -193,20 +190,10 @@ export function SmartImportProvider({ children }) {
     if (selectedFile.type !== "application/pdf") {
       return processWithGroq(selectedFile, instruction);
     }
-    if (!apiKey) {
-      throw new Error(
-        "Para leer PDF falta VITE_GEMINI_API_KEY en el .env. Probá con una foto o un Excel de la lista.",
-      );
-    }
-    const model = genAI.getGenerativeModel(
-      { model: "gemini-flash-latest" },
-      { apiVersion: "v1beta" },
-    );
-    const result = await model.generateContent([
+    const extractedText = await geminiTexto([
       "Transcribe el contenido completo de este documento a texto plano, sin resumir ni inferir nada.",
       await fileToGenerativePart(selectedFile),
     ]);
-    const extractedText = (await result.response).text();
     return processWithGroq(selectedFile, instruction, extractedText);
   };
 
@@ -220,7 +207,7 @@ export function SmartImportProvider({ children }) {
           let query = hasCode ? p.codigo.toString().trim() : p.articulo?.trim();
           
           if (query) {
-            const res = await fetch(`${apiUrl}/codigo/${encodeURIComponent(query)}`);
+            const res = await apiFetch(`${apiUrl}/codigo/${encodeURIComponent(query)}`);
             if (res.ok) {
               const data = await res.json();
               if (data && data.length > 0) {
@@ -265,7 +252,7 @@ export function SmartImportProvider({ children }) {
         return;
       }
 
-      const res = await fetch(`${apiUrl}/codigo/${encodeURIComponent(query)}`);
+      const res = await apiFetch(`${apiUrl}/codigo/${encodeURIComponent(query)}`);
       if (res.ok) {
         const data = await res.json();
         if (data && data.length > 0) {
@@ -367,20 +354,15 @@ ${JSON.stringify(extractedProducts)}`;
 
       let products = [];
       if (provider === "gemini") {
-        const model = genAI.getGenerativeModel({
-          model: "gemini-flash-latest",
-        });
-        const result = await model.generateContent(instruction);
-        const text = (await result.response).text();
+        const text = await geminiTexto(instruction);
         const jsonMatch = text.match(/\[[\s\S]*\]/);
         products = JSON.parse(jsonMatch ? jsonMatch[0] : text);
       } else {
-        const response = await fetch(
+        const response = await apiFetch(
           GROQ_CHAT_URL,
           {
             method: "POST",
             headers: {
-              Authorization: `Bearer ${groqKey.trim()}`,
               "Content-Type": "application/json",
             },
             body: JSON.stringify({
@@ -472,7 +454,7 @@ ${JSON.stringify(extractedProducts)}`;
             let query = hasCode ? cleanProduct.codigo : cleanProduct.articulo;
             if (query) {
               try {
-                const res = await fetch(`${apiUrl}/codigo/${encodeURIComponent(query)}`);
+                const res = await apiFetch(`${apiUrl}/codigo/${encodeURIComponent(query)}`);
                 if (res.ok) {
                   const data = await res.json();
                   if (data && data.length > 0) {
@@ -493,7 +475,7 @@ ${JSON.stringify(extractedProducts)}`;
           let response;
           if (existingProduct) {
             const mergedProduct = mergeWithExisting(existingProduct, cleanProduct);
-            response = await fetch(`${apiUrl}/${existingProduct.id}`, {
+            response = await apiFetch(`${apiUrl}/${existingProduct.id}`, {
               method: "PUT",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify(mergedProduct),
@@ -505,7 +487,7 @@ ${JSON.stringify(extractedProducts)}`;
               continue;
             }
 
-            response = await fetch(apiUrl, {
+            response = await apiFetch(apiUrl, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify(cleanProduct),
@@ -583,7 +565,7 @@ ${JSON.stringify(extractedProducts)}`;
           let query = hasCode ? cleanProduct.codigo : cleanProduct.articulo;
           if (query) {
             try {
-              const res = await fetch(`${apiUrl}/codigo/${encodeURIComponent(query)}`);
+              const res = await apiFetch(`${apiUrl}/codigo/${encodeURIComponent(query)}`);
               if (res.ok) {
                 const data = await res.json();
                 if (data && data.length > 0) {
@@ -603,7 +585,7 @@ ${JSON.stringify(extractedProducts)}`;
           let response;
           if (existingProduct) {
             const mergedProduct = mergeWithExisting(existingProduct, cleanProduct);
-            response = await fetch(`${apiUrl}/${existingProduct.id}`, {
+            response = await apiFetch(`${apiUrl}/${existingProduct.id}`, {
               method: "PUT",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify(mergedProduct),
@@ -614,7 +596,7 @@ ${JSON.stringify(extractedProducts)}`;
               continue;
             }
 
-            response = await fetch(apiUrl, {
+            response = await apiFetch(apiUrl, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify(cleanProduct),
@@ -660,19 +642,13 @@ ${JSON.stringify(extractedProducts)}`;
     setLoading(true);
     try {
       if (provider === "gemini") {
-        const model = genAI.getGenerativeModel(
-          { model: "gemini-flash-latest" },
-          { apiVersion: "v1beta" },
-        );
-        const result = await model.generateContent(testPrompt);
-        setAiResponseCallback((await result.response).text());
+        setAiResponseCallback(await geminiTexto(testPrompt));
       } else {
-        const response = await fetch(
+        const response = await apiFetch(
           GROQ_CHAT_URL,
           {
             method: "POST",
             headers: {
-              Authorization: `Bearer ${groqKey.trim()}`,
               "Content-Type": "application/json",
             },
             body: JSON.stringify({

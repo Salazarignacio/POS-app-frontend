@@ -1,10 +1,10 @@
+import { apiFetch } from "./http";
 // Cruce de una lista de precios de proveedor con el catálogo propio.
 // 1) Coincidencia exacta por código, 2) por nombre normalizado,
 // 3) lo que queda: preselección por similitud y la IA elige entre pocos candidatos.
 
 import { GROQ_TEXT_MODEL, GROQ_CHAT_URL, cleanModelText } from "./groqConfig";
 
-const GROQ_API_KEY = import.meta.env.VITE_GROQ_API_KEY;
 const CANDIDATOS_POR_ITEM = 6;
 const ITEMS_POR_LOTE = 25;
 
@@ -92,9 +92,9 @@ Respondé solo con JSON con este formato:
 
 ${lineas}`;
 
-  const res = await fetch(GROQ_CHAT_URL, {
+  const res = await apiFetch(GROQ_CHAT_URL, {
     method: "POST",
-    headers: { Authorization: `Bearer ${GROQ_API_KEY}`, "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       model: GROQ_TEXT_MODEL,
       messages: [{ role: "user", content: instruccion }],

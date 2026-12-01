@@ -179,6 +179,12 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
       toast.success("Venta registrada");
     } catch (error) {
       console.error("Error al registrar la venta:", error);
+      // Sin sesión (demo de solo lectura) se abre el login: el carrito queda igual para cobrar después
+      if (error.status === 401) {
+        setIsPrinting(false);
+        procesandoRef.current = false;
+        return;
+      }
       const seguir = window.confirm(
         `No se pudo registrar la venta (${error.message}).\n\n` +
           "¿Imprimir el ticket igual? La venta no va a quedar en el historial ni se va a descontar el stock.",

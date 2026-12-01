@@ -15,6 +15,7 @@ import PrintTagsProvider from "./components/PrintTagsProvider.jsx";
 import { SmartImportProvider } from "./context/SmartImportContext.jsx";
 import PaletaSelector from "./components/PaletaSelector.jsx";
 import AtajosTeclado from "./components/AtajosTeclado.jsx";
+import SesionBoton from "./components/SesionBoton.jsx";
 import { useEffect, useState } from "react";
 
 function App() {
@@ -36,6 +37,7 @@ function App() {
         {dark ? "☀️" : "🌙"}
       </button>
       <PaletaSelector />
+      <SesionBoton />
       <AtajosTeclado />
       <div className="app">
         <ProductProviderWrapper>

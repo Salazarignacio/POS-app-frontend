@@ -1,0 +1,76 @@
+// Cliente HTTP de la app: agrega el token de sesión a los pedidos al backend.
+//
+// La API es una demo pública de solo lectura: cualquiera puede consultar,
+// pero crear, editar, borrar o vender pide iniciar sesión. Si el backend
+// responde 401, se avisa con el evento "auth:requerida" y la app abre el login.
+
+// VITE_API_URL apunta a .../api/productos; la raíz de la API es .../api
+export const API_ROOT = (import.meta.env.VITE_API_URL || "").replace(/\/productos\/?$/, "");
+
+const CLAVE = "pos-sesion";
+const EVENTO_SESION = "auth:sesion";
+export const EVENTO_AUTH_REQUERIDA = "auth:requerida";
+
+export function leerSesion() {
+  try {
+    const sesion = JSON.parse(localStorage.getItem(CLAVE));
+    if (sesion?.token && new Date(sesion.vence) > new Date()) return sesion;
+  } catch {
+    /* sesión guardada inválida: se trata como sin sesión */
+  }
+  return null;
+}
+
+function guardarSesion(sesion) {
+  if (sesion) localStorage.setItem(CLAVE, JSON.stringify(sesion));
+  else localStorage.removeItem(CLAVE);
+  window.dispatchEvent(new Event(EVENTO_SESION));
+}
+
+export function alCambiarSesion(callback) {
+  window.addEventListener(EVENTO_SESION, callback);
+  return () => window.removeEventListener(EVENTO_SESION, callback);
+}
+
+export async function login(usuario, contrasena) {
+  const res = await fetch(`${API_ROOT}/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ usuario, contrasena }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "No se pudo iniciar sesión");
+  guardarSesion({ token: data.token, usuario: data.usuario, vence: data.vence });
+  return data;
+}
+
+export function logout() {
+  guardarSesion(null);
+}
+
+/** Igual que fetch, pero con el token de sesión si hay uno. */
+export async function apiFetch(url, opciones = {}) {
+  const sesion = leerSesion();
+  const headers = new Headers(opciones.headers);
+  if (sesion) headers.set("Authorization", `Bearer ${sesion.token}`);
+
+  let res = await fetch(url, { ...opciones, headers });
+
+  if (res.status === 401 && sesion) {
+    // El token venció o el servidor se reinició con otra clave: se cierra la sesión
+    // y se repite sin token (las consultas y la IA son públicas)
+    guardarSesion(null);
+    headers.delete("Authorization");
+    res = await fetch(url, { ...opciones, headers });
+  }
+
+  if (res.status === 401) {
+    window.dispatchEvent(new Event(EVENTO_AUTH_REQUERIDA));
+    // Mensaje claro para los toasts de error que ya muestra la app
+    return new Response("Esta es una demo de solo lectura: iniciá sesión para hacer cambios.", {
+      status: 401,
+      headers: { "Content-Type": "text/plain; charset=utf-8" },
+    });
+  }
+  return res;
+}

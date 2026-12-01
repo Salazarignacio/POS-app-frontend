@@ -1,0 +1,125 @@
+import { useEffect, useRef, useState } from "react";
+import { Modal } from "react-bootstrap";
+import { toast } from "react-hot-toast";
+import {
+  EVENTO_AUTH_REQUERIDA,
+  alCambiarSesion,
+  leerSesion,
+  login,
+  logout,
+} from "../api/http";
+import "../style/Sesion.css";
+
+// Botón flotante de sesión. Sin sesión, la app es una demo de solo lectura:
+// al intentar un cambio, el backend responde 401 y se abre este login.
+export default function SesionBoton() {
+  const [sesion, setSesion] = useState(leerSesion);
+  const [abierto, setAbierto] = useState(false);
+  const [usuario, setUsuario] = useState("");
+  const [contrasena, setContrasena] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState("");
+  const inputUsuario = useRef(null);
+
+  useEffect(() => alCambiarSesion(() => setSesion(leerSesion())), []);
+
+  useEffect(() => {
+    const pedirLogin = () => {
+      setAbierto((yaAbierto) => {
+        if (!yaAbierto) {
+          toast("Demo de solo lectura: iniciá sesión para hacer cambios.", { icon: "🔒", id: "auth-requerida" });
+        }
+        return true;
+      });
+    };
+    window.addEventListener(EVENTO_AUTH_REQUERIDA, pedirLogin);
+    return () => window.removeEventListener(EVENTO_AUTH_REQUERIDA, pedirLogin);
+  }, []);
+
+  const cerrar = () => {
+    setAbierto(false);
+    setContrasena("");
+    setError("");
+  };
+
+  const enviar = async (e) => {
+    e.preventDefault();
+    if (enviando) return;
+    setEnviando(true);
+    setError("");
+    try {
+      const data = await login(usuario.trim(), contrasena);
+      toast.success(`Sesión iniciada como ${data.usuario}`);
+      cerrar();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  const alClickear = () => {
+    if (sesion) {
+      logout();
+      toast("Sesión cerrada: la app queda en modo solo lectura.", { icon: "🔒" });
+    } else {
+      setAbierto(true);
+    }
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        className={`sesion-btn ${sesion ? "sesion-activa" : ""}`}
+        title={sesion ? `Sesión: ${sesion.usuario}. Click para salir` : "Iniciar sesión (sin sesión la demo es de solo lectura)"}
+        aria-label={sesion ? "Cerrar sesión" : "Iniciar sesión"}
+        onClick={alClickear}
+      >
+        <i className={`fa-solid ${sesion ? "fa-unlock" : "fa-lock"}`}></i>
+      </button>
+
+      <Modal show={abierto} onHide={cerrar} centered onEntered={() => inputUsuario.current?.focus()}>
+        <form onSubmit={enviar} className="sesion-form">
+          <Modal.Header closeButton>
+            <Modal.Title>Iniciar sesión</Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
+            <p className="sesion-ayuda">
+              Sin sesión podés recorrer la app y consultar todo. Para crear, editar, borrar o vender, iniciá sesión.
+            </p>
+            <label className="form-label" htmlFor="sesion-usuario">Usuario</label>
+            <input
+              id="sesion-usuario"
+              ref={inputUsuario}
+              className="form-control mb-3"
+              autoComplete="username"
+              value={usuario}
+              onChange={(e) => setUsuario(e.target.value)}
+              required
+            />
+            <label className="form-label" htmlFor="sesion-contrasena">Contraseña</label>
+            <input
+              id="sesion-contrasena"
+              type="password"
+              className="form-control"
+              autoComplete="current-password"
+              value={contrasena}
+              onChange={(e) => setContrasena(e.target.value)}
+              required
+            />
+            {error && <div className="sesion-error" role="alert">{error}</div>}
+          </Modal.Body>
+          <Modal.Footer>
+            <button type="button" className="btn btn-outline-secondary" onClick={cerrar}>
+              Cancelar
+            </button>
+            <button type="submit" className="btn sesion-entrar" disabled={enviando}>
+              {enviando ? "Entrando..." : "Entrar"}
+            </button>
+          </Modal.Footer>
+        </form>
+      </Modal>
+    </>
+  );
+}

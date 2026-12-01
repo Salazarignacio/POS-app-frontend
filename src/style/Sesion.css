@@ -1,0 +1,68 @@
+/* Botón flotante de sesión, debajo del de paleta (mismo estilo) */
+.sesion-btn {
+  position: fixed;
+  top: 130px;
+  right: 22px;
+  z-index: 9999;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  font-size: 1.05rem;
+  background: var(--bg-contenedores);
+  color: var(--font-color);
+  opacity: 0.85;
+  box-shadow: var(--sh-contenedores);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.sesion-btn.sesion-activa {
+  color: var(--acento);
+  opacity: 1;
+}
+.sesion-btn:hover {
+  transform: translateY(-3px) scale(1.08);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+}
+.sesion-btn:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+
+.sesion-form .modal-title {
+  font-weight: 700;
+}
+.sesion-ayuda {
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+.sesion-error {
+  margin-top: 12px;
+  font-size: 0.9rem;
+  color: #dc2626;
+}
+.sesion-entrar {
+  background: var(--acento);
+  color: #fff;
+  font-weight: 600;
+}
+.sesion-entrar:hover,
+.sesion-entrar:focus {
+  background: var(--acento);
+  color: #fff;
+  filter: brightness(1.08);
+}
+
+/* En celular los botones flotantes van en fila arriba a la derecha */
+@media (max-width: 768px) {
+  .sesion-btn {
+    top: max(14px, env(safe-area-inset-top, 0px));
+    right: calc(max(10px, env(safe-area-inset-right, 0px)) + 88px);
+    width: 38px;
+    height: 38px;
+    font-size: 0.95rem;
+  }
+}

@@ -16,6 +16,7 @@ La aplicación consume la API REST de [POS-app-backend](https://github.com/Salaz
 * **React Bootstrap** y **React Hot Toast**
 * **Groq AI**: `openai/gpt-oss-120b` para texto y `qwen/qwen3.8-27b` para imágenes (los modelos se configuran en `src/api/groqConfig.js`)
 * **Google Gemini**: solo para leer PDF en la carga con IA
+* Las llamadas a la IA pasan por el backend, que guarda las API keys
 * **Mammoth.js** (Word) y **XLSX** (Excel)
 
 ---
@@ -110,9 +111,7 @@ npm run dev
 ```env
 VITE_API_URL=http://localhost:8080/api/productos
 VITE_API_URL_PROV=http://localhost:8080/api/proveedores
-VITE_GROQ_API_KEY=tu_key_de_groq
-# Opcionales
-VITE_GEMINI_API_KEY=tu_key_de_gemini          # solo para leer PDF en IA Carga
+# Opcional
 VITE_BALANCE_WEB_URL=https://balance-five-gamma.vercel.app/
 ```
 
@@ -120,4 +119,10 @@ Las URLs de ventas y clientes se derivan solas de `VITE_API_URL` (`/api/ventas` 
 
 > Vite lee el `.env` solo al arrancar: después de cambiarlo, reiniciá `npm run dev`.
 
-> ⚠️ La key de Groq se usa desde el navegador, así que queda visible para quien use la app. Si la app es pública, conviene rotarla periódicamente o pasar esas llamadas por el backend.
+> 🔑 Las API keys de Groq y Gemini **no van en el frontend**: se configuran en el backend (`GROQ_API_KEY`, `GEMINI_API_KEY`) y la app llama a la IA a través de `/api/ia`. Así nunca quedan dentro del JavaScript que descarga el navegador.
+
+### 🔐 Sesión (demo de solo lectura)
+
+Sin iniciar sesión se puede recorrer toda la app, consultar productos, ventas y fiado, y usar el asistente de IA. Para **crear, editar, borrar o vender** hay que iniciar sesión con el botón del candado (arriba a la derecha). Si se intenta un cambio sin sesión, el login se abre solo.
+
+El usuario y la contraseña se configuran en el backend (`ADMIN_USER`, `ADMIN_PASSWORD`). El token se guarda en el navegador y se manda en cada pedido (`src/api/http.js`).

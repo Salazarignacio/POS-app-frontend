@@ -1,14 +1,15 @@
+import { apiFetch } from "./http";
 const BASE_URL = import.meta.env.VITE_API_URL;
 
 export async function getAll() {
-  const res = await fetch(BASE_URL + "/all");
+  const res = await apiFetch(BASE_URL + "/all");
   if (!res.ok) {
     throw new Error("Error al obtener productos");
   }
   return res.json();
 }
 export async function test() {
-  const res = await fetch(BASE_URL + "/test");
+  const res = await apiFetch(BASE_URL + "/test");
   if (!res.ok) {
     throw new Error("Error al obtener productos");
   }
@@ -17,14 +18,14 @@ export async function test() {
   return res;
 }
 export async function getById(id) {
-  const res = await fetch(BASE_URL + `/${id}`);
+  const res = await apiFetch(BASE_URL + `/${id}`);
   if (!res.ok) {
     throw new Error("Error al encontrar id " + id);
   }
   return res.json();
 }
 export async function create(product) {
-  const res = await fetch(BASE_URL, {
+  const res = await apiFetch(BASE_URL, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -38,13 +39,13 @@ export async function create(product) {
   return await res.json();
 }
 export async function destroy(id) {
-  const res = await fetch(BASE_URL + `/${id}`, { method: "DELETE" });
+  const res = await apiFetch(BASE_URL + `/${id}`, { method: "DELETE" });
   if (!res.ok) {
     throw new Error("No se pudo eliminar archivo");
   }
 }
 export async function update(id, product) {
-  const res = await fetch(BASE_URL + `/${id}`, {
+  const res = await apiFetch(BASE_URL + `/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(product),
@@ -55,7 +56,7 @@ export async function update(id, product) {
 
 export async function getByCode(code) {
   try {
-    const res = await fetch(BASE_URL + `/codigo/${code}`);
+    const res = await apiFetch(BASE_URL + `/codigo/${code}`);
     if (res.status === 404) {
       return []; // 👈 Siempre retornar array vacío si no hay resultados
     }
@@ -82,7 +83,7 @@ export async function filterProducts({ articulo, categoria, codigo, proveedorId 
     if (codigo) params.append("codigo", codigo);
     if (proveedorId) params.append("proveedorId", proveedorId);
 
-    const res = await fetch(`${BASE_URL}/filtrar?${params.toString()}`);
+    const res = await apiFetch(`${BASE_URL}/filtrar?${params.toString()}`);
     if (!res.ok) {
       throw new Error("Error al filtrar productos");
     }

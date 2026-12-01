@@ -1,13 +1,9 @@
+import { apiFetch } from "./http";
 import { getAllProv } from './ProveedorService';
 import { GROQ_TEXT_MODEL, GROQ_CHAT_URL, cleanModelText } from './groqConfig';
 import { pareceConsultaDeVentas, armarResumenVentas } from './ResumenVentas';
 
-const GROQ_API_KEY = import.meta.env.VITE_GROQ_KEY || import.meta.env.VITE_GROQ_API_KEY;
-
 export async function processAiAction(prompt, currentProducts, history = []) {
-  if (!GROQ_API_KEY) {
-    throw new Error("No se encontró la API KEY de Groq");
-  }
 
   let suppliers = [];
   try {
@@ -139,10 +135,9 @@ Respuesta: {
   ];
 
   const pedir = () =>
-    fetch(GROQ_CHAT_URL, {
+    apiFetch(GROQ_CHAT_URL, {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${GROQ_API_KEY}`,
         "Content-Type": "application/json"
       },
       body: JSON.stringify({

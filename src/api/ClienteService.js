@@ -1,3 +1,4 @@
+import { apiFetch } from "./http";
 // Clientes con cuenta corriente (fiado). La URL se deriva de la de productos
 // (.../api/productos -> .../api/clientes), así no hace falta tocar el .env.
 const BASE =
@@ -5,7 +6,7 @@ const BASE =
   (import.meta.env.VITE_API_URL || "").replace(/\/productos\/?$/, "/clientes");
 
 async function pedir(url, opciones = {}, porDefecto = "No se pudo completar la operación") {
-  const res = await fetch(url, {
+  const res = await apiFetch(url, {
     ...opciones,
     headers: opciones.body ? { "Content-Type": "application/json" } : undefined,
   });
