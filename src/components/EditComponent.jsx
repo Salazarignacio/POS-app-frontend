@@ -86,8 +86,10 @@ export default function EditComponent() {
   };
 
   // Mostrar los seleccionados al principio, y luego el resto de los productos filtrados/buscados sin duplicar
+  // Los seleccionados se muestran con los datos recién traídos del servidor si están en la lista:
+  // la copia guardada al tildarlos queda vieja después de un cambio de precio o stock
   const displayedProducts = [
-    ...selectedProducts,
+    ...selectedProducts.map((sel) => productos.find((p) => p.id == sel.id) || sel),
     ...productos.filter((p) => !selectedProducts.some((sel) => sel.id == p.id))
   ];
 

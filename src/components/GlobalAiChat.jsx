@@ -272,7 +272,9 @@ export default function GlobalAiChat() {
 
                 const updatePromises = filtered.map(p => {
                   let updatedProd = { ...p };
-                  if (action === 'update_price') updatedProd.precio = p.precio * params.percentage;
+                  // Mismo redondeo que la edición múltiple (al múltiplo de $50 más cercano):
+                  // sin esto, 1500 * 1.1 se guardaba como 1650.0000000000002
+                  if (action === 'update_price') updatedProd.precio = Math.round((p.precio * params.percentage) / 50) * 50;
                   else if (action === 'set_price') updatedProd.precio = params.price;
                   else if (action === 'update_stock') {
                     const newStock = params.type === 'set' ? params.value : (p.stock || 0) + params.value;
