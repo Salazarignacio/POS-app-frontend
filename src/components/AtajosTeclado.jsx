@@ -11,6 +11,7 @@ const GRUPOS = [
       [["F4"], "Historial"],
       [["F5"], "Fiado"],
       [["F6"], "IA Carga"],
+      [["F7"], "Control de stock"],
       [["F7"], "Abrir o cerrar el chat de IA"],
       [["?"], "Mostrar esta ayuda"],
     ],

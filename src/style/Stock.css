@@ -1,0 +1,249 @@
+/* ===== Control de stock (conteos, entradas y movimientos) ===== */
+
+.stock .historial-resumen {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+.stock .historial-dato small {
+  font-size: 0.78rem;
+  opacity: 0.65;
+}
+.historial-dato.principal.falta {
+  background: rgba(220, 38, 38, 0.1);
+}
+.historial-dato.principal.falta strong {
+  color: #dc2626;
+}
+
+.stock-vista,
+.stock-planilla {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.stock-subtitulo {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.stock-vacio {
+  padding: 18px;
+  border-radius: 12px;
+  background: var(--white-black);
+  opacity: 0.8;
+  margin: 0;
+}
+.stock-vacio.justo {
+  color: #15803d;
+  opacity: 1;
+  font-weight: 600;
+}
+
+/* Buscador con sugerencias */
+.stock-herramientas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.stock-buscador {
+  position: relative;
+  flex: 1 1 320px;
+}
+.stock-sugerencias {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  border-radius: 10px;
+  background: var(--bg-contenedores, #fff);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+.stock-sugerencias button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--font-color);
+  text-align: left;
+}
+.stock-sugerencias button:hover,
+.stock-sugerencias button:focus-visible {
+  background: rgba(var(--acento-rgb), 0.12);
+}
+.stock-sugerencias small {
+  opacity: 0.6;
+}
+.stock-categoria {
+  display: flex;
+  gap: 8px;
+  flex: 0 1 380px;
+}
+
+/* Tablas */
+.stock-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+.stock-tabla th {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.6;
+  padding: 6px 8px;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.3);
+}
+.stock-tabla td {
+  padding: 6px 8px;
+  border-bottom: 1px dashed rgba(128, 128, 128, 0.25);
+  vertical-align: middle;
+}
+.stock-tabla td small {
+  display: block;
+  font-size: 0.75rem;
+  opacity: 0.6;
+}
+.stock-tabla .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.stock-tabla tr.sin-cargar td:first-child {
+  opacity: 0.7;
+}
+.stock-tabla .hora {
+  white-space: nowrap;
+  opacity: 0.7;
+}
+.stock-tabla .detalle {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+.stock-cantidad {
+  width: 90px;
+  text-align: right;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(128, 128, 128, 0.4);
+  background: var(--bg-contenedores, #fff);
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.stock-cantidad:focus {
+  outline: none;
+  border-color: var(--acento);
+  box-shadow: 0 0 0 2px rgba(var(--acento-rgb), 0.2);
+}
+.stock-quitar {
+  border: none;
+  background: transparent;
+  color: inherit;
+  opacity: 0.5;
+}
+.stock-quitar:hover {
+  opacity: 1;
+  color: #dc2626;
+}
+
+.stock-pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.stock-pie .form-control {
+  flex: 1 1 260px;
+}
+.stock-resumen {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.stock-resumen em {
+  font-weight: 500;
+  opacity: 0.7;
+}
+
+/* Movimientos */
+.stock-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.stock-select {
+  width: auto;
+}
+.stock-filtro {
+  flex: 1 1 220px;
+}
+.stock-tipo {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: rgba(128, 128, 128, 0.15);
+}
+.stock-tipo.venta {
+  background: rgba(var(--acento-rgb), 0.15);
+  color: var(--acento);
+}
+.stock-tipo.entrada,
+.stock-tipo.alta {
+  background: rgba(21, 128, 61, 0.12);
+  color: #15803d;
+}
+.stock-tipo.conteo {
+  background: rgba(180, 83, 9, 0.12);
+  color: #b45309;
+}
+.stock-tipo.edicion,
+.stock-tipo.baja {
+  background: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
+}
+.stock-conteos {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.stock-conteos button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 90px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 10px;
+  background: var(--white-black);
+  color: var(--font-color);
+  text-align: left;
+}
+.stock-conteos button:hover {
+  background: rgba(var(--acento-rgb), 0.1);
+}
+.stock-conteos small,
+.stock-conteos .hora {
+  opacity: 0.65;
+}
+
+@media (max-width: 768px) {
+  .stock-movimientos th:nth-child(6),
+  .stock-movimientos td:nth-child(6),
+  .stock-movimientos th:nth-child(8),
+  .stock-movimientos td:nth-child(8) {
+    display: none;
+  }
+}

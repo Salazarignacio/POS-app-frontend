@@ -6,8 +6,8 @@ import useSesion from "../context/useSesion";
 import { esCajero } from "../api/http";
 import "../style/Style.css";
 
-// Pestañas que un cajero no ve: editar productos, ver el historial de ventas y la carga con IA
-const SOLO_ADMIN = ["/edicion", "/historial", "/import", "/destroy"];
+// Pestañas que un cajero no ve: editar productos, ver el historial de ventas, la carga con IA y el control de stock
+const SOLO_ADMIN = ["/edicion", "/historial", "/import", "/destroy", "/stock"];
 
 export default function MainPage({ children }) {
   const navigate = useNavigate();
@@ -44,6 +44,7 @@ export default function MainPage({ children }) {
         F4: "/historial",
         F5: "/fiado",
         F6: "/import",
+        F7: "/stock",
       };
 
       if (routes[e.key]) {
@@ -117,6 +118,15 @@ export default function MainPage({ children }) {
                 <span className="spinner-border spinner-border-sm custom-spinner" style={{ width: "12px", height: "12px", borderWidth: "2px" }} role="status"></span>
               )}
             </span>
+          </NavLink>
+        )}
+        {!cajero && (
+          <NavLink
+            to="/stock"
+            title="Control de stock: conteos, entradas y movimientos (F7)"
+            className={({ isActive }) => `tab-link ${isActive ? "tab-active" : ""}`}
+          >
+            <span className="tab-label">Stock</span>
           </NavLink>
         )}
       </nav>

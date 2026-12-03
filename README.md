@@ -61,6 +61,12 @@ La aplicación consume la API REST de [POS-app-backend](https://github.com/Salaz
 * Lo que se **saca del carrito** o se **cancela** sin cobrar queda registrado a nombre del cajero, y el administrador lo ve en el resumen de cada caja ("Para revisar").
 * "Imprimir igual" cuando no se pudo registrar la venta queda solo para administradores.
 
+### 📦 Control de stock (pestaña Stock, F7, solo administradores)
+* **Conteo**: se cuenta un estante o una categoría sin ver lo que dice el sistema (con el lector, cada pasada suma 1). Al confirmar, el stock pasa a ser lo contado y se ve lo que falta, en unidades y en pesos.
+* **Entrada de mercadería**: lo que llega de los proveedores se carga con el lector y se suma al stock.
+* **Movimientos**: cada cambio de stock y precio (ventas, entradas, conteos, ediciones, altas y bajas) con quién y cuándo, y la lista de conteos con su faltante.
+* Lo que se está cargando queda guardado en el navegador hasta confirmar.
+
 ### 📒 Fiado
 * Total que deben todos los clientes y lista ordenada por deuda.
 * Movimientos de cada cliente: compras (con su detalle) y pagos.
