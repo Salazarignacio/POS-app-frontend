@@ -61,6 +61,11 @@ La aplicación consume la API REST de [POS-app-backend](https://github.com/Salaz
 * Lo que se **saca del carrito** o se **cancela** sin cobrar queda registrado a nombre del cajero, y el administrador lo ve en el resumen de cada caja ("Para revisar").
 * "Imprimir igual" cuando no se pudo registrar la venta queda solo para administradores.
 
+### 🧾 Control del fiado
+* Un cajero necesita que un administrador autorice cada **cliente nuevo** (en la caja o en la pestaña Fiado).
+* Cada cliente puede tener un **límite de crédito** (lo fija el administrador al editarlo). Fiar por encima del límite necesita autorización, y la cuenta avisa "Pasó su límite".
+* Cada compra y pago muestra quién lo registró. Editar y borrar clientes es solo para administradores.
+
 ### 📦 Control de stock (pestaña Stock, F7, solo administradores)
 * **Conteo**: se cuenta un estante o una categoría sin ver lo que dice el sistema (con el lector, cada pasada suma 1). Al confirmar, el stock pasa a ser lo contado y se ve lo que falta, en unidades y en pesos.
 * **Entrada de mercadería**: lo que llega de los proveedores se carga con el lector y se suma al stock.

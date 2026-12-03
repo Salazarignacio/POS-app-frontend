@@ -1,4 +1,5 @@
 import { apiFetch } from "./http";
+import { leerError } from "./control";
 // Clientes con cuenta corriente (fiado). La URL se deriva de la de productos
 // (.../api/productos -> .../api/clientes), así no hace falta tocar el .env.
 const BASE =
@@ -10,20 +11,29 @@ async function pedir(url, opciones = {}, porDefecto = "No se pudo completar la o
     ...opciones,
     headers: opciones.body ? { "Content-Type": "application/json" } : undefined,
   });
-  if (!res.ok) {
-    const texto = await res.text().catch(() => "");
-    throw new Error(texto && texto.length < 300 ? texto : porDefecto);
-  }
+  if (!res.ok) throw await leerError(res, porDefecto);
   return res.status === 204 ? null : res.json();
 }
 
 export const getClientes = () => pedir(BASE, {}, "No se pudieron cargar los clientes");
 
-export const crearCliente = (nombre, telefono = "") =>
-  pedir(BASE, { method: "POST", body: JSON.stringify({ nombre, telefono }) }, "No se pudo crear el cliente");
+/**
+ * Un cajero necesita la autorización de un administrador para crear un cliente (ver conAutorizacion).
+ * El límite de crédito (null = sin límite) solo lo puede fijar un administrador.
+ */
+export const crearCliente = (nombre, telefono = "", { autorizacion = null, limite = null } = {}) =>
+  pedir(
+    BASE,
+    { method: "POST", body: JSON.stringify({ nombre, telefono, autorizacion, limite }) },
+    "No se pudo crear el cliente",
+  );
 
-export const actualizarCliente = (id, nombre, telefono = "") =>
-  pedir(`${BASE}/${id}`, { method: "PUT", body: JSON.stringify({ nombre, telefono }) }, "No se pudo guardar el cliente");
+export const actualizarCliente = (id, nombre, telefono = "", limite = null) =>
+  pedir(
+    `${BASE}/${id}`,
+    { method: "PUT", body: JSON.stringify({ nombre, telefono, limite }) },
+    "No se pudo guardar el cliente",
+  );
 
 export const eliminarCliente = (id) => pedir(`${BASE}/${id}`, { method: "DELETE" }, "No se pudo borrar el cliente");
 

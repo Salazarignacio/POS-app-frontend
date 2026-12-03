@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Modal, Spinner } from "react-bootstrap";
 import { getClientes, crearCliente } from "../api/ClienteService";
+import { conAutorizacion } from "../api/control";
+import { useCaja } from "../context/caja";
 import "../style/Fiado.css";
 
 const pesos = (n) => `$${Number(n || 0).toLocaleString("es-AR", { maximumFractionDigits: 2 })}`;
@@ -17,6 +19,7 @@ const normalizar = (s) =>
  * onElegir(cliente) debe registrar la venta; si tira error, el cartel queda abierto.
  */
 export default function FiarModal({ show, total, onCerrar, onElegir }) {
+  const { pedirAutorizacion } = useCaja();
   const [clientes, setClientes] = useState([]);
   const [texto, setTexto] = useState("");
   const [indice, setIndice] = useState(0);
@@ -58,10 +61,13 @@ export default function FiarModal({ show, total, onCerrar, onElegir }) {
     setGuardando(true);
     setError("");
     try {
-      const cliente = opcion.nuevo ? await crearCliente(texto.trim()) : opcion;
+      // Un cajero necesita la autorización de un administrador para crear un cliente nuevo
+      const cliente = opcion.nuevo
+        ? await conAutorizacion((autorizacion) => crearCliente(texto.trim(), "", { autorizacion }), pedirAutorizacion)
+        : opcion;
       await onElegir(cliente);
     } catch (e) {
-      setError(e.message || "No se pudo anotar la venta");
+      setError(e.message === "Sin autorización" ? "" : e.message || "No se pudo anotar la venta");
       setGuardando(false);
       inputRef.current?.focus();
       return;
@@ -155,6 +161,7 @@ export default function FiarModal({ show, total, onCerrar, onElegir }) {
                     <span className="nombre">{o.nombre}</span>
                     <span className={`saldo ${o.saldo > 0 ? "debe" : ""}`}>
                       {o.saldo > 0 ? `debe ${pesos(o.saldo)}` : "al día"}
+                      {o.limite != null && ` · límite ${pesos(o.limite)}`}
                     </span>
                   </>
                 )}

@@ -3,6 +3,10 @@ import { Spinner } from "react-bootstrap";
 import { toast } from "react-hot-toast";
 import { MEDIOS, nombreMedio } from "../api/medios";
 import { useCaja } from "../context/caja";
+import useSesion from "../context/useSesion";
+import { esAdmin } from "../api/http";
+import { conAutorizacion } from "../api/control";
+import { leerMonto } from "../api/medios";
 import {
   getClientes,
   crearCliente,
@@ -73,13 +77,16 @@ export default function CuentasFiado() {
   const [editando, setEditando] = useState(false);
   const [formNombre, setFormNombre] = useState("");
   const [formTel, setFormTel] = useState("");
+  // Límite de crédito (vacío = sin límite): solo lo ve y lo cambia un administrador
+  const [formLimite, setFormLimite] = useState("");
+  const admin = esAdmin(useSesion());
   const [creando, setCreando] = useState(false);
 
   const busquedaRef = useRef(null);
   const montoRef = useRef(null);
   // Con qué pagó: si es en efectivo y quien cobra tiene la caja abierta, suma al efectivo de su caja
   const [medioPago, setMedioPago] = useState("EFECTIVO");
-  const { recargar: recargarCaja } = useCaja();
+  const { recargar: recargarCaja, pedirAutorizacion } = useCaja();
 
   const cargarClientes = useCallback(async () => {
     setError("");
@@ -186,20 +193,29 @@ export default function CuentasFiado() {
     }
     setGuardando(true);
     try {
+      const limite = admin && formLimite.trim() !== "" ? leerMonto(formLimite) : null;
+      if (limite !== null && !(limite >= 0)) {
+        toast.error("Escribí un límite válido o dejalo vacío");
+        return;
+      }
       if (creando) {
-        const nuevo = await crearCliente(formNombre, formTel);
+        // Un cajero necesita la autorización de un administrador para crear un cliente
+        const nuevo = await conAutorizacion(
+          (autorizacion) => crearCliente(formNombre, formTel, { autorizacion, limite }),
+          pedirAutorizacion,
+        );
         setClientes((prev) => [...prev, nuevo]);
         setCreando(false);
         setSeleccionadoId(nuevo.id);
         toast.success(`${nuevo.nombre} agregado`);
       } else {
-        const act = await actualizarCliente(seleccionado.id, formNombre, formTel);
+        const act = await actualizarCliente(seleccionado.id, formNombre, formTel, limite);
         setClientes((prev) => prev.map((c) => (c.id === act.id ? act : c)));
         setEditando(false);
         toast.success("Datos guardados");
       }
     } catch (err) {
-      toast.error(err.message);
+      if (err.message !== "Sin autorización") toast.error(err.message);
     } finally {
       setGuardando(false);
     }
@@ -221,12 +237,14 @@ export default function CuentasFiado() {
   const abrirEdicion = () => {
     setFormNombre(seleccionado.nombre);
     setFormTel(seleccionado.telefono || "");
+    setFormLimite(seleccionado.limite != null ? String(seleccionado.limite) : "");
     setEditando(true);
   };
 
   const abrirCreacion = () => {
     setFormNombre(busqueda.trim());
     setFormTel("");
+    setFormLimite("");
     setCreando(true);
     setSeleccionadoId(null);
   };
@@ -257,6 +275,23 @@ export default function CuentasFiado() {
           maxLength={40}
         />
       </label>
+      {admin && (
+        <label>
+          <span>Límite de crédito (vacío = sin límite)</span>
+          <input
+            value={formLimite}
+            onChange={(e) => setFormLimite(e.target.value)}
+            inputMode="decimal"
+            placeholder="Ej: 20.000"
+            maxLength={15}
+          />
+        </label>
+      )}
+      {!admin && creando && (
+        <p className="small opacity-75 mb-0">
+          <i className="fa-solid fa-user-shield me-1"></i>Un administrador tiene que autorizar el cliente nuevo.
+        </p>
+      )}
       <div className="fiado-form-botones">
         <button type="button" className="fiado-btn" onClick={() => (creando ? setCreando(false) : setEditando(false))}>
           Cancelar
@@ -359,17 +394,27 @@ export default function CuentasFiado() {
                     <h2>{seleccionado.nombre}</h2>
                     <span className="small opacity-75">
                       {seleccionado.telefono ? `WhatsApp ${seleccionado.telefono}` : "Sin WhatsApp cargado"}
+                      {" · "}
+                      {seleccionado.limite != null ? `Límite ${pesos(seleccionado.limite)}` : "Sin límite de crédito"}
                     </span>
+                    {admin && seleccionado.creadoPor && (
+                      <span className="small opacity-75">
+                        Lo dio de alta {seleccionado.creadoPor}
+                        {seleccionado.autorizadoPor && ` (autorizó ${seleccionado.autorizadoPor})`}
+                      </span>
+                    )}
                     <div className="fiado-acciones">
-                      <button type="button" className="fiado-btn" onClick={abrirEdicion}>
-                        <i className="fa-solid fa-pen"></i> Editar
-                      </button>
+                      {admin && (
+                        <button type="button" className="fiado-btn" onClick={abrirEdicion}>
+                          <i className="fa-solid fa-pen"></i> Editar
+                        </button>
+                      )}
                       {wa && (
                         <a className="fiado-btn whatsapp" href={wa} target="_blank" rel="noreferrer">
                           <i className="fa-brands fa-whatsapp"></i> Enviar resumen
                         </a>
                       )}
-                      {seleccionado.saldo <= 0 && (
+                      {admin && seleccionado.saldo <= 0 && (
                         <button type="button" className="fiado-btn peligro" onClick={borrar}>
                           <i className="fa-solid fa-trash-can"></i> Borrar
                         </button>
@@ -379,6 +424,9 @@ export default function CuentasFiado() {
                   <div className={`fiado-saldo ${seleccionado.saldo > 0 ? "debe" : ""}`}>
                     <span>{seleccionado.saldo > 0 ? "Debe" : "Está al día"}</span>
                     <strong className="num">{pesos(Math.max(0, seleccionado.saldo))}</strong>
+                    {seleccionado.limite != null && seleccionado.saldo > seleccionado.limite && (
+                      <small className="fiado-pasado">Pasó su límite</small>
+                    )}
                   </div>
                 </>
               )}
@@ -482,6 +530,7 @@ export default function CuentasFiado() {
                                   (m.items.length > 2 ? ` y ${m.items.length - 2} más` : "")
                                 : "Compra"
                               : `Pago${m.medioPago ? ` · ${nombreMedio(m.medioPago)}` : ""}${m.nota ? ` · ${m.nota}` : ""}`}
+                            {m.usuario && <small className="fiado-quien"> · {m.usuario}</small>}
                           </span>
                           <span className="monto num">
                             {esCompra ? "+" : "−"}

@@ -42,6 +42,20 @@ export async function autorizar(usuario, contrasena) {
   return res.json();
 }
 
+/**
+ * Hace la operación; si el servidor pide la autorización de un administrador, la pide en pantalla
+ * (pedirAutorizacion, del contexto de caja) y la repite con ella. operacion(autorizacion) devuelve una promesa.
+ * Si nadie autoriza, se rechaza con Error("Sin autorización").
+ */
+export async function conAutorizacion(operacion, pedirAutorizacion) {
+  try {
+    return await operacion(null);
+  } catch (error) {
+    if (error.codigo !== AUTORIZACION_REQUERIDA) throw error;
+    return operacion(await pedirAutorizacion(error.message));
+  }
+}
+
 // ----- Anulaciones del carrito -----
 
 const CLAVE_QUITADOS = "carritoQuitados";

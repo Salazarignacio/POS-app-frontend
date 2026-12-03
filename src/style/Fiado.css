@@ -575,3 +575,14 @@
   color: var(--acento);
   white-space: nowrap;
 }
+
+/* Control del fiado: quién registró cada movimiento y clientes por encima de su límite */
+.fiado-quien {
+  opacity: 0.6;
+}
+.fiado-pasado {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #dc2626;
+}
