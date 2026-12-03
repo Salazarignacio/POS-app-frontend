@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { getByCode } from "../api/ProductoService";
 import VentasPage from "../pages/VentasPage";
 import "../style/Style-ventas.css";
+import CajaBarra from "./CajaBarra";
 import TicketComponent from "./TicketComponent";
 import { useRef } from "react";
 import { toast } from "react-hot-toast";
@@ -218,6 +219,7 @@ export default function VentasComponent() {
           )}
         </div>
         <div className="ticket-ventas">
+          <CajaBarra />
           <TicketComponent prods={productos} setProductos={setProductos} />
         </div>
       </div>

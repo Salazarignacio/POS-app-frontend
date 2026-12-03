@@ -49,6 +49,12 @@ La aplicación consume la API REST de [POS-app-backend](https://github.com/Salaz
 * Cada cajero entra con su usuario y su contraseña; cada venta queda registrada a su nombre (se ve en el ticket y en el Historial).
 * Un **cajero** ve Ventas, Balance y Fiado. Un **administrador** ve todo y maneja los usuarios desde el botón de sesión → **Usuarios** (crear, cambiar rol, cambiar contraseña, desactivar).
 
+### 💵 Cobro y caja por turnos
+* **Cobrar (F9)** abre un cartel para elegir el medio de pago con las teclas 1 a 5 (Efectivo, Débito, Crédito, Transferencia, QR). En efectivo se escribe con cuánto paga y muestra el vuelto. El ticket impreso incluye el medio de pago y el vuelto.
+* Para vender hay que **abrir la caja** con el efectivo inicial: si está cerrada, la app lo pide al cobrar.
+* Arriba del ticket se ve el estado de la caja y el efectivo que debería haber. Desde ahí se registran **retiros e ingresos** (por ejemplo, un pago a un proveedor) y se **cierra la caja**: se cuenta el efectivo y la app muestra si falta o sobra.
+* En el **Historial**, cada venta muestra su medio de pago, hay totales por medio y una vista **Cajas** con todos los turnos, su resultado y la opción de cerrar la caja de otro usuario.
+
 ### 📒 Fiado
 * Total que deben todos los clientes y lista ordenada por deuda.
 * Movimientos de cada cliente: compras (con su detalle) y pagos.

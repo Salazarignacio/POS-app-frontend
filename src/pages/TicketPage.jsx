@@ -2,11 +2,15 @@ import { Button } from "react-bootstrap";
 import printlogo from "../assets/printlogo.png";
 import { useState, useEffect, useRef } from "react";
 import { toast } from "react-hot-toast";
-import { registrarVenta } from "../api/VentaService";
+import { CAJA_CERRADA, registrarVenta } from "../api/VentaService";
+import { EVENTO_AUTH_REQUERIDA } from "../api/http";
+import { nombreMedio } from "../api/medios";
+import { useCaja } from "../context/caja";
+import CobrarModal from "../components/CobrarModal";
 import useSesion from "../context/useSesion";
 import FiarModal from "../components/FiarModal";
 
-const TicketToPrint = ({ total, subtotal, discount, items, prods, fecha, hora, usuario }) => {
+const TicketToPrint = ({ total, subtotal, discount, items, prods, fecha, hora, usuario, cobro }) => {
   // Sufijo al azar elegido una sola vez: el número no cambia si el ticket se vuelve a renderizar
   const [sufijo] = useState(() => Math.floor(100 + Math.random() * 900));
   const txId = fecha.replace(/\//g, "") + hora.replace(/:/g, "") + sufijo;
@@ -76,6 +80,26 @@ const TicketToPrint = ({ total, subtotal, discount, items, prods, fecha, hora, u
           <span>TOTAL COMPRA:</span>
           <span>${total.toLocaleString("es-AR")}</span>
         </div>
+        {cobro && (
+          <>
+            <div className="footer-row">
+              <span>PAGO:</span>
+              <span>{nombreMedio(cobro.medioPago).toUpperCase()}</span>
+            </div>
+            {cobro.pagaCon != null && (
+              <>
+                <div className="footer-row">
+                  <span>PAGA CON:</span>
+                  <span>${cobro.pagaCon.toLocaleString("es-AR")}</span>
+                </div>
+                <div className="footer-row">
+                  <span>VUELTO:</span>
+                  <span>${cobro.vuelto.toLocaleString("es-AR")}</span>
+                </div>
+              </>
+            )}
+          </>
+        )}
         
         <div className="ticket-divider-dashed"></div>
         
@@ -130,12 +154,44 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
   // La venta la registra el backend a nombre de este mismo usuario (lo toma del token).
   const sesion = useSesion();
   const usuario = sesion?.usuario ?? null;
+  // Caja por turnos: para cobrar o fiar hay que tener la caja abierta
+  const { asegurarCaja, marcarCerrada, recargar: recargarCaja } = useCaja();
+  const [showCobrar, setShowCobrar] = useState(false);
+  // Medio de pago, con cuánto pagó y vuelto: se imprimen en el ticket
+  const [cobro, setCobro] = useState(null);
+
+  /** Sin sesión pide iniciarla; sin caja abierta pide abrirla. Devuelve false si no se puede seguir. */
+  const listoParaCobrar = async () => {
+    if (!sesion) {
+      window.dispatchEvent(new Event(EVENTO_AUTH_REQUERIDA));
+      return false;
+    }
+    try {
+      await asegurarCaja();
+      return true;
+    } catch {
+      volverAlBuscador();
+      return false;
+    }
+  };
+
+  /** Registra la venta; si el servidor dice que la caja está cerrada, pide abrirla y reintenta una vez. */
+  const registrarEnCaja = async (clienteId, medioPago) => {
+    try {
+      return await registrarVenta(prods, discount, clienteId, medioPago);
+    } catch (error) {
+      if (error.codigo !== CAJA_CERRADA) throw error;
+      marcarCerrada();
+      await asegurarCaja();
+      return registrarVenta(prods, discount, clienteId, medioPago);
+    }
+  };
 
   const volverAlBuscador = () =>
     setTimeout(() => document.querySelector(".searcher-container .search-input")?.focus(), 0);
 
   const handleCancelarVenta = () => {
-    if (procesandoRef.current || prods.length === 0 || showFiar) return;
+    if (procesandoRef.current || prods.length === 0 || showFiar || showCobrar) return;
     const ok = window.confirm("¿Cancelar la venta actual?");
     if (ok) {
       setProductos([]);
@@ -145,19 +201,20 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
   };
 
   // Fiar: se elige el cliente en un cartel y la venta queda anotada en su cuenta (sin imprimir)
-  const abrirFiar = () => {
-    if (prods.length === 0 || procesandoRef.current) return;
-    setShowFiar(true);
+  const abrirFiar = async () => {
+    if (prods.length === 0 || procesandoRef.current || showCobrar) return;
+    if (await listoParaCobrar()) setShowFiar(true);
   };
 
   const fiarA = async (cliente) => {
     if (procesandoRef.current) return;
     procesandoRef.current = true;
     try {
-      await registrarVenta(prods, discount, cliente.id);
+      await registrarEnCaja(cliente.id, null);
     } finally {
       procesandoRef.current = false;
     }
+    recargarCaja();
     const deuda = (cliente.saldo || 0) + total;
     toast.success(`Anotado a ${cliente.nombre}. Ahora debe $${deuda.toLocaleString("es-AR")}`);
     setShowFiar(false);
@@ -166,48 +223,59 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
     volverAlBuscador();
   };
 
+  // F9: se abre el cartel de cobro (medio de pago y vuelto)
   const handlePrint = async () => {
-    if (prods.length === 0 || procesandoRef.current || showFiar) return;
+    if (prods.length === 0 || procesandoRef.current || showFiar || showCobrar) return;
     procesandoRef.current = true;
+    const listo = await listoParaCobrar();
+    procesandoRef.current = false;
+    if (listo) setShowCobrar(true);
+  };
 
-    const ok = window.confirm("¿Confirmar venta e imprimir ticket?");
-    if (!ok) {
-      procesandoRef.current = false;
-      volverAlBuscador();
-      return;
-    }
+  const cancelarCobro = () => {
+    setShowCobrar(false);
+    volverAlBuscador();
+  };
 
+  // Confirmado el cobro: registra la venta (detalle, stock y caja en una sola operación) e imprime
+  const cobrar = async (datosCobro) => {
+    if (procesandoRef.current) return;
+    procesandoRef.current = true;
+    setCobro(datosCobro);
     setIsPrinting(true);
 
-    // Registrar la venta: el backend guarda el detalle y descuenta el stock en una sola operación
     try {
-      await registrarVenta(prods, discount);
+      await registrarEnCaja(null, datosCobro.medioPago);
       toast.success("Venta registrada");
     } catch (error) {
       console.error("Error al registrar la venta:", error);
-      // Sin sesión (demo de solo lectura) se abre el login: el carrito queda igual para cobrar después
-      if (error.status === 401) {
+      // Sin sesión se abre el login; si se canceló abrir la caja, no se cobra: el carrito queda igual
+      if (error.status === 401 || error.message === "Caja cerrada") {
         setIsPrinting(false);
         procesandoRef.current = false;
         return;
       }
       const seguir = window.confirm(
-        `No se pudo registrar la venta (${error.message}).\n\n` +
-          "¿Imprimir el ticket igual? La venta no va a quedar en el historial ni se va a descontar el stock.",
+        `No se pudo registrar la venta (${error.message}).
+
+` +
+          "¿Imprimir el ticket igual? La venta no va a quedar en el historial ni en la caja, ni se va a descontar el stock.",
       );
       if (!seguir) {
         setIsPrinting(false);
         procesandoRef.current = false;
-        volverAlBuscador();
         return;
       }
     }
 
+    setShowCobrar(false);
+    recargarCaja();
     // Esperamos a que termine la animación antes de abrir el cuadro de diálogo de impresión
     setTimeout(() => {
       window.print();
       setProductos([]);
       localStorage.removeItem("productos");
+      setCobro(null);
       setIsPrinting(false);
       procesandoRef.current = false;
       volverAlBuscador();
@@ -317,6 +385,7 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
           fecha={fechaFormateada}
           hora={hora}
           usuario={usuario}
+          cobro={cobro}
         />
       </div>
 
@@ -339,6 +408,8 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
           Cancelar <span className="btn-text-extra">Compra</span> <i className="fa-solid fa-arrow-rotate-left"></i>
         </Button>
       </div>
+
+      <CobrarModal show={showCobrar} total={total} onCobrar={cobrar} onCancelar={cancelarCobro} />
 
       <FiarModal
         show={showFiar}

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Spinner } from "react-bootstrap";
 import { getVentas } from "../api/VentaService";
+import { nombreMedio } from "../api/medios";
+import CajasHistorial from "./CajasHistorial";
 import "../style/Historial.css";
 import "../style/Fiado.css";
 
@@ -52,6 +54,8 @@ export default function HistorialVentas() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [abiertas, setAbiertas] = useState(() => new Set());
+  // Vista: ventas una por una, o cajas (turnos) con su cierre
+  const [vista, setVista] = useState("ventas");
 
   const cargar = useCallback(async () => {
     setCargando(true);
@@ -95,6 +99,19 @@ export default function HistorialVentas() {
     return [...mapa.values()];
   }, [ventas]);
 
+  // Total por medio de pago (lo fiado aparte: no es plata cobrada)
+  const porMedio = useMemo(() => {
+    const m = new Map();
+    for (const v of ventas) {
+      const k = v.medioPago || (v.clienteId ? "FIADO" : "");
+      const prev = m.get(k) || { medio: k, cantidad: 0, total: 0 };
+      prev.cantidad += 1;
+      prev.total += v.total;
+      m.set(k, prev);
+    }
+    return [...m.values()].sort((a, b) => b.total - a.total);
+  }, [ventas]);
+
   const masVendidos = useMemo(() => {
     const m = new Map();
     for (const v of ventas) {
@@ -120,7 +137,17 @@ export default function HistorialVentas() {
   return (
     <div className="historial">
       <header className="historial-cabecera">
-        <h2 className="historial-titulo">Historial de ventas</h2>
+        <div className="historial-vistas" role="tablist" aria-label="Ver">
+          <h2 className="historial-titulo">{vista === "ventas" ? "Historial de ventas" : "Cajas"}</h2>
+          <div className="historial-rangos">
+            <button type="button" role="tab" aria-selected={vista === "ventas"} className={vista === "ventas" ? "activo" : ""} onClick={() => setVista("ventas")}>
+              Ventas
+            </button>
+            <button type="button" role="tab" aria-selected={vista === "cajas"} className={vista === "cajas" ? "activo" : ""} onClick={() => setVista("cajas")}>
+              Cajas
+            </button>
+          </div>
+        </div>
         <div className="historial-filtros">
           <div className="historial-rangos" role="group" aria-label="Período">
             {RANGOS.map((r) => (
@@ -165,6 +192,10 @@ export default function HistorialVentas() {
         </div>
       </header>
 
+      {vista === "cajas" ? (
+        <CajasHistorial desde={desde} hasta={hasta} />
+      ) : (
+      <>
       <section className="historial-resumen" aria-label="Resumen del período">
         <div className="historial-dato principal">
           <span>Total vendido</span>
@@ -228,6 +259,9 @@ export default function HistorialVentas() {
                         >
                           <span className="hora num">{v.fecha.slice(11, 16)}</span>
                           <span className="resumen-items">
+                            {v.medioPago && v.medioPago !== "FIADO" && (
+                              <span className="historial-medio me-2">{nombreMedio(v.medioPago)}</span>
+                            )}
                             {v.clienteId && (
                               <span className="historial-fiado me-2" title="Venta fiada">
                                 <i className="fa-solid fa-book-open" aria-hidden="true"></i>
@@ -305,6 +339,19 @@ export default function HistorialVentas() {
         </section>
 
         {masVendidos.length > 0 && !cargando && !error && (
+          <div className="historial-lateral">
+          <aside className="historial-top" aria-label="Ventas por medio de pago">
+            <h3>Por medio de pago</h3>
+            <ul className="historial-medios">
+              {porMedio.map((p) => (
+                <li key={p.medio || "sin"}>
+                  <span className="nombre">{nombreMedio(p.medio)}</span>
+                  <span className="cant num">{p.cantidad}</span>
+                  <span className="monto num">{pesos(p.total)}</span>
+                </li>
+              ))}
+            </ul>
+          </aside>
           <aside className="historial-top" aria-label="Más vendidos del período">
             <h3>Más vendidos</h3>
             <ol>
@@ -317,8 +364,11 @@ export default function HistorialVentas() {
               ))}
             </ol>
           </aside>
+          </div>
         )}
       </div>
+      </>
+      )}
     </div>
   );
 }

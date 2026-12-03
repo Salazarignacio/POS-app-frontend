@@ -29,5 +29,6 @@ export const eliminarCliente = (id) => pedir(`${BASE}/${id}`, { method: "DELETE"
 
 export const getMovimientos = (id) => pedir(`${BASE}/${id}/movimientos`, {}, "No se pudo cargar la cuenta");
 
-export const registrarPago = (id, monto, nota = "") =>
-  pedir(`${BASE}/${id}/pagos`, { method: "POST", body: JSON.stringify({ monto, nota }) }, "No se pudo registrar el pago");
+/** Si quien cobra tiene la caja abierta, el pago suma a su caja (si fue en efectivo, al efectivo). */
+export const registrarPago = (id, monto, nota = "", medioPago = "EFECTIVO") =>
+  pedir(`${BASE}/${id}/pagos`, { method: "POST", body: JSON.stringify({ monto, nota, medioPago }) }, "No se pudo registrar el pago");

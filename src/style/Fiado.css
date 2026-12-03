@@ -459,7 +459,7 @@
 }
 .fiado-pago-campos {
   display: grid;
-  grid-template-columns: minmax(140px, 200px) minmax(0, 1fr);
+  grid-template-columns: minmax(140px, 200px) minmax(120px, 160px) minmax(0, 1fr);
   gap: 10px;
   margin-bottom: 12px;
 }

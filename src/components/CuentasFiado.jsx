@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Spinner } from "react-bootstrap";
 import { toast } from "react-hot-toast";
+import { MEDIOS, nombreMedio } from "../api/medios";
+import { useCaja } from "../context/caja";
 import {
   getClientes,
   crearCliente,
@@ -75,6 +77,9 @@ export default function CuentasFiado() {
 
   const busquedaRef = useRef(null);
   const montoRef = useRef(null);
+  // Con qué pagó: si es en efectivo y quien cobra tiene la caja abierta, suma al efectivo de su caja
+  const [medioPago, setMedioPago] = useState("EFECTIVO");
+  const { recargar: recargarCaja } = useCaja();
 
   const cargarClientes = useCallback(async () => {
     setError("");
@@ -153,7 +158,8 @@ export default function CuentasFiado() {
     }
     setGuardando(true);
     try {
-      const actualizado = await registrarPago(seleccionado.id, valor, nota.trim());
+      const actualizado = await registrarPago(seleccionado.id, valor, nota.trim(), medioPago);
+      recargarCaja();
       setClientes((prev) => prev.map((c) => (c.id === actualizado.id ? actualizado : c)));
       toast.success(
         actualizado.saldo > 0
@@ -162,6 +168,7 @@ export default function CuentasFiado() {
       );
       setMonto("");
       setNota("");
+      setMedioPago("EFECTIVO");
       cargarMovimientos(actualizado.id);
     } catch (e) {
       toast.error(e.message);
@@ -402,12 +409,27 @@ export default function CuentasFiado() {
                     />
                   </div>
                 </label>
+                <label className="medio">
+                  <span>Pagó con</span>
+                  <select
+                    className="form-select"
+                    value={medioPago}
+                    onChange={(e) => setMedioPago(e.target.value)}
+                    disabled={guardando}
+                  >
+                    {MEDIOS.map((m) => (
+                      <option key={m.valor} value={m.valor}>
+                        {m.texto}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <label className="nota">
                   <span>Nota (opcional)</span>
                   <input
                     value={nota}
                     onChange={(e) => setNota(e.target.value)}
-                    placeholder="Ej: a cuenta, transferencia"
+                    placeholder="Ej: a cuenta"
                     maxLength={200}
                     disabled={guardando}
                   />
@@ -459,7 +481,7 @@ export default function CuentasFiado() {
                                 ? m.items.map((it) => it.articulo).slice(0, 2).join(", ") +
                                   (m.items.length > 2 ? ` y ${m.items.length - 2} más` : "")
                                 : "Compra"
-                              : `Pago${m.nota ? ` · ${m.nota}` : ""}`}
+                              : `Pago${m.medioPago ? ` · ${nombreMedio(m.medioPago)}` : ""}${m.nota ? ` · ${m.nota}` : ""}`}
                           </span>
                           <span className="monto num">
                             {esCompra ? "+" : "−"}

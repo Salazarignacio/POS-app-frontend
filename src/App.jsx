@@ -16,6 +16,7 @@ import { SmartImportProvider } from "./context/SmartImportContext.jsx";
 import PaletaSelector from "./components/PaletaSelector.jsx";
 import AtajosTeclado from "./components/AtajosTeclado.jsx";
 import SesionBoton from "./components/SesionBoton.jsx";
+import { CajaProvider } from "./context/CajaContext.jsx";
 import { useEffect, useState } from "react";
 
 function App() {
@@ -45,6 +46,7 @@ function App() {
             <PrintTagsProvider>
               <SmartImportProvider>
                 <BrowserRouter>
+                  <CajaProvider>
                   <MainPage>
                     <Routes>
                       <Route path="/edicion" element={<EditComponent />} />
@@ -58,6 +60,7 @@ function App() {
                     </Routes>
                     <GlobalAiChat />
                   </MainPage>
+                  </CajaProvider>
                 </BrowserRouter>
               </SmartImportProvider>
             </PrintTagsProvider>
