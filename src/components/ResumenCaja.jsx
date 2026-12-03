@@ -2,8 +2,64 @@ import { nombreMedio, pesos } from "../api/medios";
 
 const hora = (fecha) => (fecha ? fecha.slice(11, 16) : "");
 
-/** Resumen de una caja: ventas por medio de pago, cobros de fiado, movimientos y efectivo esperado. */
+/** Retiros e ingresos del turno (con quién autorizó cada retiro). */
+function Movimientos({ movimientos }) {
+  if (!movimientos?.length) return null;
+  return (
+    <ul className="caja-movimientos">
+      {movimientos.map((m) => (
+        <li key={m.id}>
+          <span className="hora">{hora(m.fecha)}</span>
+          <span className={`tipo ${m.tipo === "RETIRO" ? "retiro" : "ingreso"}`}>
+            {m.tipo === "RETIRO" ? "Retiro" : "Ingreso"}
+          </span>
+          <span className="nota">
+            {m.nota || ""}
+            {m.autorizadoPor && <small className="ms-1 opacity-75">(autorizó {m.autorizadoPor})</small>}
+          </span>
+          <span className="num">{pesos(m.monto)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * Resumen de una caja: ventas por medio de pago, cobros de fiado, movimientos y efectivo esperado.
+ * Si la caja viene "a ciegas" (la de un cajero), solo muestra lo que el cajero cargó: sin totales ni esperado.
+ */
 export default function ResumenCaja({ caja, mostrarMovimientos = true }) {
+  if (caja.ciego) {
+    return (
+      <div className="caja-resumen">
+        <table className="caja-tabla">
+          <tbody>
+            <tr>
+              <td>Efectivo inicial</td>
+              <td className="num">{pesos(caja.montoInicial)}</td>
+            </tr>
+            <tr>
+              <td>Ventas del turno</td>
+              <td className="num">{caja.cantidadVentas}</td>
+            </tr>
+            {caja.montoContado != null && (
+              <tr>
+                <td>Contado al cerrar</td>
+                <td className="num">{pesos(caja.montoContado)}</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+        {caja.montoContado == null && (
+          <p className="caja-ciega mt-3">
+            Al cerrar, contá el efectivo del cajón y escribí el total. La diferencia con lo vendido la ve el administrador.
+          </p>
+        )}
+        {mostrarMovimientos && <Movimientos movimientos={caja.movimientos} />}
+      </div>
+    );
+  }
+
   const medios = Object.entries(caja.ventasPorMedio || {});
   const cobros = Object.entries(caja.cobrosFiadoPorMedio || {});
 
@@ -82,6 +138,24 @@ export default function ResumenCaja({ caja, mostrarMovimientos = true }) {
             <td>Debería haber</td>
             <td className="num">{pesos(caja.efectivoEsperado)}</td>
           </tr>
+          {(caja.cantidadAnulaciones > 0 || caja.ventasAutorizadas > 0) && (
+            <>
+              <tr className="titulo">
+                <td colSpan={2}>Para revisar</td>
+              </tr>
+              {caja.cantidadAnulaciones > 0 && (
+                <tr className="caja-alerta">
+                  <td>Anulado sin cobrar · {caja.cantidadAnulaciones}</td>
+                  <td className="num">{pesos(caja.montoAnulado)}</td>
+                </tr>
+              )}
+              {caja.ventasAutorizadas > 0 && (
+                <tr className="caja-alerta">
+                  <td colSpan={2}>Ventas con precio rebajado o descuento autorizado · {caja.ventasAutorizadas}</td>
+                </tr>
+              )}
+            </>
+          )}
           {caja.montoContado != null && (
             <>
               <tr>
@@ -97,16 +171,17 @@ export default function ResumenCaja({ caja, mostrarMovimientos = true }) {
         </tbody>
       </table>
 
-      {mostrarMovimientos && caja.movimientos?.length > 0 && (
-        <ul className="caja-movimientos">
-          {caja.movimientos.map((m) => (
-            <li key={m.id}>
-              <span className="hora">{hora(m.fecha)}</span>
-              <span className={`tipo ${m.tipo === "RETIRO" ? "retiro" : "ingreso"}`}>
-                {m.tipo === "RETIRO" ? "Retiro" : "Ingreso"}
+      {mostrarMovimientos && <Movimientos movimientos={caja.movimientos} />}
+      {mostrarMovimientos && caja.anulaciones?.length > 0 && (
+        <ul className="caja-anulaciones" aria-label="Anulaciones">
+          {caja.anulaciones.map((a) => (
+            <li key={a.id}>
+              <span className="hora">{hora(a.fecha)}</span>
+              <span className="tipo">{a.tipo === "CANCELADA" ? "Cancelada" : "Sacado"}</span>
+              <span>
+                {a.cantidad} × {a.articulo}
               </span>
-              <span className="nota">{m.nota || ""}</span>
-              <span className="num">{pesos(m.monto)}</span>
+              <span className="num">{pesos(a.monto)}</span>
             </li>
           ))}
         </ul>

@@ -28,9 +28,12 @@ export default function CajaBarra() {
         <i className="fa-solid fa-cash-register me-2" aria-hidden="true"></i>
         Caja abierta {caja.apertura?.slice(11, 16)}
       </span>
-      <span className="caja-barra-dato">
-        Efectivo <strong className="num">{pesos(caja.efectivoEsperado)}</strong>
-      </span>
+      {/* Un cajero no ve cuánto efectivo debería haber (cierre ciego) */}
+      {!caja.ciego && (
+        <span className="caja-barra-dato">
+          Efectivo <strong className="num">{pesos(caja.efectivoEsperado)}</strong>
+        </span>
+      )}
     </button>
   );
 }

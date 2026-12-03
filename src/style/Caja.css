@@ -291,3 +291,53 @@ button.caja-barra:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* La autorización puede abrirse encima del panel de caja o del cobro */
+.autorizar-fondo {
+  z-index: 1065;
+}
+.autorizar-modal {
+  z-index: 1070;
+}
+
+/* Cierre ciego: el cajero no ve el efectivo esperado */
+.caja-ciega {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(128, 128, 128, 0.1);
+  font-size: 0.9rem;
+}
+
+/* Anulaciones y autorizaciones (vista del administrador) */
+.caja-alerta {
+  color: #b45309;
+  font-weight: 600;
+}
+.caja-anulaciones {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+}
+.caja-anulaciones li {
+  display: grid;
+  grid-template-columns: 44px 80px 1fr auto;
+  gap: 8px;
+  padding: 4px 0;
+  border-top: 1px dashed rgba(128, 128, 128, 0.3);
+}
+.caja-anulaciones .hora {
+  opacity: 0.6;
+}
+.caja-anulaciones .tipo {
+  color: #dc2626;
+}
+.caja-anulaciones .num {
+  font-variant-numeric: tabular-nums;
+}
+/* Precio por debajo del de lista en el carrito (necesita autorización al cobrar) */
+.carrito-container .sell-input.carrito-rebajado,
+.sell-input.carrito-rebajado {
+  color: #dc2626;
+  font-weight: 700;
+}

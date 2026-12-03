@@ -3,7 +3,8 @@ import printlogo from "../assets/printlogo.png";
 import { useState, useEffect, useRef } from "react";
 import { toast } from "react-hot-toast";
 import { CAJA_CERRADA, registrarVenta } from "../api/VentaService";
-import { EVENTO_AUTH_REQUERIDA } from "../api/http";
+import { AUTORIZACION_REQUERIDA, anulacionesAlCobrar, limpiarQuitados, registrarCancelacion } from "../api/control";
+import { EVENTO_AUTH_REQUERIDA, esAdmin } from "../api/http";
 import { nombreMedio } from "../api/medios";
 import { useCaja } from "../context/caja";
 import CobrarModal from "../components/CobrarModal";
@@ -155,7 +156,8 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
   const sesion = useSesion();
   const usuario = sesion?.usuario ?? null;
   // Caja por turnos: para cobrar o fiar hay que tener la caja abierta
-  const { asegurarCaja, marcarCerrada, recargar: recargarCaja } = useCaja();
+  const { asegurarCaja, marcarCerrada, pedirAutorizacion, recargar: recargarCaja } = useCaja();
+  const admin = esAdmin(sesion);
   const [showCobrar, setShowCobrar] = useState(false);
   // Medio de pago, con cuánto pagó y vuelto: se imprimen en el ticket
   const [cobro, setCobro] = useState(null);
@@ -175,28 +177,59 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
     }
   };
 
-  /** Registra la venta; si el servidor dice que la caja está cerrada, pide abrirla y reintenta una vez. */
+  /**
+   * Registra la venta junto con lo que se sacó del carrito. Si el servidor dice que la caja está cerrada,
+   * pide abrirla; si falta la autorización de un administrador (precio rebajado o descuento), la pide.
+   * Después reintenta. Cancelar cualquiera de los dos carteles corta el cobro.
+   */
   const registrarEnCaja = async (clienteId, medioPago) => {
-    try {
-      return await registrarVenta(prods, discount, clienteId, medioPago);
-    } catch (error) {
-      if (error.codigo !== CAJA_CERRADA) throw error;
-      marcarCerrada();
-      await asegurarCaja();
-      return registrarVenta(prods, discount, clienteId, medioPago);
+    const extra = { anulaciones: anulacionesAlCobrar(prods), autorizacion: null };
+    for (let intento = 0; ; intento++) {
+      try {
+        const venta = await registrarVenta(prods, discount, clienteId, medioPago, extra);
+        limpiarQuitados();
+        return venta;
+      } catch (error) {
+        if (intento >= 2) throw error;
+        if (error.codigo === CAJA_CERRADA) {
+          marcarCerrada();
+          await asegurarCaja();
+        } else if (error.codigo === AUTORIZACION_REQUERIDA) {
+          extra.autorizacion = await pedirAutorizacion(error.message);
+        } else {
+          throw error;
+        }
+      }
     }
   };
 
   const volverAlBuscador = () =>
     setTimeout(() => document.querySelector(".searcher-container .search-input")?.focus(), 0);
 
-  const handleCancelarVenta = () => {
+  const handleCancelarVenta = async () => {
     if (procesandoRef.current || prods.length === 0 || showFiar || showCobrar) return;
     const ok = window.confirm("¿Cancelar la venta actual?");
-    if (ok) {
-      setProductos([]);
-      localStorage.removeItem("productos");
+    if (!ok) {
+      volverAlBuscador();
+      return;
     }
+    // El carrito cancelado queda registrado a nombre del cajero (lo ve el administrador en la caja)
+    if (sesion) {
+      procesandoRef.current = true;
+      try {
+        await registrarCancelacion(prods);
+      } catch (error) {
+        toast.error(`No se pudo cancelar: ${error.message}`);
+        return;
+      } finally {
+        procesandoRef.current = false;
+        volverAlBuscador();
+      }
+    } else {
+      limpiarQuitados();
+    }
+    setProductos([]);
+    localStorage.removeItem("productos");
     volverAlBuscador();
   };
 
@@ -248,9 +281,16 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
       await registrarEnCaja(null, datosCobro.medioPago);
       toast.success("Venta registrada");
     } catch (error) {
+      // Sin sesión se abre el login; si se canceló abrir la caja o la autorización, no se cobra: el carrito queda igual
+      if (error.status === 401 || error.message === "Caja cerrada" || error.message === "Sin autorización") {
+        setIsPrinting(false);
+        procesandoRef.current = false;
+        return;
+      }
       console.error("Error al registrar la venta:", error);
-      // Sin sesión se abre el login; si se canceló abrir la caja, no se cobra: el carrito queda igual
-      if (error.status === 401 || error.message === "Caja cerrada") {
+      // Imprimir sin registrar la venta deja el cobro fuera de la caja: solo un administrador puede
+      if (!admin) {
+        toast.error(`No se pudo registrar la venta: ${error.message}`);
         setIsPrinting(false);
         procesandoRef.current = false;
         return;

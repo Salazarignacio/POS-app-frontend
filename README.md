@@ -55,6 +55,12 @@ La aplicación consume la API REST de [POS-app-backend](https://github.com/Salaz
 * Arriba del ticket se ve el estado de la caja y el efectivo que debería haber. Desde ahí se registran **retiros e ingresos** (por ejemplo, un pago a un proveedor) y se **cierra la caja**: se cuenta el efectivo y la app muestra si falta o sobra.
 * En el **Historial**, cada venta muestra su medio de pago, hay totales por medio y una vista **Cajas** con todos los turnos, su resultado y la opción de cerrar la caja de otro usuario.
 
+### 🔒 Control de empleados
+* **Cierre ciego**: el cajero cuenta el efectivo sin ver cuánto debería haber. Si faltó o sobró lo ve solo el administrador.
+* Si un cajero **baja un precio** (se marca en rojo en el carrito), aplica un **descuento** o **retira efectivo**, un administrador tiene que autorizarlo con su usuario y contraseña en la misma caja.
+* Lo que se **saca del carrito** o se **cancela** sin cobrar queda registrado a nombre del cajero, y el administrador lo ve en el resumen de cada caja ("Para revisar").
+* "Imprimir igual" cuando no se pudo registrar la venta queda solo para administradores.
+
 ### 📒 Fiado
 * Total que deben todos los clientes y lista ordenada por deuda.
 * Movimientos de cada cliente: compras (con su detalle) y pagos.

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Modal } from "react-bootstrap";
 import { toast } from "react-hot-toast";
 import { cerrarCaja, getCajaActual, movimientoCaja } from "../api/CajaService";
+import { AUTORIZACION_REQUERIDA } from "../api/control";
 import { leerMonto, pesos } from "../api/medios";
 import ResumenCaja from "./ResumenCaja";
 import "../style/Caja.css";
@@ -9,8 +10,11 @@ import "../style/Caja.css";
 /**
  * Panel de la caja del usuario: resumen del turno, retiros e ingresos de efectivo y cierre.
  * Al cerrar muestra el resultado (faltante o sobrante) antes de volver.
+ *
+ * Un cajero ve su caja "a ciegas" (caja.ciego): cuenta el efectivo sin saber cuánto debería haber,
+ * y la diferencia la ve el administrador. Para retirar efectivo necesita que un administrador autorice.
  */
-export default function CajaModal({ show, caja, onHide, onCambio }) {
+export default function CajaModal({ show, caja, onHide, onCambio, pedirAutorizacion }) {
   const [modo, setModo] = useState("resumen"); // resumen | movimiento | cierre
   const [tipo, setTipo] = useState("RETIRO");
   const [monto, setMonto] = useState("");
@@ -41,7 +45,8 @@ export default function CajaModal({ show, caja, onHide, onCambio }) {
   };
 
   const valor = leerMonto(monto);
-  const diferencia = caja && valor >= 0 ? Math.round((valor - caja.efectivoEsperado) * 100) / 100 : null;
+  const ciega = !!caja?.ciego;
+  const diferencia = caja && !ciega && valor >= 0 ? Math.round((valor - caja.efectivoEsperado) * 100) / 100 : null;
 
   const registrarMovimiento = async (e) => {
     e.preventDefault();
@@ -51,11 +56,19 @@ export default function CajaModal({ show, caja, onHide, onCambio }) {
     }
     setGuardando(true);
     try {
-      onCambio(await movimientoCaja(tipo, valor, nota.trim()));
+      let actualizada;
+      try {
+        actualizada = await movimientoCaja(tipo, valor, nota.trim());
+      } catch (err) {
+        if (err.codigo !== AUTORIZACION_REQUERIDA) throw err;
+        const autorizacion = await pedirAutorizacion(err.message);
+        actualizada = await movimientoCaja(tipo, valor, nota.trim(), autorizacion);
+      }
+      onCambio(actualizada);
       toast.success(`${tipo === "RETIRO" ? "Retiro" : "Ingreso"} de ${pesos(valor)} registrado`);
       limpiar();
     } catch (err) {
-      toast.error(err.message);
+      if (err.message !== "Sin autorización") toast.error(err.message);
     } finally {
       setGuardando(false);
     }
@@ -101,7 +114,12 @@ export default function CajaModal({ show, caja, onHide, onCambio }) {
           <p className="caja-ayuda">No tenés la caja abierta. Se abre sola cuando vas a cobrar la primera venta.</p>
         ) : (
           <>
-            {cerrada && (
+            {cerrada?.ciego && (
+              <div className="caja-resultado">
+                Contaste {pesos(cerrada.montoContado)}. El administrador revisa si coincide con lo vendido.
+              </div>
+            )}
+            {cerrada && !cerrada.ciego && (
               <div className={`caja-resultado ${cerrada.diferencia < 0 ? "falta" : cerrada.diferencia > 0 ? "sobra" : "justo"}`}>
                 {cerrada.diferencia === 0
                   ? "La caja cerró justa."
@@ -120,7 +138,7 @@ export default function CajaModal({ show, caja, onHide, onCambio }) {
                     className={`btn ${tipo === "RETIRO" ? "caja-btn-principal" : "btn-outline-secondary"}`}
                     onClick={() => setTipo("RETIRO")}
                   >
-                    Retiro (sale plata)
+                    Retiro (sale plata){ciega && <i className="fa-solid fa-user-shield ms-2" title="Necesita autorización de un administrador"></i>}
                   </button>
                   <button
                     type="button"
@@ -167,6 +185,9 @@ export default function CajaModal({ show, caja, onHide, onCambio }) {
                 <label className="caja-label" htmlFor="caja-contado">
                   Contá el efectivo de la caja y escribí el total
                 </label>
+                {ciega && (
+                  <p className="caja-ayuda">Contá con cuidado: después de cerrar no se puede corregir.</p>
+                )}
                 <div className="caja-campos">
                   <div className="caja-con-signo">
                     <span>$</span>

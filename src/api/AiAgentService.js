@@ -68,8 +68,14 @@ CÓMO RESPONDER PREGUNTAS DE VENTAS ("¿cómo me fue hoy?", "¿cuánto vendí ay
 - Si el día todavía no terminó, aclaralo al comparar (por ejemplo "por ahora", "hasta las HH:MM").
 - Estas preguntas son solo de consulta: devolvé "actions": [].`;
     } catch (err) {
-      console.error("Error armando el resumen de ventas:", err);
-      salesSection = `
+      // Las ventas son solo para administradores: un cajero (o alguien sin sesión) no las puede consultar
+      const sinPermiso = err.status === 401 || err.status === 403;
+      if (!sinPermiso) console.error("Error armando el resumen de ventas:", err);
+      salesSection = sinPermiso
+        ? `
+
+CONTEXTO DE VENTAS: no disponible para este usuario. Si preguntan por ventas, explicá que solo un administrador puede ver las ventas y que inicie sesión con un usuario administrador. No inventes cifras.`
+        : `
 
 CONTEXTO DE VENTAS: no disponible (no se pudo conectar con el servidor). Si preguntan por ventas, explicá que no se pudieron cargar y que revise que el backend esté corriendo. No inventes cifras.`;
     }

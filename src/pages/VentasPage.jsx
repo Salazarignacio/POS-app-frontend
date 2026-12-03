@@ -16,7 +16,13 @@ export default function VentasPage({
 
           <div>
             <input
-              className="sell-input"
+              // Por debajo del precio de lista: al cobrar lo tiene que autorizar un administrador
+              className={`sell-input ${a.originalPrecio != null && a.precio < a.originalPrecio ? "carrito-rebajado" : ""}`}
+              title={
+                a.originalPrecio != null && a.precio < a.originalPrecio
+                  ? `Precio de lista $ ${a.originalPrecio.toLocaleString("es-AR")}`
+                  : undefined
+              }
               type="text"
               value={a.precio ? `$ ${a.precio.toLocaleString("es-AR")}` : ""}
               onChange={(e) => {

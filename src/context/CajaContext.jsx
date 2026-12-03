@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { getCajaActual } from "../api/CajaService";
 import { alCambiarSesion, leerSesion } from "../api/http";
 import AbrirCajaModal from "../components/AbrirCajaModal";
+import AutorizarModal from "../components/AutorizarModal";
 import CajaModal from "../components/CajaModal";
 import { CajaContext } from "./caja";
 
@@ -17,6 +18,9 @@ export function CajaProvider({ children }) {
   const [verPanel, setVerPanel] = useState(false);
   // Quien espera que se abra la caja (asegurarCaja): se resuelve al abrirla o se rechaza al cancelar
   const esperando = useRef(null);
+  // Pedido de autorización de un administrador: motivo en pantalla y quien espera la respuesta
+  const [motivoAutorizacion, setMotivoAutorizacion] = useState(null);
+  const esperandoAutorizacion = useRef(null);
 
   const recargar = useCallback(async () => {
     const actual = await leerCaja();
@@ -58,16 +62,53 @@ export function CajaProvider({ children }) {
     esperando.current = null;
   };
 
+  /**
+   * Pide que un administrador autorice en la caja. Devuelve la autorización (para mandarla con la venta
+   * o el retiro) o se rechaza con Error("Sin autorización") si se cancela.
+   */
+  const pedirAutorizacion = useCallback(
+    (motivo) =>
+      new Promise((resolve, reject) => {
+        esperandoAutorizacion.current = { resolve, reject };
+        setMotivoAutorizacion(motivo || "Un administrador tiene que autorizar esta operación.");
+      }),
+    [],
+  );
+
+  const alAutorizar = (autorizacion) => {
+    setMotivoAutorizacion(null);
+    esperandoAutorizacion.current?.resolve(autorizacion);
+    esperandoAutorizacion.current = null;
+  };
+
+  const alCancelarAutorizacion = () => {
+    setMotivoAutorizacion(null);
+    esperandoAutorizacion.current?.reject(new Error("Sin autorización"));
+    esperandoAutorizacion.current = null;
+  };
+
   /** Después de un 409 del servidor: la caja se cerró (por ejemplo, la cerró un administrador). */
   const marcarCerrada = useCallback(() => setCaja(null), []);
 
   return (
     <CajaContext.Provider
-      value={{ caja, recargar, asegurarCaja, marcarCerrada, verCaja: () => setVerPanel(true), abrirCaja: () => setPedirApertura(true) }}
+      value={{ caja, recargar, asegurarCaja, marcarCerrada, pedirAutorizacion, verCaja: () => setVerPanel(true), abrirCaja: () => setPedirApertura(true) }}
     >
       {children}
       <AbrirCajaModal show={pedirApertura} onAbrir={alAbrir} onCancelar={alCancelarApertura} />
-      <CajaModal show={verPanel} caja={caja} onHide={() => setVerPanel(false)} onCambio={setCaja} />
+      <CajaModal
+        show={verPanel}
+        caja={caja}
+        onHide={() => setVerPanel(false)}
+        onCambio={setCaja}
+        pedirAutorizacion={pedirAutorizacion}
+      />
+      <AutorizarModal
+        show={motivoAutorizacion !== null}
+        motivo={motivoAutorizacion}
+        onAutorizar={alAutorizar}
+        onCancelar={alCancelarAutorizacion}
+      />
     </CajaContext.Provider>
   );
 }

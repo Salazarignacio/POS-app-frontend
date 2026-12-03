@@ -7,13 +7,23 @@ import CajaBarra from "./CajaBarra";
 import TicketComponent from "./TicketComponent";
 import { useRef } from "react";
 import { toast } from "react-hot-toast";
+import { anotarQuitado, conMaximos } from "../api/control";
 
 export default function VentasComponent() {
   const [prodPosibles, setProdPosibles] = useState([]);
-  const [productos, setProductos] = useState(() => {
+  const [productos, setCarrito] = useState(() => {
     const guardados = localStorage.getItem("productos");
     return guardados ? JSON.parse(guardados) : [];
   });
+  // Cada cambio del carrito pasa por acá: cada producto recuerda la mayor cantidad que tuvo, así lo que
+  // se baja antes de cobrar queda registrado como anulación (control contra cobros que después se anulan)
+  const setProductos = (cambio) =>
+    setCarrito((prev) => conMaximos(typeof cambio === "function" ? cambio(prev) : cambio));
+  // Último carrito, para leerlo desde los eventos de la IA (registrados una sola vez)
+  const productosRef = useRef(productos);
+  useEffect(() => {
+    productosRef.current = productos;
+  }, [productos]);
   const firstInputRef = useRef(null);
 
   useEffect(() => {
@@ -38,6 +48,7 @@ export default function VentasComponent() {
     window.addEventListener('ai-update-cart', handleAiCartUpdate);
     
     const handleAiClearCart = () => {
+      productosRef.current.forEach(anotarQuitado);
       setProductos([]);
       toast.success("Carrito vaciado");
     };
@@ -66,19 +77,17 @@ export default function VentasComponent() {
 
     const handleAiRemoveFromCart = (e) => {
       const { filter } = e.detail;
-      setProductos((prev) => {
-        const item = prev.find(p => 
-          (p.articulo && p.articulo.toLowerCase().includes(filter.toLowerCase())) ||
-          (p.codigo && p.codigo.toLowerCase() === filter.toLowerCase())
-        );
-        if (item) {
-          toast.success(`Eliminado: ${item.articulo}`);
-          return prev.filter(p => p.codigo !== item.codigo);
-        } else {
-          toast.error(`"${filter}" no está en el carrito`);
-          return prev;
-        }
-      });
+      const item = productosRef.current.find(p =>
+        (p.articulo && p.articulo.toLowerCase().includes(filter.toLowerCase())) ||
+        (p.codigo && p.codigo.toLowerCase() === filter.toLowerCase())
+      );
+      if (item) {
+        anotarQuitado(item);
+        setProductos((prev) => prev.filter(p => p.codigo !== item.codigo));
+        toast.success(`Eliminado: ${item.articulo}`);
+      } else {
+        toast.error(`"${filter}" no está en el carrito`);
+      }
     };
     window.addEventListener('ai-remove-from-cart', handleAiRemoveFromCart);
 
@@ -157,6 +166,8 @@ export default function VentasComponent() {
   };
 
   const eliminarProducto = (codigo) => {
+    const item = productos.find((p) => p.codigo === codigo);
+    if (item) anotarQuitado(item);
     setProductos((prev) => prev.filter((p) => p.codigo !== codigo));
   };
 
