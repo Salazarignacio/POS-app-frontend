@@ -4,10 +4,12 @@ import { toast } from "react-hot-toast";
 import {
   EVENTO_AUTH_REQUERIDA,
   alCambiarSesion,
+  esAdmin,
   leerSesion,
   login,
   logout,
 } from "../api/http";
+import UsuariosModal from "./UsuariosModal";
 import "../style/Sesion.css";
 
 // Botón flotante de sesión. Sin sesión, la app es una demo de solo lectura:
@@ -15,6 +17,9 @@ import "../style/Sesion.css";
 export default function SesionBoton() {
   const [sesion, setSesion] = useState(leerSesion);
   const [abierto, setAbierto] = useState(false);
+  // Con sesión iniciada: menú (quién está, usuarios, salir) y pantalla de usuarios
+  const [menu, setMenu] = useState(false);
+  const [verUsuarios, setVerUsuarios] = useState(false);
   const [usuario, setUsuario] = useState("");
   const [contrasena, setContrasena] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -59,21 +64,25 @@ export default function SesionBoton() {
   };
 
   const alClickear = () => {
-    if (sesion) {
-      logout();
-      toast("Sesión cerrada: la app queda en modo solo lectura.", { icon: "🔒" });
-    } else {
-      setAbierto(true);
-    }
+    if (sesion) setMenu(true);
+    else setAbierto(true);
   };
+
+  const salir = () => {
+    setMenu(false);
+    logout();
+    toast("Sesión cerrada: la app queda en modo solo lectura.", { icon: "🔒" });
+  };
+
+  const rolTexto = esAdmin(sesion) ? "Administrador" : "Cajero";
 
   return (
     <>
       <button
         type="button"
         className={`sesion-btn ${sesion ? "sesion-activa" : ""}`}
-        title={sesion ? `Sesión: ${sesion.usuario}. Click para salir` : "Iniciar sesión (sin sesión la demo es de solo lectura)"}
-        aria-label={sesion ? "Cerrar sesión" : "Iniciar sesión"}
+        title={sesion ? `Sesión: ${sesion.usuario} (${rolTexto})` : "Iniciar sesión (sin sesión la demo es de solo lectura)"}
+        aria-label={sesion ? "Sesión" : "Iniciar sesión"}
         onClick={alClickear}
       >
         <i className={`fa-solid ${sesion ? "fa-unlock" : "fa-lock"}`}></i>
@@ -120,6 +129,42 @@ export default function SesionBoton() {
           </Modal.Footer>
         </form>
       </Modal>
+
+      <Modal show={menu} onHide={() => setMenu(false)} centered size="sm">
+        <Modal.Header closeButton>
+          <Modal.Title className="usuarios-titulo">Sesión</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <p className="mb-1">
+            <i className="fa-regular fa-circle-user me-2"></i>
+            <strong>{sesion?.usuario}</strong>
+          </p>
+          <p className="sesion-ayuda">{rolTexto}</p>
+          <div className="d-grid gap-2">
+            {esAdmin(sesion) && (
+              <button
+                type="button"
+                className="btn sesion-entrar"
+                onClick={() => {
+                  setMenu(false);
+                  setVerUsuarios(true);
+                }}
+              >
+                <i className="fa-solid fa-users me-2"></i>Usuarios
+              </button>
+            )}
+            <button type="button" className="btn btn-outline-secondary" onClick={salir}>
+              <i className="fa-solid fa-right-from-bracket me-2"></i>Cerrar sesión
+            </button>
+          </div>
+        </Modal.Body>
+      </Modal>
+
+      <UsuariosModal
+        show={verUsuarios && esAdmin(sesion)}
+        onHide={() => setVerUsuarios(false)}
+        usuarioActual={sesion?.usuario}
+      />
     </>
   );
 }

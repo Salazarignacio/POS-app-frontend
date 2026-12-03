@@ -45,6 +45,10 @@ La aplicación consume la API REST de [POS-app-backend](https://github.com/Salaz
 * **Fiar** (F8): anota la venta en la cuenta de un cliente. Se escribe el nombre y Enter; si el cliente no existe, se crea en el momento.
 * El stock nunca bloquea una venta: baja hasta 0 como mínimo.
 
+### 👥 Usuarios por cajero
+* Cada cajero entra con su usuario y su contraseña; cada venta queda registrada a su nombre (se ve en el ticket y en el Historial).
+* Un **cajero** ve Ventas, Balance y Fiado. Un **administrador** ve todo y maneja los usuarios desde el botón de sesión → **Usuarios** (crear, cambiar rol, cambiar contraseña, desactivar).
+
 ### 📒 Fiado
 * Total que deben todos los clientes y lista ordenada por deuda.
 * Movimientos de cada cliente: compras (con su detalle) y pagos.

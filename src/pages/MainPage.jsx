@@ -2,13 +2,24 @@ import { useEffect, useContext } from "react";
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import { SelectedIds } from "../context/SelectedIds";
 import { SmartImportContext } from "../context/smartImport";
+import useSesion from "../context/useSesion";
+import { esCajero } from "../api/http";
 import "../style/Style.css";
+
+// Pestañas que un cajero no ve: editar productos, ver el historial de ventas y la carga con IA
+const SOLO_ADMIN = ["/edicion", "/historial", "/import", "/destroy"];
 
 export default function MainPage({ children }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { setSelectedProducts } = useContext(SelectedIds);
   const { loading: aiLoading } = useContext(SmartImportContext);
+  const cajero = esCajero(useSesion());
+
+  // Si un cajero entra (o queda) en una pestaña de administrador, vuelve a Ventas
+  useEffect(() => {
+    if (cajero && SOLO_ADMIN.includes(location.pathname)) navigate("/", { replace: true });
+  }, [cajero, location.pathname, navigate]);
 
   // Limpiar selección al cambiar de sección
   useEffect(() => {
@@ -37,13 +48,14 @@ export default function MainPage({ children }) {
 
       if (routes[e.key]) {
         e.preventDefault(); // Prevenir ayuda de Windows (F1), etc.
+        if (cajero && SOLO_ADMIN.includes(routes[e.key])) return;
         navigate(routes[e.key]);
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [navigate]);
+  }, [navigate, cajero]);
 
   return (
     <div className="app-layout">
@@ -57,13 +69,15 @@ export default function MainPage({ children }) {
           <span className="tab-label">Ventas</span>
         </NavLink>
 
-        <NavLink
-          to="/edicion"
-          title="Edición (F2)"
-          className={({ isActive }) => `tab-link ${isActive ? "tab-active" : ""}`}
-        >
-          <span className="tab-label">Edición </span>
-        </NavLink>
+        {!cajero && (
+          <NavLink
+            to="/edicion"
+            title="Edición (F2)"
+            className={({ isActive }) => `tab-link ${isActive ? "tab-active" : ""}`}
+          >
+            <span className="tab-label">Edición </span>
+          </NavLink>
+        )}
 
         <NavLink
           to="/balance"
@@ -73,13 +87,15 @@ export default function MainPage({ children }) {
           <span className="tab-label">Balance</span>
         </NavLink>
 
-        <NavLink
-          to="/historial"
-          title="Historial de ventas (F4)"
-          className={({ isActive }) => `tab-link ${isActive ? "tab-active" : ""}`}
-        >
-          <span className="tab-label">Historial</span>
-        </NavLink>
+        {!cajero && (
+          <NavLink
+            to="/historial"
+            title="Historial de ventas (F4)"
+            className={({ isActive }) => `tab-link ${isActive ? "tab-active" : ""}`}
+          >
+            <span className="tab-label">Historial</span>
+          </NavLink>
+        )}
 
         <NavLink
           to="/fiado"
@@ -89,18 +105,20 @@ export default function MainPage({ children }) {
           <span className="tab-label">Fiado</span>
         </NavLink>
 
-        <NavLink
-          to="/import"
-          title="IA Carga (F6)"
-          className={({ isActive }) => `tab-link ${isActive ? "tab-active" : ""}`}
-        >
-          <span className="tab-label d-flex align-items-center gap-2">
-            IA Carga
-            {aiLoading && (
-              <span className="spinner-border spinner-border-sm custom-spinner" style={{ width: "12px", height: "12px", borderWidth: "2px" }} role="status"></span>
-            )}
-          </span>
-        </NavLink>
+        {!cajero && (
+          <NavLink
+            to="/import"
+            title="IA Carga (F6)"
+            className={({ isActive }) => `tab-link ${isActive ? "tab-active" : ""}`}
+          >
+            <span className="tab-label d-flex align-items-center gap-2">
+              IA Carga
+              {aiLoading && (
+                <span className="spinner-border spinner-border-sm custom-spinner" style={{ width: "12px", height: "12px", borderWidth: "2px" }} role="status"></span>
+              )}
+            </span>
+          </NavLink>
+        )}
       </nav>
 
       {/* PANEL DE CONTENIDO (FUSIÓN CON SOLAPA ACTIVA) */}

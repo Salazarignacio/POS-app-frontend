@@ -289,7 +289,10 @@ export default function HistorialVentas() {
                                 </tr>
                               </tfoot>
                             </table>
-                            <p className="historial-venta-id">Venta #{v.id}</p>
+                            <p className="historial-venta-id">
+                              Venta #{v.id}
+                              {v.usuario && ` · Atendió: ${v.usuario}`}
+                            </p>
                           </div>
                         )}
                       </li>

@@ -3,9 +3,10 @@ import printlogo from "../assets/printlogo.png";
 import { useState, useEffect, useRef } from "react";
 import { toast } from "react-hot-toast";
 import { registrarVenta } from "../api/VentaService";
+import useSesion from "../context/useSesion";
 import FiarModal from "../components/FiarModal";
 
-const TicketToPrint = ({ total, subtotal, discount, items, prods, fecha, hora }) => {
+const TicketToPrint = ({ total, subtotal, discount, items, prods, fecha, hora, usuario }) => {
   // Sufijo al azar elegido una sola vez: el número no cambia si el ticket se vuelve a renderizar
   const [sufijo] = useState(() => Math.floor(100 + Math.random() * 900));
   const txId = fecha.replace(/\//g, "") + hora.replace(/:/g, "") + sufijo;
@@ -16,7 +17,7 @@ const TicketToPrint = ({ total, subtotal, discount, items, prods, fecha, hora })
         <h1 className="ticket-brand">MI NEGOCIO</h1>
         <p className="ticket-subtitle">COMPROBANTE DE COMPRA</p>
         <div className="ticket-store-info">
-          <p>Responsable: Ignacio</p>
+          {usuario && <p>Atendió: {usuario}</p>}
           <p>Dirección: Av. Principal 1234</p>
           <p>Tel: +54 11 9876-5432</p>
         </div>
@@ -125,6 +126,10 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
   // la misma venta si se aprieta F9 dos veces o se repite la tecla.
   const procesandoRef = useRef(false);
   const [showFiar, setShowFiar] = useState(false);
+  // Quien tiene la sesión iniciada: se muestra en el resumen y en el ticket impreso.
+  // La venta la registra el backend a nombre de este mismo usuario (lo toma del token).
+  const sesion = useSesion();
+  const usuario = sesion?.usuario ?? null;
 
   const volverAlBuscador = () =>
     setTimeout(() => document.querySelector(".searcher-container .search-input")?.focus(), 0);
@@ -263,7 +268,7 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
             <span>
               <i className="fa-regular fa-circle-user"></i>
             </span>
-            <strong>Ignacio</strong>
+            <strong>{usuario ?? "Sin sesión"}</strong>
           </div>
           <div className="ticket-row ticket-row-meta">
             <i className="fa-regular fa-calendar-days"></i>
@@ -311,6 +316,7 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
           prods={prods}
           fecha={fechaFormateada}
           hora={hora}
+          usuario={usuario}
         />
       </div>
 

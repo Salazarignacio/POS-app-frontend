@@ -66,3 +66,58 @@
     font-size: 0.95rem;
   }
 }
+
+/* Administración de usuarios */
+.usuarios-titulo {
+  font-weight: 700;
+}
+.usuarios-nuevo {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto auto;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.usuarios-tabla {
+  width: 100%;
+  border-collapse: collapse;
+}
+.usuarios-tabla th {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  opacity: 0.6;
+  padding: 6px 8px;
+}
+.usuarios-tabla td {
+  padding: 8px;
+  border-top: 1px solid rgba(128, 128, 128, 0.2);
+  vertical-align: middle;
+}
+.usuarios-tabla tr.inactivo td:first-child {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+.usuarios-yo {
+  opacity: 0.6;
+}
+.usuarios-clave {
+  display: flex;
+  gap: 6px;
+}
+@media (max-width: 768px) {
+  .usuarios-nuevo {
+    grid-template-columns: 1fr;
+  }
+  .usuarios-tabla thead {
+    display: none;
+  }
+  .usuarios-tabla tr {
+    display: grid;
+    gap: 6px;
+    padding: 8px 0;
+    border-top: 1px solid rgba(128, 128, 128, 0.2);
+  }
+  .usuarios-tabla td {
+    border: none;
+    padding: 0;
+  }
+}

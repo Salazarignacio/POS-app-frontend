@@ -107,3 +107,33 @@ describe("login", () => {
     expect(http.leerSesion()).toBeNull();
   });
 });
+
+describe("roles", () => {
+  it("guarda el rol que devuelve el login", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () =>
+      new Response(JSON.stringify({ token: "t", usuario: "juan", rol: "CAJERO", vence: sesionValida().vence }), { status: 200 }),
+    ));
+    await http.login("juan", "clave-caja");
+    const sesion = http.leerSesion();
+    expect(sesion.rol).toBe("CAJERO");
+    expect(http.esCajero(sesion)).toBe(true);
+    expect(http.esAdmin(sesion)).toBe(false);
+  });
+
+  it("una sesión guardada sin rol (de antes de los roles) es de administrador", () => {
+    expect(http.esAdmin(sesionValida())).toBe(true);
+    expect(http.esCajero(sesionValida())).toBe(false);
+    expect(http.esAdmin(null)).toBe(false);
+  });
+
+  it("un 403 llega con un mensaje claro y sin cerrar la sesión", async () => {
+    localStorage.setItem("pos-sesion", JSON.stringify({ ...sesionValida(), rol: "CAJERO" }));
+    vi.stubGlobal("fetch", vi.fn(async () => respuesta(403)));
+
+    const res = await http.apiFetch(URL_PRUEBA, { method: "DELETE" });
+
+    expect(res.status).toBe(403);
+    expect(await res.text()).toMatch(/no tiene permiso/);
+    expect(http.leerSesion()).not.toBeNull();
+  });
+});

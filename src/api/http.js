@@ -40,9 +40,17 @@ export async function login(usuario, contrasena) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || "No se pudo iniciar sesión");
-  guardarSesion({ token: data.token, usuario: data.usuario, vence: data.vence });
+  guardarSesion({ token: data.token, usuario: data.usuario, rol: data.rol, vence: data.vence });
   return data;
 }
+
+/**
+ * Roles: un CAJERO vende, fía y cobra fiado; un ADMIN además edita productos, proveedores y usuarios.
+ * Sesiones guardadas antes de que existieran los roles eran del administrador.
+ * Esto solo decide qué muestra la app: los permisos los controla el servidor en cada pedido.
+ */
+export const esAdmin = (sesion) => !!sesion && (sesion.rol ?? "ADMIN") === "ADMIN";
+export const esCajero = (sesion) => !!sesion && sesion.rol === "CAJERO";
 
 export function logout() {
   guardarSesion(null);
@@ -69,6 +77,12 @@ export async function apiFetch(url, opciones = {}) {
     // Mensaje claro para los toasts de error que ya muestra la app
     return new Response("Esta es una demo de solo lectura: iniciá sesión para hacer cambios.", {
       status: 401,
+      headers: { "Content-Type": "text/plain; charset=utf-8" },
+    });
+  }
+  if (res.status === 403) {
+    return new Response("Tu usuario no tiene permiso para hacer esto. Pedíselo a un administrador.", {
+      status: 403,
       headers: { "Content-Type": "text/plain; charset=utf-8" },
     });
   }
