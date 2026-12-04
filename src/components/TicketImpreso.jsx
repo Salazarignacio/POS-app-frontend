@@ -217,6 +217,13 @@ export default function TicketImpreso({
         {letraA && MONOTRIBUTISTAS.has(comprobante.receptorCondicion) && (
           <p className="factura-leyenda">{LEYENDA_MONOTRIBUTO}</p>
         )}
+        {/* Observaciones con que ARCA autorizó el comprobante (por ejemplo, la 10217 sobre el crédito fiscal) */}
+        {fiscal &&
+          (comprobante.leyendas ?? []).map((l, i) => (
+            <p key={i} className="factura-leyenda">
+              {l}
+            </p>
+          ))}
 
         <div className="ticket-divider-dashed"></div>
 
