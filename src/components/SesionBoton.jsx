@@ -10,6 +10,7 @@ import {
   logout,
 } from "../api/http";
 import UsuariosModal from "./UsuariosModal";
+import NegocioModal from "./NegocioModal";
 import "../style/Sesion.css";
 
 // Botón flotante de sesión. Sin sesión, la app es una demo de solo lectura:
@@ -17,9 +18,10 @@ import "../style/Sesion.css";
 export default function SesionBoton() {
   const [sesion, setSesion] = useState(leerSesion);
   const [abierto, setAbierto] = useState(false);
-  // Con sesión iniciada: menú (quién está, usuarios, salir) y pantalla de usuarios
+  // Con sesión iniciada: menú (quién está, usuarios, datos del negocio, salir) y sus pantallas
   const [menu, setMenu] = useState(false);
   const [verUsuarios, setVerUsuarios] = useState(false);
+  const [verNegocio, setVerNegocio] = useState(false);
   const [usuario, setUsuario] = useState("");
   const [contrasena, setContrasena] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -153,6 +155,18 @@ export default function SesionBoton() {
                 <i className="fa-solid fa-users me-2"></i>Usuarios
               </button>
             )}
+            {esAdmin(sesion) && (
+              <button
+                type="button"
+                className="btn sesion-entrar"
+                onClick={() => {
+                  setMenu(false);
+                  setVerNegocio(true);
+                }}
+              >
+                <i className="fa-solid fa-store me-2"></i>Datos del negocio
+              </button>
+            )}
             <button type="button" className="btn btn-outline-secondary" onClick={salir}>
               <i className="fa-solid fa-right-from-bracket me-2"></i>Cerrar sesión
             </button>
@@ -165,6 +179,8 @@ export default function SesionBoton() {
         onHide={() => setVerUsuarios(false)}
         usuarioActual={sesion?.usuario}
       />
+
+      <NegocioModal show={verNegocio && esAdmin(sesion)} onHide={() => setVerNegocio(false)} />
     </>
   );
 }

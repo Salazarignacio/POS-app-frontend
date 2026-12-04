@@ -1302,6 +1302,7 @@ body.dark .input-soft:focus {
     margin: 0 0 2px 0;
     color: black;
     letter-spacing: 0.5px;
+    overflow-wrap: anywhere; /* un nombre largo baja de renglón en vez de salirse del papel */
   }
 
   .ticket-subtitle {
@@ -1915,6 +1916,12 @@ body.dark .input-soft:focus {
   font-weight: 900;
   letter-spacing: 1.5px;
   color: black;
+  /* Un nombre de negocio largo se corta con "..." y no tapa la categoría */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-right: 6px;
 }
 
 .tag-category {

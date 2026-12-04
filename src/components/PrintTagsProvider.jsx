@@ -1,10 +1,12 @@
 import { useContext, useState, useEffect } from "react";
 import { PrintContext } from "../context/printTags";
-import { SelectedIds } from "../context/SelectedIds";      
+import { SelectedIds } from "../context/SelectedIds";
+import useNegocio from "../context/useNegocio";      
 
 export default function PrintTagsProvider({ children }) {  
   const [tagsToPrint, setTagsToPrint] = useState([]);      
   const { setSelectedProducts } = useContext(SelectedIds); 
+  const negocio = useNegocio();
 
   const printSingle = (product) => {
     setTagsToPrint([product]);
@@ -46,7 +48,7 @@ export default function PrintTagsProvider({ children }) {
             <div className="tag-inner">
               {/* Encabezado con marca y categoría */}
               <div className="tag-header">
-                <span className="tag-brand">MI NEGOCIO</span>
+                <span className="tag-brand">{negocio.nombre.toUpperCase()}</span>
                 <span className="tag-category">{prod.categoria || "ALMACEN"}</span>
               </div>
               

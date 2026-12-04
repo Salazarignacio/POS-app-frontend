@@ -19,6 +19,8 @@ import AtajosTeclado from "./components/AtajosTeclado.jsx";
 import SesionBoton from "./components/SesionBoton.jsx";
 import { CajaProvider } from "./context/CajaContext.jsx";
 import { useEffect, useState } from "react";
+import useNegocio from "./context/useNegocio";
+import { NOMBRE_POR_DEFECTO } from "./api/NegocioService";
 
 function App() {
   const [dark, setDark] = useState(() => {
@@ -33,6 +35,12 @@ function App() {
     }
     localStorage.setItem("dark", dark);
   }, [dark]);
+
+  // La pestaña del navegador muestra el nombre del negocio, si ya se cargó
+  const { nombre } = useNegocio();
+  useEffect(() => {
+    document.title = nombre === NOMBRE_POR_DEFECTO ? "Sistema POS para comercios" : `${nombre} · Caja`;
+  }, [nombre]);
   return (
     <>
       <button className="darkMode" onClick={() => setDark(!dark)}>
