@@ -20,10 +20,12 @@ describe("datos del negocio", () => {
   });
 
   it("dirección y teléfono vacíos quedan como texto vacío", () => {
-    expect(normalizarNegocio({ nombre: "X", direccion: null, telefono: "  " })).toEqual({
+    expect(normalizarNegocio({ nombre: "X", direccion: null, telefono: "  " })).toMatchObject({
       nombre: "X",
       direccion: "",
       telefono: "",
+      facturacion: false,
+      puntoVenta: null,
     });
   });
 
@@ -32,6 +34,25 @@ describe("datos del negocio", () => {
     localStorage.setItem("negocio", "{roto");
     expect(leerNegocioGuardado().nombre).toBe(NOMBRE_POR_DEFECTO);
     localStorage.setItem("negocio", JSON.stringify({ nombre: "Almacén Rosa", telefono: "11 2345-6789" }));
-    expect(leerNegocioGuardado()).toEqual({ nombre: "Almacén Rosa", direccion: "", telefono: "11 2345-6789" });
+    expect(leerNegocioGuardado()).toMatchObject({ nombre: "Almacén Rosa", direccion: "", telefono: "11 2345-6789" });
+  });
+  it("conserva los datos fiscales (para no borrarlos al guardar el nombre)", () => {
+    const n = normalizarNegocio({
+      nombre: "Almacén",
+      facturacion: true,
+      razonSocial: " Almacén SRL ",
+      cuit: "20409378472",
+      condicionIva: "RESPONSABLE_INSCRIPTO",
+      inicioActividades: "2020-03-01",
+      puntoVenta: 2,
+    });
+    expect(n).toMatchObject({
+      facturacion: true,
+      razonSocial: "Almacén SRL",
+      cuit: "20409378472",
+      condicionIva: "RESPONSABLE_INSCRIPTO",
+      inicioActividades: "2020-03-01",
+      puntoVenta: 2,
+    });
   });
 });

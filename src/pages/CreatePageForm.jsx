@@ -6,6 +6,7 @@ import { getAllProv, create as createProv, update as updateProv, destroy as dest
 import { Html5Qrcode } from "html5-qrcode";
 import { toast } from "react-hot-toast";
 import { playScanBeep } from "../reutilizable/sound";
+import SelectIva from "../components/SelectIva";
 
 export default function CreatePageForm({ onSave, initialData }) {
   const [proveedores, setProveedores] = useState([]);
@@ -17,6 +18,7 @@ export default function CreatePageForm({ onSave, initialData }) {
     codigo: initialData?.codigo || "",
     proveedorId: initialData?.proveedorId || "",
     porPeso: initialData?.porPeso === true,
+    iva: initialData?.iva ?? 21,
   });
 
   useEffect(() => {
@@ -255,6 +257,7 @@ export default function CreatePageForm({ onSave, initialData }) {
       precio: formData.precio === "" ? 0 : formData.precio,
       stock: formData.stock === "" ? 0 : formData.stock,
       proveedorId: formData.proveedorId === "" ? null : Number(formData.proveedorId),
+      iva: Number(formData.iva),
     };
 
     onSave(dataToSend);
@@ -433,6 +436,7 @@ export default function CreatePageForm({ onSave, initialData }) {
             }
           />
         </Form.Group>
+        <SelectIva id="crear-iva" value={formData.iva} onChange={(e) => setFormData((prev) => ({ ...prev, iva: e.target.value }))} />
 
         <div className="d-flex justify-content-center">
           <Button

@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Spinner } from "react-bootstrap";
+import { toast } from "react-hot-toast";
 import { getVentas } from "../api/VentaService";
+import { estadoComprobante, reintentarComprobante } from "../api/FacturacionService";
+import { esAdmin } from "../api/http";
+import useSesion from "../context/useSesion";
+import useNegocio from "../context/useNegocio";
+import { useCaja } from "../context/caja";
+import AnularVentaModal from "./AnularVentaModal";
+import TicketImpreso from "./TicketImpreso";
 import { nombreMedio } from "../api/medios";
 import { articulosDe, formatearCantidad, sumarPeso } from "../api/peso";
 import CajasHistorial from "./CajasHistorial";
@@ -57,6 +65,51 @@ export default function HistorialVentas() {
   const [abiertas, setAbiertas] = useState(() => new Set());
   // Vista: ventas una por una, o cajas (turnos) con su cierre
   const [vista, setVista] = useState("ventas");
+  const admin = esAdmin(useSesion());
+  const negocio = useNegocio();
+  const caja = useCaja();
+  const [anulando, setAnulando] = useState(null);
+  const [reintentando, setReintentando] = useState(null);
+  // Comprobante a reimprimir: { venta, comprobante, asociado }
+  const [aImprimir, setAImprimir] = useState(null);
+
+  useEffect(() => {
+    if (!aImprimir) return undefined;
+    const t = setTimeout(() => {
+      window.print();
+      setAImprimir(null);
+    }, 100);
+    return () => clearTimeout(t);
+  }, [aImprimir]);
+
+  const reemplazar = (venta) => setVentas((prev) => prev.map((v) => (v.id === venta.id ? venta : v)));
+
+  const reintentar = async (venta, comprobante) => {
+    setReintentando(comprobante.id);
+    try {
+      const c = await reintentarComprobante(comprobante.id);
+      const esNota = venta.notaCredito?.id === c.id;
+      reemplazar({ ...venta, [esNota ? "notaCredito" : "comprobante"]: c });
+      if (c.estado === "AUTORIZADO") toast.success(`${c.nombre} ${c.numeroCompleto} autorizada`);
+      else toast.error(`${c.nombre}: ${c.error || "todavía sin autorizar"}`);
+    } catch (e) {
+      toast.error(e.message);
+    } finally {
+      setReintentando(null);
+    }
+  };
+
+  const alAnular = (venta) => {
+    setAnulando(null);
+    reemplazar(venta);
+    caja?.recargar?.(); // la devolución en efectivo cambia la caja abierta
+    const nc = venta.notaCredito;
+    if (nc && nc.estado !== "AUTORIZADO") {
+      toast(`Venta anulada. La ${nc.nombre} quedó pendiente: ${nc.error || "sin respuesta de ARCA"}`, { icon: "⚠️", duration: 8000 });
+    } else {
+      toast.success(nc ? `Venta anulada con ${nc.nombre} ${nc.numeroCompleto}` : "Venta anulada");
+    }
+  };
 
   const cargar = useCallback(async () => {
     setCargando(true);
@@ -82,11 +135,14 @@ export default function HistorialVentas() {
     setHasta(r.hasta);
   };
 
+  // Las ventas anuladas se ven en la lista pero no suman
+  const vigentes = useMemo(() => ventas.filter((v) => !v.anuladaEn), [ventas]);
+
   const resumen = useMemo(() => {
-    const total = ventas.reduce((s, v) => s + v.total, 0);
-    const articulos = ventas.reduce((s, v) => s + v.cantidadArticulos, 0);
-    return { total, cantidad: ventas.length, promedio: ventas.length ? total / ventas.length : 0, articulos };
-  }, [ventas]);
+    const total = vigentes.reduce((s, v) => s + v.total, 0);
+    const articulos = vigentes.reduce((s, v) => s + v.cantidadArticulos, 0);
+    return { total, cantidad: vigentes.length, promedio: vigentes.length ? total / vigentes.length : 0, articulos };
+  }, [vigentes]);
 
   const dias = useMemo(() => {
     const mapa = new Map();
@@ -95,7 +151,7 @@ export default function HistorialVentas() {
       if (!mapa.has(dia)) mapa.set(dia, { dia, ventas: [], total: 0 });
       const g = mapa.get(dia);
       g.ventas.push(v);
-      g.total += v.total;
+      if (!v.anuladaEn) g.total += v.total;
     }
     return [...mapa.values()];
   }, [ventas]);
@@ -103,7 +159,7 @@ export default function HistorialVentas() {
   // Total por medio de pago (lo fiado aparte: no es plata cobrada)
   const porMedio = useMemo(() => {
     const m = new Map();
-    for (const v of ventas) {
+    for (const v of vigentes) {
       const k = v.medioPago || (v.clienteId ? "FIADO" : "");
       const prev = m.get(k) || { medio: k, cantidad: 0, total: 0 };
       prev.cantidad += 1;
@@ -111,11 +167,11 @@ export default function HistorialVentas() {
       m.set(k, prev);
     }
     return [...m.values()].sort((a, b) => b.total - a.total);
-  }, [ventas]);
+  }, [vigentes]);
 
   const masVendidos = useMemo(() => {
     const m = new Map();
-    for (const v of ventas) {
+    for (const v of vigentes) {
       for (const it of v.items) {
         const k = it.productoId ?? it.articulo;
         const prev = m.get(k) || { articulo: it.articulo, cantidad: 0, veces: 0, porPeso: !!it.porPeso, total: 0 };
@@ -127,7 +183,7 @@ export default function HistorialVentas() {
       }
     }
     return [...m.values()].sort((a, b) => b.veces - a.veces || b.total - a.total).slice(0, 5);
-  }, [ventas]);
+  }, [vigentes]);
 
   const alternar = (id) =>
     setAbiertas((prev) => {
@@ -252,8 +308,9 @@ export default function HistorialVentas() {
                 <ul className="historial-ventas">
                   {g.ventas.map((v) => {
                     const abierta = abiertas.has(v.id);
+                    const estado = estadoComprobante(v.comprobante);
                     return (
-                      <li key={v.id} className={abierta ? "abierta" : ""}>
+                      <li key={v.id} className={`${abierta ? "abierta" : ""} ${v.anuladaEn ? "anulada" : ""}`}>
                         <button
                           type="button"
                           className="historial-venta"
@@ -262,6 +319,12 @@ export default function HistorialVentas() {
                         >
                           <span className="hora num">{v.fecha.slice(11, 16)}</span>
                           <span className="resumen-items">
+                            {v.anuladaEn && <span className="comprobante-badge anulada me-2">Anulada</span>}
+                            {estado && (
+                              <span className={`comprobante-badge ${estado.tono} me-2`} title={v.comprobante.error || ""}>
+                                {estado.texto}
+                              </span>
+                            )}
                             {v.medioPago && v.medioPago !== "FIADO" && (
                               <span className="historial-medio me-2">{nombreMedio(v.medioPago)}</span>
                             )}
@@ -330,6 +393,60 @@ export default function HistorialVentas() {
                               Venta #{v.id}
                               {v.usuario && ` · Atendió: ${v.usuario}`}
                             </p>
+                            {v.anuladaEn && (
+                              <p className="historial-anulada">
+                                Anulada el {v.anuladaEn.slice(0, 10).split("-").reverse().join("/")} a las{" "}
+                                {v.anuladaEn.slice(11, 16)} por {v.anuladaPor}: {v.motivoAnulacion}
+                              </p>
+                            )}
+                            {[v.comprobante, v.notaCredito]
+                              .filter((c) => c && (c.estado === "PENDIENTE" || c.estado === "RECHAZADO"))
+                              .map((c) => (
+                                <p key={c.id} className="historial-anulada">
+                                  {c.nombre} {c.estado === "PENDIENTE" ? "pendiente" : "rechazada"}
+                                  {c.error ? `: ${c.error}` : ""}
+                                </p>
+                              ))}
+                            <div className="historial-acciones">
+                              <button
+                                type="button"
+                                className="historial-btn"
+                                onClick={() => setAImprimir({ venta: v, comprobante: v.comprobante })}
+                              >
+                                <i className="fa-solid fa-print me-1" aria-hidden="true"></i>
+                                {v.comprobante?.estado === "AUTORIZADO" ? `Reimprimir ${v.comprobante.nombre}` : "Reimprimir ticket"}
+                              </button>
+                              {v.notaCredito?.estado === "AUTORIZADO" && (
+                                <button
+                                  type="button"
+                                  className="historial-btn"
+                                  onClick={() => setAImprimir({ venta: v, comprobante: v.notaCredito, asociado: v.comprobante })}
+                                >
+                                  <i className="fa-solid fa-print me-1" aria-hidden="true"></i>
+                                  Imprimir {v.notaCredito.nombre}
+                                </button>
+                              )}
+                              {[v.comprobante, v.notaCredito]
+                                .filter((c) => c && (c.estado === "PENDIENTE" || c.estado === "RECHAZADO"))
+                                .map((c) => (
+                                  <button
+                                    key={c.id}
+                                    type="button"
+                                    className="historial-btn"
+                                    disabled={reintentando === c.id}
+                                    onClick={() => reintentar(v, c)}
+                                  >
+                                    <i className="fa-solid fa-rotate me-1" aria-hidden="true"></i>
+                                    {reintentando === c.id ? "Pidiendo a ARCA..." : `Reintentar ${c.nombre}`}
+                                  </button>
+                                ))}
+                              {admin && !v.anuladaEn && (
+                                <button type="button" className="historial-btn peligro" onClick={() => setAnulando(v)}>
+                                  <i className="fa-solid fa-rotate-left me-1" aria-hidden="true"></i>
+                                  Anular / devolver
+                                </button>
+                              )}
+                            </div>
                           </div>
                         )}
                       </li>
@@ -371,6 +488,34 @@ export default function HistorialVentas() {
         )}
       </div>
       </>
+      )}
+
+      <AnularVentaModal venta={anulando} onCerrar={() => setAnulando(null)} onAnulada={alAnular} />
+
+      {aImprimir && (
+        <div className="print-only">
+          <TicketImpreso
+            negocio={negocio}
+            lineas={aImprimir.venta.items.map((it) => ({
+              articulo: it.articulo,
+              cantidad: it.cantidad,
+              precio: it.precioUnitario,
+              porPeso: !!it.porPeso,
+              iva: it.iva,
+            }))}
+            subtotal={aImprimir.venta.subtotal}
+            descuento={aImprimir.venta.descuento}
+            total={aImprimir.venta.total}
+            articulos={aImprimir.venta.cantidadArticulos}
+            fecha={aImprimir.venta.fecha.slice(0, 10).split("-").reverse().join("/")}
+            hora={aImprimir.venta.fecha.slice(11, 16)}
+            usuario={aImprimir.venta.usuario}
+            cobro={aImprimir.venta.medioPago ? { medioPago: aImprimir.venta.medioPago, pagaCon: null } : null}
+            comprobante={aImprimir.comprobante ?? null}
+            asociado={aImprimir.asociado}
+            txId={aImprimir.venta.id}
+          />
+        </div>
       )}
     </div>
   );

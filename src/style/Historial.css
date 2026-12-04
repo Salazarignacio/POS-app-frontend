@@ -487,3 +487,30 @@
   opacity: 1;
   font-weight: 600;
 }
+
+/* Ventas anuladas y acciones de factura */
+.historial-ventas li.anulada .historial-venta {
+  opacity: 0.55;
+}
+.historial-ventas li.anulada .total {
+  text-decoration: line-through;
+}
+.historial-anulada {
+  margin: 4px 8px 0;
+  font-size: 0.8rem;
+}
+.historial-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 8px 4px;
+}
+.historial-acciones .historial-btn {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 0.82rem;
+}
+.historial-btn.peligro {
+  color: #dc2626;
+  border-color: rgba(220, 38, 38, 0.45);
+}

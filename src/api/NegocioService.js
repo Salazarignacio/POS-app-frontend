@@ -8,13 +8,21 @@ export const NOMBRE_POR_DEFECTO = "Mi negocio";
 const CLAVE = "negocio";
 const EVENTO = "negocio:cambio";
 
-/** Datos con lo mínimo asegurado: siempre hay un nombre. */
+/** Datos con lo mínimo asegurado: siempre hay un nombre. Incluye los fiscales (factura electrónica). */
 export function normalizarNegocio(datos) {
   const texto = (v) => (typeof v === "string" && v.trim() ? v.trim() : "");
+  const punto = Number(datos?.puntoVenta);
   return {
     nombre: texto(datos?.nombre) || NOMBRE_POR_DEFECTO,
     direccion: texto(datos?.direccion),
     telefono: texto(datos?.telefono),
+    facturacion: datos?.facturacion === true,
+    razonSocial: texto(datos?.razonSocial),
+    cuit: texto(datos?.cuit),
+    condicionIva: texto(datos?.condicionIva),
+    ingresosBrutos: texto(datos?.ingresosBrutos),
+    inicioActividades: texto(datos?.inicioActividades),
+    puntoVenta: Number.isInteger(punto) && punto > 0 ? punto : null,
   };
 }
 

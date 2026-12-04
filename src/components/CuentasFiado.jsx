@@ -52,7 +52,7 @@ function linkWhatsApp(cliente, movimientos) {
   if (!tel.startsWith("54")) tel = `549${tel.replace(/^0/, "")}`;
   const lineas = movimientos
     .slice(0, 6)
-    .map((m) => `- ${fechaCorta(m.fecha).split(" ")[0]} ${m.tipo === "pago" ? "Pago" : "Compra"} ${pesos(m.monto)}`);
+    .map((m) => `- ${fechaCorta(m.fecha).split(" ")[0]} ${m.tipo === "pago" ? "Pago" : m.tipo === "devolucion" ? "Devolución" : "Compra"} ${pesos(m.monto)}`);
   const texto =
     `Hola ${cliente.nombre}! Te paso el resumen de tu cuenta.\n` +
     `Saldo pendiente: ${pesos(cliente.saldo)}\n\n` +
@@ -530,7 +530,9 @@ export default function CuentasFiado() {
                                 ? m.items.map((it) => it.articulo).slice(0, 2).join(", ") +
                                   (m.items.length > 2 ? ` y ${m.items.length - 2} más` : "")
                                 : "Compra"
-                              : `Pago${m.medioPago ? ` · ${nombreMedio(m.medioPago)}` : ""}${m.nota ? ` · ${m.nota}` : ""}`}
+                              : m.tipo === "devolucion"
+                                ? `Devolución${m.nota ? ` · ${m.nota}` : ""}`
+                                : `Pago${m.medioPago ? ` · ${nombreMedio(m.medioPago)}` : ""}${m.nota ? ` · ${m.nota}` : ""}`}
                             {m.usuario && <small className="fiado-quien"> · {m.usuario}</small>}
                           </span>
                           <span className="monto num">

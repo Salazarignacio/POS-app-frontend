@@ -586,3 +586,12 @@
   font-weight: 700;
   color: #dc2626;
 }
+
+.fiado-facturar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}

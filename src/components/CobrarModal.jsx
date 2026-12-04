@@ -1,16 +1,25 @@
 import { useEffect, useRef, useState } from "react";
 import { Modal } from "react-bootstrap";
 import { MEDIOS, leerMonto, pesos } from "../api/medios";
+import { datosFactura, errorFactura, FACTURA_CONSUMIDOR_FINAL, facturaActiva } from "../api/FacturacionService";
+import useNegocio from "../context/useNegocio";
+import ElegirFactura from "./ElegirFactura";
 import "../style/Caja.css";
 
 /**
  * Cartel de cobro: se elige el medio de pago (teclas 1 a 5) y, en efectivo, con cuánto paga para ver el vuelto.
- * Enter cobra; Esc cancela. onCobrar({ medioPago, pagaCon, vuelto }) registra la venta e imprime.
+ * Con la factura electrónica activa se elige el comprobante (por defecto, factura a consumidor final).
+ * Enter cobra; Esc cancela. onCobrar({ medioPago, pagaCon, vuelto, factura }) registra la venta e imprime.
  */
 export default function CobrarModal({ show, total, onCobrar, onCancelar }) {
   const [medio, setMedio] = useState("EFECTIVO");
   const [pagaCon, setPagaCon] = useState("");
   const [enviando, setEnviando] = useState(false);
+  const negocio = useNegocio();
+  const factura = facturaActiva(negocio);
+  const [modoFactura, setModoFactura] = useState(FACTURA_CONSUMIDOR_FINAL);
+  const [cliente, setCliente] = useState({});
+  const [errorDatos, setErrorDatos] = useState("");
   const pagaConRef = useRef(null);
   const confirmarRef = useRef(null);
 
@@ -23,6 +32,9 @@ export default function CobrarModal({ show, total, onCobrar, onCancelar }) {
     setMedio("EFECTIVO");
     setPagaCon("");
     setEnviando(false);
+    setModoFactura(FACTURA_CONSUMIDOR_FINAL);
+    setCliente({});
+    setErrorDatos("");
     pagaConRef.current?.focus();
   };
 
@@ -34,12 +46,16 @@ export default function CobrarModal({ show, total, onCobrar, onCancelar }) {
 
   const cobrar = async () => {
     if (enviando || noAlcanza) return;
+    const falta = factura ? errorFactura(modoFactura, cliente, total) : "";
+    setErrorDatos(falta);
+    if (falta) return;
     setEnviando(true);
     try {
       await onCobrar({
         medioPago: medio,
         pagaCon: efectivo && recibido > 0 ? recibido : null,
         vuelto: efectivo && recibido > 0 ? vuelto : null,
+        factura: factura ? datosFactura(modoFactura, cliente) : null,
       });
     } finally {
       setEnviando(false);
@@ -50,7 +66,8 @@ export default function CobrarModal({ show, total, onCobrar, onCancelar }) {
   useEffect(() => {
     if (!show) return;
     const alTeclear = (e) => {
-      const enCampo = e.target === pagaConRef.current;
+      // Mientras se escribe (monto, CUIT, nombre) los números son texto, no medios de pago
+      const enCampo = ["INPUT", "SELECT", "TEXTAREA"].includes(e.target?.tagName);
       const m = MEDIOS.find((x) => x.tecla === e.key);
       if (m && !enCampo) {
         e.preventDefault();
@@ -121,6 +138,24 @@ export default function CobrarModal({ show, total, onCobrar, onCancelar }) {
               )}
             </div>
           )}
+
+          {factura && (
+            <ElegirFactura
+              negocio={negocio}
+              total={total}
+              modo={modoFactura}
+              cliente={cliente}
+              onModo={(m) => {
+                setModoFactura(m);
+                setErrorDatos("");
+              }}
+              onCliente={(c) => {
+                setCliente(c);
+                setErrorDatos("");
+              }}
+            />
+          )}
+          {errorDatos && <div className="caja-error" role="alert">{errorDatos}</div>}
         </Modal.Body>
         <Modal.Footer>
           <button type="button" className="btn btn-outline-secondary" onClick={onCancelar}>
