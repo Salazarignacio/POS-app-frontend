@@ -10,22 +10,24 @@ import { esPesado, formatearCantidad, importe } from "../api/peso";
 import { useCaja } from "../context/caja";
 import CobrarModal from "../components/CobrarModal";
 import useSesion from "../context/useSesion";
+import useNegocio from "../context/useNegocio";
 import FiarModal from "../components/FiarModal";
 
 const TicketToPrint = ({ total, subtotal, discount, items, prods, fecha, hora, usuario, cobro }) => {
   // Sufijo al azar elegido una sola vez: el número no cambia si el ticket se vuelve a renderizar
   const [sufijo] = useState(() => Math.floor(100 + Math.random() * 900));
   const txId = fecha.replace(/\//g, "") + hora.replace(/:/g, "") + sufijo;
+  const negocio = useNegocio();
 
   return (
     <div className="printable-ticket">
       <div className="ticket-header">
-        <h1 className="ticket-brand">MI NEGOCIO</h1>
+        <h1 className="ticket-brand">{negocio.nombre.toUpperCase()}</h1>
         <p className="ticket-subtitle">COMPROBANTE DE COMPRA</p>
         <div className="ticket-store-info">
           {usuario && <p>Atendió: {usuario}</p>}
-          <p>Dirección: Av. Principal 1234</p>
-          <p>Tel: +54 11 9876-5432</p>
+          {negocio.direccion && <p>Dirección: {negocio.direccion}</p>}
+          {negocio.telefono && <p>Tel: {negocio.telefono}</p>}
         </div>
         <div className="ticket-meta-info">
           <div><span>FECHA:</span> <span>{fecha}</span></div>
