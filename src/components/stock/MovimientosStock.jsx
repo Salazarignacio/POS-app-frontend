@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Spinner } from "react-bootstrap";
 import { pesos } from "../../api/medios";
+import { formatearDiferencia } from "../../api/peso";
 import { TIPOS, plural } from "../../api/stock";
 import { getConteo, getConteos, getMovimientos } from "../../api/StockService";
 import ResultadoConteo from "./ResultadoConteo";
@@ -205,7 +206,7 @@ export default function MovimientosStock() {
                       <span className={`stock-tipo ${t.clase}`}>{t.texto}</span>
                     </td>
                     <td className={`num ${m.cantidad < 0 ? "falta" : m.cantidad > 0 ? "justo" : ""}`}>
-                      {m.cantidad > 0 ? `+${m.cantidad}` : m.cantidad}
+                      {formatearDiferencia(m.cantidad)}
                     </td>
                     <td className={`num ${m.stockDespues < 0 ? "falta" : ""}`}>
                       {m.stockAntes != null ? `${m.stockAntes} → ${m.stockDespues}` : ""}

@@ -1035,3 +1035,27 @@ background-color: red; */
 .btn-print-text {
   display: none;
 }
+
+/* Productos por peso */
+.carrito-por-kg {
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  background: rgba(128, 128, 128, 0.18);
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+.sell-input-cantidad.carrito-peso {
+  width: auto !important;
+  min-width: 5.5rem;
+  cursor: pointer;
+  white-space: nowrap;
+  color: inherit;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  padding: 2px 8px;
+}

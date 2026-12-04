@@ -8,6 +8,8 @@ import TicketComponent from "./TicketComponent";
 import { useRef } from "react";
 import { toast } from "react-hot-toast";
 import { anotarQuitado, conMaximos } from "../api/control";
+import { esPesado, sumarPeso } from "../api/peso";
+import PesoModal from "./PesoModal";
 
 export default function VentasComponent() {
   const [prodPosibles, setProdPosibles] = useState([]);
@@ -25,6 +27,8 @@ export default function VentasComponent() {
     productosRef.current = productos;
   }, [productos]);
   const firstInputRef = useRef(null);
+  // Producto por peso esperando que el cajero cargue cuánto pesa (y si es para cambiar el peso de uno del carrito)
+  const [pesando, setPesando] = useState(null);
 
   useEffect(() => {
     const handleAiCartUpdate = (e) => {
@@ -59,11 +63,17 @@ export default function VentasComponent() {
       const data = await getByCode(filter);
       if (data && data.length > 0) {
         const prod = data[0];
+        if (esPesado(prod) && !quantity) {
+          setPesando({ producto: prod });
+          return;
+        }
         setProductos((prev) => {
           const existe = prev.find((p) => p.codigo === prod.codigo);
           if (existe) {
             return prev.map((p) =>
-              p.codigo === prod.codigo ? { ...p, cantidad: p.cantidad + (quantity || 1) } : p
+              p.codigo === prod.codigo
+                ? { ...p, cantidad: esPesado(p) ? sumarPeso(p.cantidad, quantity) : p.cantidad + (quantity || 1) }
+                : p
             );
           }
           return [{ ...prod, cantidad: quantity || 1, originalPrecio: prod.precio }, ...prev];
@@ -132,13 +142,49 @@ export default function VentasComponent() {
     } else setProdPosibles([]);
   };
 
-  const searchCode = async (code, cantidad = 1) => {
+  // Agrega un producto pesado (o le suma peso si ya está: otra horma del mismo queso)
+  const agregarPesado = (prod, kilos) => {
+    setProductos((prev) => {
+      const existe = prev.find((p) => p.codigo == prod.codigo);
+      if (existe) {
+        const actualizado = { ...existe, cantidad: sumarPeso(existe.cantidad, kilos) };
+        return [actualizado, ...prev.filter((p) => p.codigo !== prod.codigo)];
+      }
+      return [{ ...prod, cantidad: kilos, originalPrecio: prod.precio }, ...prev];
+    });
+  };
+
+  // Lo que se confirmó en el cartel de peso: agrega el producto o cambia el peso del que ya está en el carrito
+  const confirmarPeso = (kilos) => {
+    const { producto, editar } = pesando;
+    if (editar) {
+      setProductos((prev) => prev.map((p) => (p.codigo === producto.codigo ? { ...p, cantidad: kilos } : p)));
+    } else {
+      agregarPesado(producto, kilos);
+    }
+    setPesando(null);
+    setTimeout(focusFirstInput, 0);
+  };
+
+  // cantidad: la que se escribió con "3*codigo" (null si no se escribió)
+  const searchCode = async (code, cantidad = null) => {
     if (!code) return false;
 
     let data = await getByCode(code);
 
     if (data && data.length > 0) {
       data = data[0];
+      if (esPesado(data)) {
+        // Con "0,350*codigo" el peso ya viene escrito; si no, se pide
+        if (cantidad) agregarPesado(data, cantidad);
+        else setPesando({ producto: data });
+        return true;
+      }
+      if (cantidad != null && !Number.isInteger(cantidad)) {
+        toast.error(`${data.articulo} se vende por unidad: la cantidad tiene que ser entera`);
+        return true;
+      }
+      cantidad = cantidad ?? 1;
       setProductos((prev) => {
         const existe = prev.find((p) => p.codigo == data.codigo);
 
@@ -158,6 +204,12 @@ export default function VentasComponent() {
 
   // + / - en el buscador vacío: cambia la cantidad del último producto agregado
   const ajustarUltimo = (delta) => {
+    // A un producto pesado no se le suma "uno": se vuelve a pedir el peso
+    const primero = productosRef.current[0];
+    if (primero && esPesado(primero)) {
+      setPesando({ producto: primero, editar: true });
+      return;
+    }
     setProductos((prev) => {
       if (prev.length === 0) return prev;
       const [ultimo, ...resto] = prev;
@@ -223,6 +275,7 @@ export default function VentasComponent() {
                   eliminarProducto={eliminarProducto}
                   actualizarCantidad={actualizarCantidad}
                   actualizarPrecio={actualizarPrecio}
+                  editarPeso={(producto) => setPesando({ producto, editar: true })}
                   focusFirstInput={focusFirstInput}
                 ></VentasPage>
               </div>
@@ -234,6 +287,14 @@ export default function VentasComponent() {
           <TicketComponent prods={productos} setProductos={setProductos} />
         </div>
       </div>
+      <PesoModal
+        producto={pesando?.producto}
+        onConfirmar={confirmarPeso}
+        onCancelar={() => {
+          setPesando(null);
+          setTimeout(focusFirstInput, 0);
+        }}
+      />
     </>
   );
 }

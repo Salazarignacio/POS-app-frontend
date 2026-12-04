@@ -25,12 +25,13 @@ export default function SearchIndex({ searchPosible, searchCode, posibles, input
   const handleSearch = async (value) => {
     if (!value.trim()) return;
 
-    // "3*779123" agrega 3 unidades de ese código
-    let cantidad = 1;
+    // "3*779123" agrega 3 unidades de ese código; "0,350*queso" agrega 0,350 kg de un producto por peso
+    let cantidad = null;
     let codigo = value.trim();
-    const multiplicador = codigo.match(/^(\d{1,3})\s*\*\s*(.+)$/);
+    const multiplicador = codigo.match(/^(\d{1,3}(?:[.,]\d{1,3})?)\s*\*\s*(.+)$/);
     if (multiplicador) {
-      cantidad = Math.max(1, Number(multiplicador[1]));
+      const n = Number(multiplicador[1].replace(",", "."));
+      cantidad = n > 0 ? n : null;
       codigo = multiplicador[2].trim();
     }
 
@@ -202,7 +203,7 @@ export default function SearchIndex({ searchPosible, searchCode, posibles, input
     if (!code.trim()) return;
 
     const timer = setTimeout(async () => {
-      if (/^\d{1,3}\s*\*/.test(code.trim())) return; // "3*..." es una cantidad, no se busca
+      if (/^\d{1,3}(?:[.,]\d{1,3})?\s*\*/.test(code.trim())) return; // "3*..." es una cantidad, no se busca
       await searchPosible(code); // busca en BD remoto
 
       // Solo abrir si el texto no cambió mientras se buscaba (si se apretó Enter,

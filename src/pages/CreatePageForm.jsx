@@ -16,6 +16,7 @@ export default function CreatePageForm({ onSave, initialData }) {
     stock: initialData?.stock || "",
     codigo: initialData?.codigo || "",
     proveedorId: initialData?.proveedorId || "",
+    porPeso: initialData?.porPeso === true,
   });
 
   useEffect(() => {
@@ -387,7 +388,7 @@ export default function CreatePageForm({ onSave, initialData }) {
 
         <div className="form-row-2">
           <Form.Group>
-            <Form.Label className="fw-bold">Precio</Form.Label>
+            <Form.Label className="fw-bold">{formData.porPeso ? "Precio por kilo" : "Precio"}</Form.Label>
             <Form.Control
               type="number"
               name="precio"
@@ -400,11 +401,12 @@ export default function CreatePageForm({ onSave, initialData }) {
           </Form.Group>
 
           <Form.Group>
-            <Form.Label className="fw-bold">Stock</Form.Label>
+            <Form.Label className="fw-bold">{formData.porPeso ? "Stock (kg)" : "Stock"}</Form.Label>
             <Form.Control
               type="number"
               name="stock"
-              inputMode="numeric"
+              inputMode={formData.porPeso ? "decimal" : "numeric"}
+              step={formData.porPeso ? "0.001" : "1"}
               value={formData.stock}
               onChange={handleChange}
               placeholder="0"
@@ -412,6 +414,25 @@ export default function CreatePageForm({ onSave, initialData }) {
             />
           </Form.Group>
         </div>
+
+        <Form.Group className="mt-2">
+          <Form.Check
+            type="switch"
+            id="crear-por-peso"
+            name="porPeso"
+            checked={!!formData.porPeso}
+            onChange={(e) => setFormData((prev) => ({ ...prev, porPeso: e.target.checked }))}
+            label={
+              <span>
+                <i className="fa-solid fa-weight-scale me-1"></i>
+                <b>Se vende por peso</b>
+                <small className="d-block opacity-75">
+                  El precio es por kilo y el stock va en kilos. En la caja se carga el peso (0,350 kg) y el importe se calcula solo.
+                </small>
+              </span>
+            }
+          />
+        </Form.Group>
 
         <div className="d-flex justify-content-center">
           <Button

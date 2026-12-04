@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Spinner } from "react-bootstrap";
 import { getVentas } from "../api/VentaService";
 import { nombreMedio } from "../api/medios";
+import { articulosDe, formatearCantidad, sumarPeso } from "../api/peso";
 import CajasHistorial from "./CajasHistorial";
 import "../style/Historial.css";
 import "../style/Fiado.css";
@@ -117,13 +118,15 @@ export default function HistorialVentas() {
     for (const v of ventas) {
       for (const it of v.items) {
         const k = it.productoId ?? it.articulo;
-        const prev = m.get(k) || { articulo: it.articulo, cantidad: 0, total: 0 };
-        prev.cantidad += it.cantidad;
+        const prev = m.get(k) || { articulo: it.articulo, cantidad: 0, veces: 0, porPeso: !!it.porPeso, total: 0 };
+        prev.cantidad = it.porPeso ? sumarPeso(prev.cantidad, it.cantidad) : prev.cantidad + it.cantidad;
+        // Para ordenar: unidades, o cuántas veces se vendió si es por peso (los kilos no se comparan con unidades)
+        prev.veces += articulosDe(it);
         prev.total += it.subtotal;
         m.set(k, prev);
       }
     }
-    return [...m.values()].sort((a, b) => b.cantidad - a.cantidad).slice(0, 5);
+    return [...m.values()].sort((a, b) => b.veces - a.veces || b.total - a.total).slice(0, 5);
   }, [ventas]);
 
   const alternar = (id) =>
@@ -298,7 +301,7 @@ export default function HistorialVentas() {
                                       {it.articulo}
                                       {it.codigo && <small className="codigo">#{it.codigo}</small>}
                                     </td>
-                                    <td className="num">{it.cantidad}</td>
+                                    <td className="num">{formatearCantidad(it.cantidad, it.porPeso)}</td>
                                     <td className="num">{pesos(it.precioUnitario)}</td>
                                     <td className="num">{pesos(it.subtotal)}</td>
                                   </tr>
@@ -358,7 +361,7 @@ export default function HistorialVentas() {
               {masVendidos.map((p, i) => (
                 <li key={i}>
                   <span className="nombre">{p.articulo}</span>
-                  <span className="cant num">{p.cantidad} u.</span>
+                  <span className="cant num">{p.porPeso ? formatearCantidad(p.cantidad, true) : `${p.cantidad} u.`}</span>
                   <span className="monto num">{pesos(p.total)}</span>
                 </li>
               ))}
