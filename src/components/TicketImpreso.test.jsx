@@ -73,4 +73,10 @@ describe("ticket impreso", () => {
     expect(t).toContain("Ley N° 27.618");
     expect(t).toContain("1 x $1.000"); // precio sin IVA
   });
+
+  it("imprime las leyendas con que ARCA autorizó la factura", () => {
+    const leyenda = "El credito fiscal discriminado en el presente comprobante solo podra ser computado";
+    expect(texto({ comprobante: comprobante("A", { leyendas: [leyenda] }) })).toContain(leyenda);
+    expect(texto({ comprobante: { estado: "PENDIENTE", nombre: "Factura A", leyendas: [leyenda] } })).not.toContain(leyenda);
+  });
 });
