@@ -341,3 +341,10 @@ button.caja-barra:hover {
   color: #dc2626;
   font-weight: 700;
 }
+
+/* Cartel de peso (productos por kilo) */
+.peso-vista-previa {
+  margin-top: 10px;
+  font-size: 1rem;
+  text-align: right;
+}

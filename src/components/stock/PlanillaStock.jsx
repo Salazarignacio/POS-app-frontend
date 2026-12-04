@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { plural } from "../../api/stock";
-import { agregarCategoria, buscarProductos, paraEnviar, soloEntero, sumarUno } from "../../api/stock";
+import { agregarCategoria, buscarProductos, paraEnviar, soloCantidad, sumarUno } from "../../api/stock";
 
 /**
  * Planilla para cargar productos con una cantidad: se usa para las entradas de mercadería y los conteos.
@@ -64,7 +64,7 @@ export default function PlanillaStock({
   };
 
   const cambiarCantidad = (productoId, valor) =>
-    setPlanilla((prev) => prev.map((r) => (r.productoId === productoId ? { ...r, cantidad: soloEntero(valor) } : r)));
+    setPlanilla((prev) => prev.map((r) => (r.productoId === productoId ? { ...r, cantidad: soloCantidad(valor) } : r)));
 
   const quitar = (productoId) => setPlanilla((prev) => prev.filter((r) => r.productoId !== productoId));
 
@@ -169,7 +169,7 @@ export default function PlanillaStock({
                 <td className="num">
                   <input
                     className="stock-cantidad"
-                    inputMode="numeric"
+                    inputMode="decimal"
                     aria-label={`Cantidad de ${r.articulo}`}
                     value={r.cantidad}
                     placeholder="—"

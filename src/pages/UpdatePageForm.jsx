@@ -18,6 +18,7 @@ export default function UpdatePageForm({ updateFn, producto, isMultiple }) {
     stock: "",
     codigo: "",
     proveedorId: "",
+    porPeso: false,
   });
 
   useEffect(() => {
@@ -228,6 +229,7 @@ export default function UpdatePageForm({ updateFn, producto, isMultiple }) {
         stock: producto.stock || "",
         codigo: producto.codigo || "",
         proveedorId: producto.proveedorId || "",
+        porPeso: producto.porPeso === true,
       });
       setCodigoExiste(false);
       setTouched({ codigo: false, articulo: false });
@@ -287,6 +289,8 @@ export default function UpdatePageForm({ updateFn, producto, isMultiple }) {
       if (dataToSend.proveedorId !== undefined) {
         dataToSend.proveedorId = dataToSend.proveedorId === "" ? null : Number(dataToSend.proveedorId);
       }
+      // En la edición múltiple no se cambia si se vende por peso (el servidor lo deja como estaba)
+      delete dataToSend.porPeso;
     } else {
       // Para un solo producto, aseguramos que codigo y articulo estén, 
       // y aplicamos los defaults de 0 a los campos numéricos vacíos
@@ -454,7 +458,7 @@ export default function UpdatePageForm({ updateFn, producto, isMultiple }) {
             <div className="price-options mb-2">
               <Form.Check
                 type="radio"
-                label="Precio $"
+                label={formData.porPeso && !isMultiple ? "Precio $ por kilo" : "Precio $"}
                 name="modoPrecio"
                 id="radio-precio"
                 checked={modoPrecio === "precio"}
@@ -500,12 +504,13 @@ export default function UpdatePageForm({ updateFn, producto, isMultiple }) {
 
           <Form.Group>
             <Form.Label className="fw-bold">
-              {isMultiple ? "Nuevo Stock" : "Stock"}
+              {isMultiple ? "Nuevo Stock" : formData.porPeso ? "Stock (kg)" : "Stock"}
             </Form.Label>
             <Form.Control
               type="number"
               name="stock"
-              inputMode="numeric"
+              inputMode={formData.porPeso ? "decimal" : "numeric"}
+              step={formData.porPeso ? "0.001" : "1"}
               value={formData.stock}
               onChange={handleChange}
               placeholder={isMultiple ? "Opcional" : "0"}
@@ -513,6 +518,28 @@ export default function UpdatePageForm({ updateFn, producto, isMultiple }) {
             />
           </Form.Group>
         </div>
+        {!isMultiple && (
+          <>
+        <Form.Group className="mt-2">
+          <Form.Check
+            type="switch"
+            id="editar-por-peso"
+            name="porPeso"
+            checked={!!formData.porPeso}
+            onChange={(e) => setFormData((prev) => ({ ...prev, porPeso: e.target.checked }))}
+            label={
+              <span>
+                <i className="fa-solid fa-weight-scale me-1"></i>
+                <b>Se vende por peso</b>
+                <small className="d-block opacity-75">
+                  El precio es por kilo y el stock va en kilos. En la caja se carga el peso (0,350 kg) y el importe se calcula solo.
+                </small>
+              </span>
+            }
+          />
+        </Form.Group>
+          </>
+        )}
 
         <div className="d-flex justify-content-center">
           <Button

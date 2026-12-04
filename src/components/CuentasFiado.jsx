@@ -7,6 +7,7 @@ import useSesion from "../context/useSesion";
 import { esAdmin } from "../api/http";
 import { conAutorizacion } from "../api/control";
 import { leerMonto } from "../api/medios";
+import { formatearCantidad } from "../api/peso";
 import {
   getClientes,
   crearCliente,
@@ -545,7 +546,7 @@ export default function CuentasFiado() {
                             {m.items.map((it) => (
                               <li key={it.id}>
                                 <span>
-                                  {it.cantidad} × {it.articulo}
+                                  {formatearCantidad(it.cantidad, it.porPeso)} × {it.articulo}
                                 </span>
                                 <span className="num">{pesos(it.subtotal)}</span>
                               </li>

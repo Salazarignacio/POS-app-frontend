@@ -6,6 +6,7 @@ import { CAJA_CERRADA, registrarVenta } from "../api/VentaService";
 import { AUTORIZACION_REQUERIDA, anulacionesAlCobrar, limpiarQuitados, registrarCancelacion } from "../api/control";
 import { EVENTO_AUTH_REQUERIDA, esAdmin } from "../api/http";
 import { nombreMedio } from "../api/medios";
+import { esPesado, formatearCantidad, importe } from "../api/peso";
 import { useCaja } from "../context/caja";
 import CobrarModal from "../components/CobrarModal";
 import useSesion from "../context/useSesion";
@@ -50,8 +51,11 @@ const TicketToPrint = ({ total, subtotal, discount, items, prods, fecha, hora, u
               <span className="item-name">{p.articulo.toUpperCase()}</span>
             </div>
             <div className="item-row-bottom">
-              <span className="item-qty-price">{p.cantidad} x ${p.precio.toLocaleString("es-AR")}</span>
-              <span className="item-subtotal">${(p.precio * p.cantidad).toLocaleString("es-AR")}</span>
+              <span className="item-qty-price">
+                {formatearCantidad(p.cantidad, esPesado(p))} x ${p.precio.toLocaleString("es-AR")}
+                {esPesado(p) ? "/kg" : ""}
+              </span>
+              <span className="item-subtotal">${importe(p.precio, p.cantidad).toLocaleString("es-AR")}</span>
             </div>
           </div>
         ))}

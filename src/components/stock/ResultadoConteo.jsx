@@ -1,4 +1,5 @@
 import { pesos } from "../../api/medios";
+import { formatearDiferencia } from "../../api/peso";
 import { plural } from "../../api/stock";
 
 /** Resultado de un conteo: faltantes y sobrantes en unidades y en pesos (a precio de venta). */
@@ -49,7 +50,7 @@ export default function ResultadoConteo({ conteo }) {
                 <td className="num">{m.stockAntes}</td>
                 <td className="num">{m.stockDespues}</td>
                 <td className={`num ${m.cantidad < 0 ? "falta" : "sobra"}`}>
-                  {m.cantidad > 0 ? `+${m.cantidad}` : m.cantidad}
+                  {formatearDiferencia(m.cantidad)}
                 </td>
                 <td className={`num ${m.cantidad < 0 ? "falta" : "sobra"}`}>
                   {pesos(Math.abs(m.cantidad) * (m.precioAntes || 0))}

@@ -40,8 +40,14 @@ function resumir(ventas, topN = 5) {
   for (const v of ventas) {
     for (const it of v.items) {
       const k = it.productoId ?? it.articulo;
-      const p = porProducto.get(k) || { articulo: it.articulo, unidades: 0, total: 0 };
-      p.unidades += it.cantidad;
+      const p = porProducto.get(k) || { articulo: it.articulo, unidades: 0, kilos: 0, porPeso: !!it.porPeso, total: 0 };
+      // Por peso: se cuentan las ventas para ordenar y los kilos para mostrar
+      if (it.porPeso) {
+        p.unidades += 1;
+        p.kilos = Math.round((p.kilos + it.cantidad) * 1000) / 1000;
+      } else {
+        p.unidades += it.cantidad;
+      }
       p.total += it.subtotal;
       porProducto.set(k, p);
     }
@@ -50,7 +56,7 @@ function resumir(ventas, topN = 5) {
   const masVendidos = [...porProducto.values()]
     .sort((a, b) => b.unidades - a.unidades || b.total - a.total)
     .slice(0, topN)
-    .map((p) => `${p.articulo}: ${p.unidades} u, $${r0(p.total)}`);
+    .map((p) => `${p.articulo}: ${p.porPeso ? `${p.kilos} kg` : `${p.unidades} u`}, $${r0(p.total)}`);
   const r = {
     total: r0(total),
     ventas: ventas.length,

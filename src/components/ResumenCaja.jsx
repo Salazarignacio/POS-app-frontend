@@ -1,4 +1,5 @@
 import { nombreMedio, pesos } from "../api/medios";
+import { formatearCantidad } from "../api/peso";
 
 const hora = (fecha) => (fecha ? fecha.slice(11, 16) : "");
 
@@ -179,7 +180,7 @@ export default function ResumenCaja({ caja, mostrarMovimientos = true }) {
               <span className="hora">{hora(a.fecha)}</span>
               <span className="tipo">{a.tipo === "CANCELADA" ? "Cancelada" : "Sacado"}</span>
               <span>
-                {a.cantidad} × {a.articulo}
+                {formatearCantidad(a.cantidad, false)} × {a.articulo}
               </span>
               <span className="num">{pesos(a.monto)}</span>
             </li>

@@ -1,10 +1,12 @@
 import { Button } from "react-bootstrap";
+import { esPesado, formatearCantidad, importe } from "../api/peso";
 
 export default function VentasPage({
   props,
   eliminarProducto,
   actualizarCantidad,
   actualizarPrecio,
+  editarPeso,
   focusFirstInput
 }) {
 
@@ -12,7 +14,10 @@ export default function VentasPage({
     <div className="ventas-list">
       {props.map((a) => (
         <div key={a.codigo} className="carrito-container">
-          <div>{a.articulo}</div>
+          <div>
+            {a.articulo}
+            {esPesado(a) && <span className="carrito-por-kg" title="Se vende por kilo">por kg</span>}
+          </div>
 
           <div>
             <input
@@ -44,6 +49,17 @@ export default function VentasPage({
           </div>
 
           <div>
+            {esPesado(a) ? (
+              // El peso se cambia en el cartel de peso (Enter o clic)
+              <button
+                type="button"
+                className="sell-input-cantidad carrito-peso"
+                title="Cambiar el peso"
+                onClick={() => editarPeso(a)}
+              >
+                {formatearCantidad(a.cantidad, true)}
+              </button>
+            ) : (
             <input
               className="sell-input-cantidad"
               type="text"
@@ -74,10 +90,11 @@ export default function VentasPage({
                 }
               }}
             />
+            )}
           </div>
 
           <div className="sell-input-subtotal">
-            ${(a.precio * a.cantidad).toLocaleString("es-AR")}
+            ${importe(a.precio, a.cantidad).toLocaleString("es-AR")}
           </div>
 
           <div>

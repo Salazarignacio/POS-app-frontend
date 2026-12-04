@@ -1,6 +1,7 @@
 import TicketPage from "../pages/TicketPage";
 import { useState, useEffect } from "react";
 import { toast } from "react-hot-toast";
+import { articulosDe, importe } from "../api/peso";
 
 export default function TicketComponent({ prods, setProductos }) {
   const [discount, setDiscount] = useState({ value: 0, type: 'fixed' });
@@ -18,8 +19,8 @@ export default function TicketComponent({ prods, setProductos }) {
   let subtotal = 0;
   let items = 0;
   prods.forEach((element) => {
-    subtotal += element.precio * element.cantidad;
-    items += element.cantidad;
+    subtotal += importe(element.precio, element.cantidad);
+    items += articulosDe(element);
   });
 
   const discountAmount = discount.type === 'percentage' 

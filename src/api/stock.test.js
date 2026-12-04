@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agregarCategoria, buscarProductos, paraEnviar, soloEntero, sumarUno } from "./stock";
+import { agregarCategoria, buscarProductos, leerCantidad, paraEnviar, soloCantidad, soloEntero, sumarUno } from "./stock";
 
 const productos = [
   { id: 1, codigo: "779001", articulo: "Marlboro Box 20", categoria: "Cigarrillos" },
@@ -50,5 +50,29 @@ describe("planillas de stock", () => {
 
   it("las cantidades son enteras", () => {
     expect(soloEntero("1.5a")).toBe("15");
+  });
+});
+
+describe("cantidades con kilos (productos por peso)", () => {
+  it("deja escribir una coma con hasta 3 decimales", () => {
+    expect(soloCantidad("2,350")).toBe("2,350");
+    expect(soloCantidad("2.35")).toBe("2,35");
+    expect(soloCantidad("1,23456")).toBe("1,234");
+    expect(soloCantidad("12a")).toBe("12");
+    expect(soloCantidad("3,")).toBe("3,");
+  });
+
+  it("lee la cantidad escrita y la manda en kilos", () => {
+    expect(leerCantidad("2,350")).toBe(2.35);
+    expect(leerCantidad("")).toBeNaN();
+    const planilla = [
+      { productoId: 1, cantidad: "2,5" },
+      { productoId: 2, cantidad: "1" },
+    ];
+    expect(paraEnviar(planilla).items).toEqual([
+      { productoId: 1, cantidad: 2.5 },
+      { productoId: 2, cantidad: 1 },
+    ]);
+    expect(paraEnviar(planilla).unidades).toBe(3.5);
   });
 });

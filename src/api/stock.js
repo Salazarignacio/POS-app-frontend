@@ -39,7 +39,7 @@ export function buscarProductos(productos, texto, limite = 8) {
 export function sumarUno(planilla, producto) {
   const i = planilla.findIndex((r) => r.productoId === producto.id);
   if (i === -1) return [renglon(producto, "1"), ...planilla];
-  const actual = Number(planilla[i].cantidad) || 0;
+  const actual = leerCantidad(planilla[i].cantidad) || 0;
   const nuevo = { ...planilla[i], cantidad: String(actual + 1) };
   return [nuevo, ...planilla.filter((_, j) => j !== i)];
 }
@@ -58,14 +58,31 @@ export function agregarCategoria(planilla, productos, categoria) {
 export function paraEnviar(planilla) {
   const cargados = planilla.filter((r) => r.cantidad !== "" && r.cantidad != null);
   return {
-    items: cargados.map((r) => ({ productoId: r.productoId, cantidad: Number(r.cantidad) })),
+    items: cargados.map((r) => ({ productoId: r.productoId, cantidad: leerCantidad(r.cantidad) })),
     sinCargar: planilla.length - cargados.length,
-    unidades: cargados.reduce((s, r) => s + (Number(r.cantidad) || 0), 0),
+    unidades: Math.round(cargados.reduce((s, r) => s + (leerCantidad(r.cantidad) || 0), 0) * 1000) / 1000,
   };
 }
 
 /** Solo dígitos: las cantidades son unidades enteras. */
 export const soloEntero = (texto) => texto.replace(/\D/g, "").slice(0, 7);
+
+/**
+ * Cantidad de la planilla mientras se escribe: dígitos y, para los productos por peso, una coma (o punto)
+ * con hasta 3 decimales ("2,350" kg).
+ */
+export function soloCantidad(texto) {
+  const limpio = texto.replace(/[^\d.,]/g, "").replace(".", ",");
+  const [entero, ...resto] = limpio.split(",");
+  const decimales = resto.join("").replace(/\D/g, "").slice(0, 3);
+  return limpio.includes(",") ? `${entero.slice(0, 7)},${decimales}` : entero.slice(0, 7);
+}
+
+/** "2,350" → 2.35; "" → NaN. */
+export const leerCantidad = (texto) => {
+  const t = String(texto ?? "").trim();
+  return t === "" ? NaN : Number(t.replace(",", "."));
+};
 
 /** "1 producto", "3 productos" */
 export const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
