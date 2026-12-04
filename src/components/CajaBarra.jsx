@@ -1,9 +1,11 @@
-import { pesos } from "../api/medios";
 import { useCaja } from "../context/caja";
 import useSesion from "../context/useSesion";
 import "../style/Caja.css";
 
-/** Estado de la caja del usuario, arriba del ticket: abierta (con el efectivo esperado) o cerrada. */
+/**
+ * Estado de la caja del usuario, arriba del ticket: abierta o cerrada.
+ * No muestra plata: la pantalla está a la vista de los clientes. El efectivo se ve al tocar la barra.
+ */
 export default function CajaBarra() {
   const sesion = useSesion();
   const { caja, verCaja, abrirCaja } = useCaja();
@@ -28,12 +30,6 @@ export default function CajaBarra() {
         <i className="fa-solid fa-cash-register me-2" aria-hidden="true"></i>
         Caja abierta {caja.apertura?.slice(11, 16)}
       </span>
-      {/* Un cajero no ve cuánto efectivo debería haber (cierre ciego) */}
-      {!caja.ciego && (
-        <span className="caja-barra-dato">
-          Efectivo <strong className="num">{pesos(caja.efectivoEsperado)}</strong>
-        </span>
-      )}
     </button>
   );
 }
