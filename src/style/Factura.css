@@ -1,0 +1,199 @@
+/* Partes de la factura electrónica en el ticket impreso (el resto del ticket está en Style.css) */
+@media print {
+  .factura-emisor p {
+    margin: 0;
+  }
+
+  .factura-tipo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 2px solid black;
+    padding: 4px 6px;
+    margin: 6px 0;
+    color: black;
+  }
+
+  .factura-tipo div {
+    display: flex;
+    flex-direction: column;
+    font-size: 11px;
+    line-height: 1.2;
+  }
+
+  .factura-tipo strong {
+    font-size: 13px;
+  }
+
+  .factura-letra {
+    font-size: 30px;
+    font-weight: 900;
+    line-height: 1;
+    border: 2px solid black;
+    padding: 0 7px;
+  }
+
+  .factura-receptor,
+  .factura-asociado {
+    font-size: 11px;
+    border-top: 1px dashed black;
+    padding-top: 4px;
+    margin: 4px 0;
+    color: black;
+  }
+
+  .factura-receptor p {
+    margin: 0;
+  }
+
+  .factura-leyenda {
+    font-size: 9px;
+    line-height: 1.25;
+    margin: 6px 0 0;
+    color: black;
+  }
+
+  .factura-cae {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    margin: 6px 0;
+    color: black;
+  }
+
+  .factura-cae p {
+    margin: 0;
+  }
+
+  .factura-no-valido {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 800;
+    margin: 6px 0;
+    color: black;
+  }
+
+  .factura-no-valido p {
+    margin: 0;
+  }
+}
+
+/* Elegir el comprobante al cobrar */
+.factura-elegir {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(128, 128, 128, 0.2);
+}
+.factura-elegir-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.factura-elegir-letra {
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(var(--acento-rgb), 0.12);
+  color: var(--acento);
+}
+.factura-modos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.factura-modo {
+  padding: 8px 4px;
+  border-radius: 10px;
+  border: 2px solid rgba(128, 128, 128, 0.25);
+  background: transparent;
+  color: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.factura-modo.activo {
+  border-color: var(--acento);
+  background: rgba(var(--acento-rgb), 0.12);
+}
+.factura-modo:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+.factura-campos {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+.factura-campos input,
+.factura-campos select {
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  background: transparent;
+  color: inherit;
+}
+.factura-campos select option {
+  color: #111;
+}
+.factura-link {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--acento);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.factura-sugerencias {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.factura-sugerencias button {
+  width: 100%;
+  text-align: left;
+  padding: 6px 10px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 0.85rem;
+}
+.factura-sugerencias button:hover,
+.factura-sugerencias button:focus-visible {
+  background: rgba(var(--acento-rgb), 0.12);
+}
+
+/* Estado del comprobante en el historial */
+.comprobante-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.comprobante-badge.ok {
+  background: rgba(21, 128, 61, 0.14);
+  color: #15803d;
+}
+.comprobante-badge.aviso {
+  background: rgba(202, 138, 4, 0.16);
+  color: #a16207;
+}
+.comprobante-badge.error {
+  background: rgba(220, 38, 38, 0.14);
+  color: #dc2626;
+}
+.comprobante-badge.neutro,
+.comprobante-badge.anulada {
+  background: rgba(128, 128, 128, 0.16);
+}

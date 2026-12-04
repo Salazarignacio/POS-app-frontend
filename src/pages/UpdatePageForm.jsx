@@ -5,6 +5,7 @@ import { getAllProv, create as createProv, update as updateProv, destroy as dest
 
 import { Html5Qrcode } from "html5-qrcode";
 import { toast } from "react-hot-toast";
+import SelectIva from "../components/SelectIva";
 import { playScanBeep } from "../reutilizable/sound";
 
 export default function UpdatePageForm({ updateFn, producto, isMultiple }) {
@@ -19,6 +20,7 @@ export default function UpdatePageForm({ updateFn, producto, isMultiple }) {
     codigo: "",
     proveedorId: "",
     porPeso: false,
+    iva: "",
   });
 
   useEffect(() => {
@@ -230,6 +232,7 @@ export default function UpdatePageForm({ updateFn, producto, isMultiple }) {
         codigo: producto.codigo || "",
         proveedorId: producto.proveedorId || "",
         porPeso: producto.porPeso === true,
+        iva: producto.iva ?? 21,
       });
       setCodigoExiste(false);
       setTouched({ codigo: false, articulo: false });
@@ -291,6 +294,7 @@ export default function UpdatePageForm({ updateFn, producto, isMultiple }) {
       }
       // En la edición múltiple no se cambia si se vende por peso (el servidor lo deja como estaba)
       delete dataToSend.porPeso;
+      if (dataToSend.iva !== undefined) dataToSend.iva = Number(dataToSend.iva);
     } else {
       // Para un solo producto, aseguramos que codigo y articulo estén, 
       // y aplicamos los defaults de 0 a los campos numéricos vacíos
@@ -300,6 +304,7 @@ export default function UpdatePageForm({ updateFn, producto, isMultiple }) {
         precio: formData.precio === "" ? 0 : formData.precio,
         stock: formData.stock === "" ? 0 : formData.stock,
         proveedorId: formData.proveedorId === "" ? null : Number(formData.proveedorId),
+        iva: formData.iva === "" ? undefined : Number(formData.iva),
       };
       delete dataToSend.porcentaje;
     }
@@ -540,6 +545,12 @@ export default function UpdatePageForm({ updateFn, producto, isMultiple }) {
         </Form.Group>
           </>
         )}
+        <SelectIva
+          id="editar-iva"
+          value={formData.iva}
+          conCambio={isMultiple}
+          onChange={(e) => setFormData((prev) => ({ ...prev, iva: e.target.value }))}
+        />
 
         <div className="d-flex justify-content-center">
           <Button

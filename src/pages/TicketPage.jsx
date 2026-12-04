@@ -5,150 +5,32 @@ import { toast } from "react-hot-toast";
 import { CAJA_CERRADA, registrarVenta } from "../api/VentaService";
 import { AUTORIZACION_REQUERIDA, anulacionesAlCobrar, limpiarQuitados, registrarCancelacion } from "../api/control";
 import { EVENTO_AUTH_REQUERIDA, esAdmin } from "../api/http";
-import { nombreMedio } from "../api/medios";
-import { esPesado, formatearCantidad, importe } from "../api/peso";
+import { esPesado } from "../api/peso";
+import { facturaActiva, FACTURA_CONSUMIDOR_FINAL, SIN_FACTURA } from "../api/FacturacionService";
 import { useCaja } from "../context/caja";
 import CobrarModal from "../components/CobrarModal";
 import useSesion from "../context/useSesion";
 import useNegocio from "../context/useNegocio";
 import FiarModal from "../components/FiarModal";
+import TicketImpreso from "../components/TicketImpreso";
 
-const TicketToPrint = ({ total, subtotal, discount, items, prods, fecha, hora, usuario, cobro }) => {
-  // Sufijo al azar elegido una sola vez: el número no cambia si el ticket se vuelve a renderizar
-  const [sufijo] = useState(() => Math.floor(100 + Math.random() * 900));
-  const txId = fecha.replace(/\//g, "") + hora.replace(/:/g, "") + sufijo;
-  const negocio = useNegocio();
+// Número de control del ticket no fiscal: fecha y hora más un sufijo al azar
+const numeroControl = (fecha, hora) =>
+  fecha.replace(/\//g, "") + hora.replace(/:/g, "") + Math.floor(100 + Math.random() * 900);
 
-  return (
-    <div className="printable-ticket">
-      <div className="ticket-header">
-        <h1 className="ticket-brand">{negocio.nombre.toUpperCase()}</h1>
-        <p className="ticket-subtitle">COMPROBANTE DE COMPRA</p>
-        <div className="ticket-store-info">
-          {usuario && <p>Atendió: {usuario}</p>}
-          {negocio.direccion && <p>Dirección: {negocio.direccion}</p>}
-          {negocio.telefono && <p>Tel: {negocio.telefono}</p>}
-        </div>
-        <div className="ticket-meta-info">
-          <div><span>FECHA:</span> <span>{fecha}</span></div>
-          <div><span>HORA:</span> <span>{hora}</span></div>
-          <div><span>TRANS:</span> <span>#{txId}</span></div>
-        </div>
-      </div>
-
-      <div className="ticket-divider-dashed"></div>
-
-      {/* Encabezados de tabla */}
-      <div className="ticket-table-header">
-        <span>CANT / DETALLE</span>
-        <span>SUBTOTAL</span>
-      </div>
-
-      <div className="ticket-divider-dashed"></div>
-
-      <div className="ticket-items">
-        {prods.map((p, i) => (
-          <div key={i} className="ticket-item-row">
-            <div className="item-row-top">
-              <span className="item-name">{p.articulo.toUpperCase()}</span>
-            </div>
-            <div className="item-row-bottom">
-              <span className="item-qty-price">
-                {formatearCantidad(p.cantidad, esPesado(p))} x ${p.precio.toLocaleString("es-AR")}
-                {esPesado(p) ? "/kg" : ""}
-              </span>
-              <span className="item-subtotal">${importe(p.precio, p.cantidad).toLocaleString("es-AR")}</span>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="ticket-divider-dashed"></div>
-
-      <div className="ticket-footer">
-        <div className="footer-row">
-          <span>CANT. ARTICULOS:</span>
-          <span>{items}</span>
-        </div>
-        {discount > 0 && (
-          <>
-            <div className="footer-row">
-              <span>SUBTOTAL:</span>
-              <span>${subtotal.toLocaleString("es-AR")}</span>
-            </div>
-            <div className="footer-row discount-row">
-              <span>DESCUENTO APLICADO:</span>
-              <span>-${discount.toLocaleString("es-AR")}</span>
-            </div>
-          </>
-        )}
-        
-        <div className="footer-row-total">
-          <span>TOTAL COMPRA:</span>
-          <span>${total.toLocaleString("es-AR")}</span>
-        </div>
-        {cobro && (
-          <>
-            <div className="footer-row">
-              <span>PAGO:</span>
-              <span>{nombreMedio(cobro.medioPago).toUpperCase()}</span>
-            </div>
-            {cobro.pagaCon != null && (
-              <>
-                <div className="footer-row">
-                  <span>PAGA CON:</span>
-                  <span>${cobro.pagaCon.toLocaleString("es-AR")}</span>
-                </div>
-                <div className="footer-row">
-                  <span>VUELTO:</span>
-                  <span>${cobro.vuelto.toLocaleString("es-AR")}</span>
-                </div>
-              </>
-            )}
-          </>
-        )}
-        
-        <div className="ticket-divider-dashed"></div>
-        
-        <div className="thanks-section">
-          <p className="thanks-title">¡GRACIAS POR SU COMPRA!</p>
-          <p className="thanks-subtitle">Conserve este ticket</p>
-        </div>
-        
-        {/* Código de barras simulado para el ticket */}
-        <div className="ticket-barcode-wrapper">
-          <svg className="ticket-barcode" viewBox="0 0 100 20">
-            <rect x="0" y="0" width="3" height="20" fill="black" />
-            <rect x="5" y="0" width="1" height="20" fill="black" />
-            <rect x="8" y="0" width="2" height="20" fill="black" />
-            <rect x="12" y="0" width="4" height="20" fill="black" />
-            <rect x="18" y="0" width="1" height="20" fill="black" />
-            <rect x="21" y="0" width="3" height="20" fill="black" />
-            <rect x="26" y="0" width="1" height="20" fill="black" />
-            <rect x="29" y="0" width="2" height="20" fill="black" />
-            <rect x="33" y="0" width="4" height="20" fill="black" />
-            <rect x="39" y="0" width="1" height="20" fill="black" />
-            <rect x="42" y="0" width="3" height="20" fill="black" />
-            <rect x="47" y="0" width="2" height="20" fill="black" />
-            <rect x="51" y="0" width="1" height="20" fill="black" />
-            <rect x="54" y="0" width="4" height="20" fill="black" />
-            <rect x="60" y="0" width="2" height="20" fill="black" />
-            <rect x="64" y="0" width="1" height="20" fill="black" />
-            <rect x="67" y="0" width="3" height="20" fill="black" />
-            <rect x="72" y="0" width="2" height="20" fill="black" />
-            <rect x="76" y="0" width="1" height="20" fill="black" />
-            <rect x="79" y="0" width="4" height="20" fill="black" />
-            <rect x="85" y="0" width="2" height="20" fill="black" />
-            <rect x="89" y="0" width="1" height="20" fill="black" />
-            <rect x="92" y="0" width="3" height="20" fill="black" />
-            <rect x="97" y="0" width="3" height="20" fill="black" />
-          </svg>
-          <span className="ticket-transaction-id">TX-{txId}</span>
-        </div>
-      </div>
-    </div>
-  );
-};
+/** Lo que se imprime: los renglones de la venta registrada (con su IVA) o, si no se registró, los del carrito. */
+function lineasDe(venta, prods) {
+  if (venta?.items?.length) {
+    return venta.items.map((it) => ({
+      articulo: it.articulo,
+      cantidad: it.cantidad,
+      precio: it.precioUnitario,
+      porPeso: !!it.porPeso,
+      iva: it.iva,
+    }));
+  }
+  return prods.map((p) => ({ articulo: p.articulo, cantidad: p.cantidad, precio: p.precio, porPeso: esPesado(p), iva: p.iva }));
+}
 
 export default function TicketPage({ total, subtotal, discount, items, prods, setProductos }) {
   const [animarTotal, setAnimarTotal] = useState(false);
@@ -167,6 +49,9 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
   const [showCobrar, setShowCobrar] = useState(false);
   // Medio de pago, con cuánto pagó y vuelto: se imprimen en el ticket
   const [cobro, setCobro] = useState(null);
+  // Venta recién registrada (con su factura, si se hizo): es lo que se imprime
+  const [vendida, setVendida] = useState(null);
+  const negocio = useNegocio();
 
   /** Sin sesión pide iniciarla; sin caja abierta pide abrirla. Devuelve false si no se puede seguir. */
   const listoParaCobrar = async () => {
@@ -188,8 +73,8 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
    * pide abrirla; si falta la autorización de un administrador (precio rebajado o descuento), la pide.
    * Después reintenta. Cancelar cualquiera de los dos carteles corta el cobro.
    */
-  const registrarEnCaja = async (clienteId, medioPago) => {
-    const extra = { anulaciones: anulacionesAlCobrar(prods), autorizacion: null };
+  const registrarEnCaja = async (clienteId, medioPago, factura = null) => {
+    const extra = { anulaciones: anulacionesAlCobrar(prods), autorizacion: null, factura };
     for (let intento = 0; ; intento++) {
       try {
         const venta = await registrarVenta(prods, discount, clienteId, medioPago, extra);
@@ -245,22 +130,62 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
     if (await listoParaCobrar()) setShowFiar(true);
   };
 
-  const fiarA = async (cliente) => {
+  // facturar: con la factura electrónica activa, hacer factura a consumidor final e imprimirla
+  const fiarA = async (cliente, facturar = false) => {
     if (procesandoRef.current) return;
     procesandoRef.current = true;
+    const conFactura = facturaActiva(negocio) && facturar;
+    let venta;
     try {
-      await registrarEnCaja(cliente.id, null);
-    } finally {
+      const factura = facturaActiva(negocio) ? { modo: facturar ? FACTURA_CONSUMIDOR_FINAL : SIN_FACTURA } : null;
+      venta = await registrarEnCaja(cliente.id, null, factura);
+    } catch (error) {
       procesandoRef.current = false;
+      throw error;
     }
     recargarCaja();
     const deuda = (cliente.saldo || 0) + total;
     toast.success(`Anotado a ${cliente.nombre}. Ahora debe $${deuda.toLocaleString("es-AR")}`);
+    avisarFactura(venta);
     setShowFiar(false);
+    if (conFactura) {
+      setCobro({ medioPago: "FIADO", pagaCon: null, vuelto: null });
+      setVendida(venta);
+      imprimirYLimpiar();
+      return;
+    }
+    procesandoRef.current = false;
     setProductos([]);
     localStorage.removeItem("productos");
     volverAlBuscador();
   };
+
+  /** Si la factura no salió, se avisa: el ticket igual se imprime (como no válido como factura). */
+  const avisarFactura = (venta) => {
+    const c = venta?.comprobante;
+    if (!c) return;
+    if (c.estado === "PENDIENTE") {
+      toast(`${c.nombre} pendiente: ${c.error || "sin respuesta de ARCA"}. Se reintenta sola; reimprimila desde el Historial.`, {
+        icon: "⚠️",
+        duration: 8000,
+      });
+    } else if (c.estado === "RECHAZADO") {
+      toast.error(`ARCA rechazó la ${c.nombre}: ${c.error || "sin detalle"}. Revisala en el Historial.`, { duration: 10000 });
+    }
+  };
+
+  // Esperamos a que termine la animación antes de abrir el cuadro de diálogo de impresión
+  const imprimirYLimpiar = () =>
+    setTimeout(() => {
+      window.print();
+      setProductos([]);
+      localStorage.removeItem("productos");
+      setCobro(null);
+      setVendida(null);
+      setIsPrinting(false);
+      procesandoRef.current = false;
+      volverAlBuscador();
+    }, 1000);
 
   // F9: se abre el cartel de cobro (medio de pago y vuelto)
   const handlePrint = async () => {
@@ -284,8 +209,10 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
     setIsPrinting(true);
 
     try {
-      await registrarEnCaja(null, datosCobro.medioPago);
+      const venta = await registrarEnCaja(null, datosCobro.medioPago, datosCobro.factura);
+      setVendida(venta);
       toast.success("Venta registrada");
+      avisarFactura(venta);
     } catch (error) {
       // Sin sesión se abre el login; si se canceló abrir la caja o la autorización, no se cobra: el carrito queda igual
       if (error.status === 401 || error.message === "Caja cerrada" || error.message === "Sin autorización") {
@@ -316,16 +243,7 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
 
     setShowCobrar(false);
     recargarCaja();
-    // Esperamos a que termine la animación antes de abrir el cuadro de diálogo de impresión
-    setTimeout(() => {
-      window.print();
-      setProductos([]);
-      localStorage.removeItem("productos");
-      setCobro(null);
-      setIsPrinting(false);
-      procesandoRef.current = false;
-      volverAlBuscador();
-    }, 1000);
+    imprimirYLimpiar();
   };
 
   useEffect(() => {
@@ -422,16 +340,19 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
       </div>
 
       <div className="print-only">
-        <TicketToPrint
-          total={total}
-          subtotal={subtotal}
-          discount={discount}
-          items={items}
-          prods={prods}
+        <TicketImpreso
+          negocio={negocio}
+          lineas={lineasDe(vendida, prods)}
+          subtotal={vendida?.subtotal ?? subtotal}
+          descuento={vendida?.descuento ?? discount}
+          total={vendida?.total ?? total}
+          articulos={vendida?.cantidadArticulos ?? items}
           fecha={fechaFormateada}
           hora={hora}
           usuario={usuario}
           cobro={cobro}
+          comprobante={vendida?.comprobante ?? null}
+          txId={vendida?.id ?? numeroControl(fechaFormateada, hora)}
         />
       </div>
 

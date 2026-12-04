@@ -15,8 +15,8 @@ export const CAJA_CERRADA = "CAJA_CERRADA";
  * @param descuento importe descontado en pesos
  * @param clienteId si es una venta fiada, el cliente al que se le anota
  * @param medioPago EFECTIVO, DEBITO, CREDITO, TRANSFERENCIA o QR (las fiadas quedan como FIADO)
- * @param extra { anulaciones, autorizacion }: lo que se sacó del carrito y, si hizo falta, la autorización
- *              de un administrador (precio rebajado o descuento)
+ * @param extra { anulaciones, autorizacion, factura }: lo que se sacó del carrito; si hizo falta, la autorización
+ *              de un administrador (precio rebajado o descuento); y qué comprobante hacer (ver datosFactura)
  */
 export async function registrarVenta(carrito, descuento = 0, clienteId = null, medioPago = null, extra = {}) {
   const venta = {
@@ -25,6 +25,7 @@ export async function registrarVenta(carrito, descuento = 0, clienteId = null, m
     medioPago,
     anulaciones: extra.anulaciones ?? [],
     autorizacion: extra.autorizacion ?? null,
+    factura: extra.factura ?? null,
     items: carrito.map((p) => ({
       productoId: p.id ?? null,
       codigo: p.codigo ?? null,

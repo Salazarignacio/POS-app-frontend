@@ -121,3 +121,37 @@
     padding: 0;
   }
 }
+
+/* Datos fiscales en "Datos del negocio" */
+.negocio-fiscal {
+  border-top: 1px solid rgba(128, 128, 128, 0.25);
+  padding-top: 12px;
+}
+.negocio-fiscal legend {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.negocio-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.negocio-fiscal-grilla {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.negocio-fiscal-grilla .form-label {
+  font-size: 0.85rem;
+  margin-bottom: 2px;
+}
+.negocio-estado {
+  margin-top: 12px;
+  font-size: 0.85rem;
+}
+.negocio-estado ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}

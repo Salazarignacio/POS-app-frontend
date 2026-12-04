@@ -3,6 +3,8 @@ import { Modal, Spinner } from "react-bootstrap";
 import { getClientes, crearCliente } from "../api/ClienteService";
 import { conAutorizacion } from "../api/control";
 import { useCaja } from "../context/caja";
+import { facturaActiva } from "../api/FacturacionService";
+import useNegocio from "../context/useNegocio";
 import "../style/Fiado.css";
 
 const pesos = (n) => `$${Number(n || 0).toLocaleString("es-AR", { maximumFractionDigits: 2 })}`;
@@ -16,7 +18,8 @@ const normalizar = (s) =>
 
 /**
  * Elegir (o crear) el cliente al que se le anota la venta.
- * onElegir(cliente) debe registrar la venta; si tira error, el cartel queda abierto.
+ * onElegir(cliente, facturar) debe registrar la venta; si tira error, el cartel queda abierto.
+ * facturar: con la factura electrónica activa, se puede hacer factura a consumidor final (se imprime).
  */
 export default function FiarModal({ show, total, onCerrar, onElegir }) {
   const { pedirAutorizacion } = useCaja();
@@ -26,6 +29,8 @@ export default function FiarModal({ show, total, onCerrar, onElegir }) {
   const [cargando, setCargando] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
+  const [facturar, setFacturar] = useState(false);
+  const conFactura = facturaActiva(useNegocio());
   const inputRef = useRef(null);
   const itemsRef = useRef([]);
 
@@ -34,6 +39,7 @@ export default function FiarModal({ show, total, onCerrar, onElegir }) {
     setTexto("");
     setIndice(-1); // nada elegido: Enter no anota hasta escribir o elegir con las flechas
     setError("");
+    setFacturar(false);
     setCargando(true);
     getClientes()
       .then((data) => setClientes(Array.isArray(data) ? data : []))
@@ -65,7 +71,7 @@ export default function FiarModal({ show, total, onCerrar, onElegir }) {
       const cliente = opcion.nuevo
         ? await conAutorizacion((autorizacion) => crearCliente(texto.trim(), "", { autorizacion }), pedirAutorizacion)
         : opcion;
-      await onElegir(cliente);
+      await onElegir(cliente, conFactura && facturar);
     } catch (e) {
       setError(e.message === "Sin autorización" ? "" : e.message || "No se pudo anotar la venta");
       setGuardando(false);
@@ -125,6 +131,13 @@ export default function FiarModal({ show, total, onCerrar, onElegir }) {
           disabled={guardando}
           autoComplete="off"
         />
+
+        {conFactura && (
+          <label className="fiado-facturar">
+            <input type="checkbox" checked={facturar} onChange={(e) => setFacturar(e.target.checked)} disabled={guardando} />{" "}
+            Hacer factura a consumidor final e imprimirla
+          </label>
+        )}
 
         {error && <p className="fiado-error">{error}</p>}
 

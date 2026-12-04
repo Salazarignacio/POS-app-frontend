@@ -81,7 +81,8 @@ export async function armarResumenVentas() {
   const inicioMesPasado = isoLocal(new Date(y, m - 2, 1));
   const finMesPasado = sumarDias(inicioMes, -1);
 
-  const ventas = await getVentas(inicioMesPasado, hoy);
+  // Las ventas anuladas (devueltas) no cuentan
+  const ventas = (await getVentas(inicioMesPasado, hoy)).filter((v) => !v.anuladaEn);
   const dia = (v) => v.fecha.slice(0, 10);
   const entre = (desde, hasta) => ventas.filter((v) => dia(v) >= desde && dia(v) <= hasta);
 
