@@ -50,11 +50,10 @@ export default function MainPage({ children }) {
       const routes = {
         F1: "/",
         F2: "/edicion",
-        F3: "/balance",
-        F4: "/historial",
-        F5: "/fiado",
-        F6: "/import",
-        F7: "/stock",
+        F3: "/historial",
+        F4: "/fiado",
+        F5: "/import",
+        F6: "/stock",
       };
 
       if (routes[e.key]) {
@@ -90,18 +89,10 @@ export default function MainPage({ children }) {
           </NavLink>
         )}
 
-        <NavLink
-          to="/balance"
-          title="Balance (F3)"
-          className={({ isActive }) => `tab-link ${isActive ? "tab-active" : ""}`}
-        >
-          <span className="tab-label">Balance</span>
-        </NavLink>
-
         {ver("/historial") && (
           <NavLink
             to="/historial"
-            title="Historial de ventas (F4)"
+            title="Historial de ventas (F3)"
             className={({ isActive }) => `tab-link ${isActive ? "tab-active" : ""}`}
           >
             <span className="tab-label">Historial</span>
@@ -110,7 +101,7 @@ export default function MainPage({ children }) {
 
         <NavLink
           to="/fiado"
-          title="Fiado: cuentas de clientes (F5)"
+          title="Fiado: cuentas de clientes (F4)"
           className={({ isActive }) => `tab-link ${isActive ? "tab-active" : ""}`}
         >
           <span className="tab-label">Fiado</span>
@@ -119,7 +110,7 @@ export default function MainPage({ children }) {
         {ver("/import") && (
           <NavLink
             to="/import"
-            title="IA Carga (F6)"
+            title="IA Carga (F5)"
             className={({ isActive }) => `tab-link ${isActive ? "tab-active" : ""}`}
           >
             <span className="tab-label d-flex align-items-center gap-2">
@@ -133,7 +124,7 @@ export default function MainPage({ children }) {
         {ver("/stock") && (
           <NavLink
             to="/stock"
-            title="Control de stock: conteos, entradas y movimientos (F7)"
+            title="Control de stock: conteos, entradas y movimientos (F6)"
             className={({ isActive }) => `tab-link ${isActive ? "tab-active" : ""}`}
           >
             <span className="tab-label">Stock</span>

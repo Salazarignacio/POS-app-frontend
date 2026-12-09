@@ -4,7 +4,7 @@ Punto de venta (POS) para pequeños comercios: kioscos, almacenes y negocios de 
 
 Está pensado para usarse casi sin mouse: todo tiene atajo de teclado.
 
-La aplicación consume la API REST de [POS-app-backend](https://github.com/Salazarignacio/POS-app-backend) (Java + Spring Boot) y muestra, en la pestaña **Balance**, la app de caja diaria [daily-box-control](https://github.com/Salazarignacio/daily-box-control).
+La aplicación consume la API REST de [POS-app-backend](https://github.com/Salazarignacio/POS-app-backend) (Java + Spring Boot).
 
 🚀 **Demo:** [Ver aplicación](https://producto-front.vercel.app/)
 
@@ -27,12 +27,14 @@ La aplicación consume la API REST de [POS-app-backend](https://github.com/Salaz
 |-------|---------|----------------|
 | F1 | **Ventas** | La caja: buscar o escanear productos, armar el carrito, cobrar o fiar |
 | F2 | **Edición** | Productos y proveedores: crear, editar, edición múltiple, filtros, etiquetas de precio |
-| F3 | **Balance** | Caja diaria (app [daily-box-control](https://github.com/Salazarignacio/daily-box-control) embebida, con el mismo tema y paleta) |
-| F4 | **Historial** | Ventas registradas por día, con detalle, totales y más vendidos |
-| F5 | **Fiado** | Cuentas de clientes: lo que debe cada uno, movimientos y pagos |
-| F6 | **IA Carga** | Cargar productos o actualizar precios desde la lista de un proveedor |
+| F3 | **Historial** | Ventas registradas por día, con detalle, totales y más vendidos, y la vista **Cajas** con todos los turnos |
+| F4 | **Fiado** | Cuentas de clientes: lo que debe cada uno, movimientos y pagos |
+| F5 | **IA Carga** | Cargar productos o actualizar precios desde la lista de un proveedor |
+| F6 | **Stock** | Conteos, entradas de mercadería y movimientos de stock |
 
-> Dentro de la app, F5 abre Fiado en lugar de recargar la página. Para recargar, usá Ctrl+R.
+La caja del turno (abrir, retiros e ingresos, cierre) se maneja desde la barra de caja arriba del ticket, en Ventas.
+
+> Dentro de la app, F5 abre IA Carga en lugar de recargar la página. Para recargar, usá Ctrl+R.
 
 ---
 
@@ -47,7 +49,7 @@ La aplicación consume la API REST de [POS-app-backend](https://github.com/Salaz
 
 ### 👥 Usuarios por cajero
 * Cada cajero entra con su usuario y su contraseña; cada venta queda registrada a su nombre (se ve en el ticket y en el Historial).
-* Un **cajero** ve Ventas, Balance y Fiado. Un **administrador** ve todo y maneja los usuarios desde el botón de sesión → **Usuarios** (crear, cambiar rol, cambiar contraseña, desactivar).
+* Un **cajero** ve Ventas y Fiado. Un **administrador** ve todo y maneja los usuarios desde el botón de sesión → **Usuarios** (crear, cambiar rol, cambiar contraseña, desactivar).
 
 ### 💵 Cobro y caja por turnos
 * **Cobrar (F9)** abre un cartel para elegir el medio de pago con las teclas 1 a 5 (Efectivo, Débito, Crédito, Transferencia, QR). En efectivo se escribe con cuánto paga y muestra el vuelto. El ticket impreso incluye el medio de pago y el vuelto.
@@ -102,7 +104,7 @@ La aplicación consume la API REST de [POS-app-backend](https://github.com/Salaz
 
 ### 🎨 Apariencia
 * **Modo claro y oscuro**.
-* **5 paletas de colores** para elegir (Ámbar, Naranja tostado, Verde caja, Azul tinta y Ciruela), con contraste legible en ambos modos. La elección se guarda en el dispositivo y se aplica también a Balance.
+* **5 paletas de colores** para elegir (Ámbar, Naranja tostado, Verde caja, Azul tinta y Ciruela), con contraste legible en ambos modos. La elección se guarda en el dispositivo.
 * Diseño adaptado a celular.
 
 ---
@@ -147,8 +149,6 @@ Los tests cubren el cliente HTTP con sesión (`http.test.js`), el cruce de la li
 ```env
 VITE_API_URL=http://localhost:8080/api/productos
 VITE_API_URL_PROV=http://localhost:8080/api/proveedores
-# Opcional
-VITE_BALANCE_WEB_URL=https://balance-five-gamma.vercel.app/
 ```
 
 Las URLs de ventas y clientes se derivan solas de `VITE_API_URL` (`/api/ventas` y `/api/clientes`). Se pueden definir aparte con `VITE_API_URL_VENTAS` y `VITE_API_URL_CLIENTES`.
