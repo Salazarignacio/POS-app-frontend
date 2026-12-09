@@ -12,6 +12,7 @@ import TicketImpreso from "./TicketImpreso";
 import { nombreMedio } from "../api/medios";
 import { articulosDe, formatearCantidad, sumarPeso } from "../api/peso";
 import CajasHistorial from "./CajasHistorial";
+import { imprimirReporte } from "../api/ReporteVentas";
 import "../style/Historial.css";
 import "../style/Fiado.css";
 
@@ -257,6 +258,18 @@ export default function HistorialVentas() {
               />
             </label>
           </div>
+          {vista === "ventas" && (
+            <button
+              type="button"
+              className="historial-btn historial-pdf"
+              title="Imprimir el reporte del período o guardarlo como PDF"
+              disabled={cargando || !!error}
+              onClick={() => imprimirReporte(ventas, { desde, hasta }, negocio)}
+            >
+              <i className="fa-solid fa-file-pdf me-1" aria-hidden="true"></i>
+              PDF
+            </button>
+          )}
         </div>
       </header>
 

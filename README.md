@@ -68,7 +68,7 @@ La caja del turno (abrir, retiros e ingresos, cierre) se maneja desde la barra d
 * Cada cliente puede tener un **límite de crédito** (lo fija el administrador al editarlo). Fiar por encima del límite necesita autorización, y la cuenta avisa "Pasó su límite".
 * Cada compra y pago muestra quién lo registró. Editar y borrar clientes es solo para administradores.
 
-### 📦 Control de stock (pestaña Stock, F7, solo administradores)
+### 📦 Control de stock (pestaña Stock, F6, según permisos)
 * **Conteo**: se cuenta un estante o una categoría sin ver lo que dice el sistema (con el lector, cada pasada suma 1). Al confirmar, el stock pasa a ser lo contado y se ve lo que falta, en unidades y en pesos.
 * **Entrada de mercadería**: lo que llega de los proveedores se carga con el lector y se suma al stock.
 * **Movimientos**: cada cambio de stock y precio (ventas, entradas, conteos, ediciones, altas y bajas) con quién y cuándo, y la lista de conteos con su faltante.
@@ -86,12 +86,14 @@ La caja del turno (abrir, retiros e ingresos, cierre) se maneja desde la barra d
 * Total vendido, cantidad de ventas, ticket promedio y artículos.
 * Ventas agrupadas por día, con el detalle de cada una.
 * Los 5 productos más vendidos del período.
+* **PDF** del período: total, ventas, ticket promedio, totales por medio de pago, más vendidos, totales por día y la lista de ventas (las anuladas aparecen tachadas y no suman). Se abre la ventana de impresión: se imprime o se elige **Guardar como PDF**.
 
 > Solo incluye las ventas que se cobran o fían desde la caja. Si se cancela el carrito sin cobrar, esa venta no queda registrada.
 
 ### 🤖 Asistente de IA (chat, F7)
 * Ejecuta acciones escritas en lenguaje natural: *"Aumentá 10% a las cervezas"*, *"Agregá 2 Coca al carrito"*, *"Creá el proveedor Pepsi"*. Varias acciones en un mismo mensaje.
 * Responde preguntas de ventas con datos reales: *"¿Cómo me fue hoy?"*, *"¿Qué fue lo más vendido esta semana?"*. Los números los calcula la app y la IA solo redacta la respuesta.
+* Arma el **PDF del historial de ventas**: *"Pasame un PDF de las ventas de noviembre"*, *"Reporte de esta semana para imprimir"*. La IA solo elige el período; el reporte es el mismo que el del botón PDF del Historial, con las ventas del servidor. Solo para quien puede ver el historial de ventas.
 * Funciona aunque el backend no responda (en ese caso, sin datos del inventario).
 * Entrada por voz.
 
