@@ -34,10 +34,9 @@ function tokens(str) {
     .filter((t) => t && !RELLENO.has(t));
 }
 
-// Similitud simple: palabras compartidas, con más peso a los números (tamaños, gramos, litros)
-function similitud(a, b) {
-  const ta = new Set(tokens(a));
-  const tb = new Set(tokens(b));
+// Similitud simple: palabras compartidas, con más peso a los números (tamaños, gramos, litros).
+// Recibe las palabras ya separadas (Set) para no procesar los nombres del catálogo en cada comparación.
+function similitud(ta, tb) {
   if (!ta.size || !tb.size) return 0;
   let puntos = 0;
   for (const t of ta) {
@@ -52,6 +51,54 @@ function similitud(a, b) {
     }
   }
   return puntos / Math.max(ta.size, tb.size);
+}
+
+// Dos palabras de 4 letras o más "se parecen" si empiezan igual (ver similitud)
+const prefijo = (t) => (t.length >= 4 ? t.slice(0, 4) : null);
+
+/**
+ * Prepara el catálogo una sola vez: las palabras de cada nombre y un índice por palabra y por prefijo.
+ * Un producto que no comparte ninguna palabra ni prefijo con el artículo puntúa 0, así que no hace falta
+ * compararlo: con catálogos grandes (decenas de miles de productos) es la diferencia entre trabar la
+ * pantalla medio minuto y responder al instante.
+ */
+export function indexarCatalogo(catalogo) {
+  const palabras = catalogo.map((p) => new Set(tokens(p.articulo)));
+  const porPalabra = new Map();
+  const porPrefijo = new Map();
+  const agregar = (mapa, clave, i) => {
+    const lista = mapa.get(clave);
+    if (lista) lista.push(i);
+    else mapa.set(clave, [i]);
+  };
+  palabras.forEach((ts, i) => {
+    for (const t of ts) {
+      agregar(porPalabra, t, i);
+      const pre = prefijo(t);
+      if (pre) agregar(porPrefijo, pre, i);
+    }
+  });
+  return { catalogo, palabras, porPalabra, porPrefijo };
+}
+
+/** Los productos más parecidos al artículo (ids), del más parecido al menos; empates en el orden del catálogo. */
+export function candidatosPara(articulo, indice, cantidad = CANDIDATOS_POR_ITEM) {
+  const ta = new Set(tokens(articulo));
+  const posibles = new Set();
+  for (const t of ta) {
+    for (const i of indice.porPalabra.get(t) ?? []) posibles.add(i);
+    const pre = prefijo(t);
+    if (pre) for (const i of indice.porPrefijo.get(pre) ?? []) posibles.add(i);
+  }
+  const puntuados = [];
+  for (const i of posibles) {
+    const s = similitud(ta, indice.palabras[i]);
+    if (s >= 0.25) puntuados.push({ i, s });
+  }
+  return puntuados
+    .sort((a, b) => b.s - a.s || a.i - b.i)
+    .slice(0, cantidad)
+    .map((x) => indice.catalogo[x.i].id);
 }
 
 // Convierte "$1.234,50", "1234.5" o 1234.5 en número
@@ -129,6 +176,7 @@ export async function cruzarListaConCatalogo(lista, catalogo, onProgreso = () =>
     porNombre.set(normalizar(p.articulo), p);
   }
 
+  const indice = indexarCatalogo(catalogo);
   const coincidencias = [];
   const pendientes = [];
   for (const it of items) {
@@ -138,12 +186,7 @@ export async function cruzarListaConCatalogo(lista, catalogo, onProgreso = () =>
     } else if (porNombre.has(normalizar(it.articulo))) {
       coincidencias.push({ item: it, producto: porNombre.get(normalizar(it.articulo)), origen: "nombre", confianza: "alta" });
     } else {
-      const candidatos = catalogo
-        .map((p) => ({ id: p.id, s: similitud(it.articulo, p.articulo) }))
-        .filter((x) => x.s >= 0.25)
-        .sort((a, b) => b.s - a.s)
-        .slice(0, CANDIDATOS_POR_ITEM)
-        .map((x) => x.id);
+      const candidatos = candidatosPara(it.articulo, indice);
       if (candidatos.length) pendientes.push({ ...it, candidatos });
     }
   }

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { calcularPrecioNuevo, cruzarListaConCatalogo, normalizar, parsearPrecio } from "./PreciosIA";
+import { calcularPrecioNuevo, candidatosPara, cruzarListaConCatalogo, indexarCatalogo, normalizar, parsearPrecio } from "./PreciosIA";
 
 describe("parsearPrecio", () => {
   it.each([
@@ -100,5 +100,29 @@ describe("cruzarListaConCatalogo", () => {
     expect(coincidencias).toHaveLength(1);
     expect(coincidencias[0]).toMatchObject({ producto: { id: 2 }, origen: "ia", confianza: "alta" });
     expect(sinEncontrar.map((i) => i.articulo)).toEqual(["Coca Cola Zero 2,25 L"]);
+  });
+});
+
+describe("candidatosPara", () => {
+  const catalogo = [
+    { id: 1, articulo: "Galletitas Oreo 118 g" },
+    { id: 2, articulo: "Detergente Magistral 500 ml" },
+    { id: 3, articulo: "Galletas de arroz Gallo" },
+    { id: 4, articulo: "Oreo bañadas 118 g" },
+  ];
+  const indice = indexarCatalogo(catalogo);
+
+  it("ordena por parecido y deja afuera lo que no comparte nada", () => {
+    // "Galletas de arroz Gallo" solo comparte el comienzo de una palabra: no llega al mínimo de parecido
+    expect(candidatosPara("GALLETITAS OREO X 118GR", indice)).toEqual([1, 4]);
+    expect(candidatosPara("Detergente Magistral", indice)).toEqual([2]);
+  });
+
+  it("cuenta palabras que empiezan igual (galletitas / galletas)", () => {
+    expect(candidatosPara("Galletitas de arroz", indice)).toEqual([3, 1]);
+  });
+
+  it("sin palabras en común no hay candidatos", () => {
+    expect(candidatosPara("Fernet Branca", indice)).toEqual([]);
   });
 });
