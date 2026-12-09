@@ -3,6 +3,35 @@ import { getAllProv } from './ProveedorService';
 import { GROQ_TEXT_MODEL, GROQ_CHAT_URL, cleanModelText } from './groqConfig';
 import { pareceConsultaDeVentas, armarResumenVentas } from './ResumenVentas';
 
+// Minúsculas y sin tildes: "Jabón" y "jabon" son lo mismo
+const sinTildes = (t) => (t ?? "").toString().normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+/**
+ * Elige los productos que se le mandan a la IA: los que más palabras del pedido tienen, con más peso
+ * a las que aparecen en el nombre ("yerba taragui" pone primero las yerbas Taragui, no cualquier yerba).
+ * Empates en el orden del catálogo. Sin coincidencias, una muestra del catálogo.
+ */
+export function productosRelevantes(prompt, productos, limite) {
+  const palabras = [...new Set(sinTildes(prompt).split(/\s+/).filter((w) => w.length > 2))];
+  if (!palabras.length) return productos.slice(0, limite);
+  const puntuados = [];
+  productos.forEach((p, i) => {
+    const nombre = sinTildes(p.articulo);
+    const resto = sinTildes(`${p.categoria ?? ""} ${p.codigo ?? ""} ${p.proveedorNombre ?? ""}`);
+    let puntos = 0;
+    for (const w of palabras) {
+      if (nombre.includes(w)) puntos += 2;
+      else if (resto.includes(w)) puntos += 1;
+    }
+    if (puntos > 0) puntuados.push({ p, i, puntos });
+  });
+  if (!puntuados.length) return productos.slice(0, limite);
+  return puntuados
+    .sort((a, b) => b.puntos - a.puntos || a.i - b.i)
+    .slice(0, limite)
+    .map((x) => x.p);
+}
+
 export async function processAiAction(prompt, currentProducts, history = []) {
 
   let suppliers = [];
@@ -18,23 +47,8 @@ export async function processAiAction(prompt, currentProducts, history = []) {
   const limiteProductos = esConsultaVentas ? 10 : 40;
 
   // --- 1. RAG DINÁMICO (CLIENT-SIDE) ---
-  // Filtramos los productos más relevantes basados en el prompt para no saturar el contexto
-  const keywords = prompt.toLowerCase().split(' ').filter(w => w.length > 2);
-  let relevantProducts = currentProducts.filter(p =>
-    keywords.some(k =>
-      p.articulo?.toLowerCase().includes(k) ||
-      p.categoria?.toLowerCase().includes(k) ||
-      p.codigo?.toLowerCase().includes(k) ||
-      p.proveedorNombre?.toLowerCase().includes(k)
-    )
-  );
-
-  // Si no hay coincidencias claras, enviamos una muestra general
-  if (relevantProducts.length === 0) {
-    relevantProducts = currentProducts.slice(0, limiteProductos);
-  } else {
-    relevantProducts = relevantProducts.slice(0, limiteProductos);
-  }
+  // Los productos que más se parecen al pedido, para no saturar el contexto
+  const relevantProducts = productosRelevantes(prompt, currentProducts, limiteProductos);
 
   const productContext = relevantProducts.map(p => ({
     id: p.id,
