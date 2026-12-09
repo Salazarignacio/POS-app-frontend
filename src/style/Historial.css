@@ -107,6 +107,11 @@
   outline-offset: 2px;
 }
 
+.historial-pdf:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* Resumen */
 .historial-resumen {
   display: grid;

@@ -66,7 +66,7 @@ CÓMO RESPONDER PREGUNTAS DE VENTAS ("¿cómo me fue hoy?", "¿cuánto vendí ay
 - Para "¿cómo me fue hoy?": total vendido, cantidad de ventas, ticket promedio, lo más vendido y una comparación con ayer y con el mismo día de la semana pasada (usá "comparaciones").
 - Si hoy no hay ventas, decilo y mencioná cómo fue el último día con ventas de "ultimos14DiasPorDia".
 - Si el día todavía no terminó, aclaralo al comparar (por ejemplo "por ahora", "hasta las HH:MM").
-- Estas preguntas son solo de consulta: devolvé "actions": [].`;
+- Estas preguntas son solo de consulta: devolvé "actions": [], salvo que pida un PDF, reporte o informe para imprimir o guardar (ver sales_pdf).`;
     } catch (err) {
       // Las ventas son solo para administradores: un cajero (o alguien sin sesión) no las puede consultar
       const sinPermiso = err.status === 401 || err.status === 403;
@@ -81,7 +81,12 @@ CONTEXTO DE VENTAS: no disponible (no se pudo conectar con el servidor). Si preg
     }
   }
 
+  const hoy = new Date();
+  const fechaHoy = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}-${String(hoy.getDate()).padStart(2, "0")}`;
+  const diaHoy = hoy.toLocaleDateString("es-AR", { weekday: "long" });
+
   const systemPrompt = `Eres el "Cerebro" de un sistema de gestión comercial.
+FECHA DE HOY: ${fechaHoy} (${diaHoy}).
 Tu objetivo es ayudar al usuario a gestionar su inventario y ventas de forma ultra-eficiente.
 
 REGLAS DE ORO:
@@ -115,6 +120,7 @@ ACCIONES DISPONIBLES:
 - create_supplier: { "name": "Nombre del proveedor" }
 - update_supplier: { "filter": "nombre_actual_del_proveedor", "name": "nuevo_nombre" }
 - delete_supplier: { "filter": "nombre_del_proveedor" }
+- sales_pdf: { "desde": "AAAA-MM-DD", "hasta": "AAAA-MM-DD" } // Abre el reporte del historial de ventas del período para imprimirlo o guardarlo como PDF. Usalo cuando pidan un PDF, reporte o informe de ventas. Calculá las fechas desde la FECHA DE HOY ("noviembre" = del 1 al 30 de noviembre; "esta semana" = desde el lunes hasta hoy; "hoy" = desde y hasta hoy). Si no dicen el período, usá los últimos 7 días. En "mensaje" solo confirmá el período: NO pongas montos ni cantidades, los calcula el sistema.
 
 CONTEXTO DE PROVEEDORES DISPONIBLES:
 ${JSON.stringify(suppliersContext)}

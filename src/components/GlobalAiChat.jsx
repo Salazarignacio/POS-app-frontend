@@ -6,6 +6,7 @@ import { ProductContext } from '../context/ProductContext';
 import { update, getAll, create, destroy } from '../api/ProductoService';
 import { getAllProv, create as createProv, update as updateProv, destroy as destroyProv } from '../api/ProveedorService';
 import ModalCreate from './ModalCreate';
+import { generarReporteVentas } from '../api/ReporteVentas';
 
 
 export default function GlobalAiChat() {
@@ -406,6 +407,16 @@ export default function GlobalAiChat() {
               } catch {
                 toast.error("Error al eliminar el proveedor");
               }
+            }
+
+          } else if (action === 'sales_pdf') {
+            // Los números los calcula la app con las ventas del servidor; la IA solo eligió el período
+            try {
+              const r = await generarReporteVentas(params?.desde, params?.hasta);
+              toast.success(`Reporte listo: ${r.cantidad} ${r.cantidad === 1 ? 'venta' : 'ventas'}. Elegí "Guardar como PDF" en la impresión.`, { duration: 6000 });
+            } catch (err) {
+              const sinPermiso = err.status === 401 || err.status === 403;
+              toast.error(sinPermiso ? 'Tu usuario no tiene permiso para ver el historial de ventas' : err.message);
             }
 
           } else if (action === 'undo') {
