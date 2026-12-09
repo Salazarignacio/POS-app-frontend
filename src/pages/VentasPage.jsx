@@ -17,6 +17,9 @@ export default function VentasPage({
           <div>
             {a.articulo}
             {esPesado(a) && <span className="carrito-por-kg" title="Se vende por kilo">por kg</span>}
+            {a.fueraCatalogo && (
+              <span className="carrito-por-kg" title="No está en el catálogo: se cargó a mano">sin cargar</span>
+            )}
           </div>
 
           <div>

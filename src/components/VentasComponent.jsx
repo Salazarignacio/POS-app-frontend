@@ -10,6 +10,10 @@ import { toast } from "react-hot-toast";
 import { anotarQuitado, conMaximos } from "../api/control";
 import { esPesado, sumarPeso } from "../api/peso";
 import PesoModal from "./PesoModal";
+import FueraCatalogoModal from "./FueraCatalogoModal";
+import useSesion from "../context/useSesion";
+import { estadoPermiso } from "../api/http";
+import { ACCION_FUERA_CATALOGO, buscarEscaneado, crearRenglon } from "../api/fueraCatalogo";
 
 export default function VentasComponent() {
   const [prodPosibles, setProdPosibles] = useState([]);
@@ -29,6 +33,11 @@ export default function VentasComponent() {
   const firstInputRef = useRef(null);
   // Producto por peso esperando que el cajero cargue cuánto pesa (y si es para cambiar el peso de uno del carrito)
   const [pesando, setPesando] = useState(null);
+  // Artículo sin cargar que se está por agregar: { texto, cantidad } con lo que se buscó
+  const [sinCargar, setSinCargar] = useState(null);
+  const sesion = useSesion();
+  const estadoFuera = estadoPermiso(sesion, ACCION_FUERA_CATALOGO);
+  const puedeFuera = estadoFuera !== "NO";
 
   useEffect(() => {
     const handleAiCartUpdate = (e) => {
@@ -202,6 +211,29 @@ export default function VentasComponent() {
     return false;
   };
 
+  // Un código o nombre que no está en el catálogo: si el usuario puede venderlo igual, se abre el cartel.
+  // Si es un código escaneado que ya se cargó a mano en esta venta, se le suma la cantidad.
+  const noEncontrado = (texto, cantidad) => {
+    if (!puedeFuera) return false;
+    const yaEsta = buscarEscaneado(productosRef.current, texto);
+    if (yaEsta) {
+      const suma = Number.isInteger(cantidad) && cantidad > 0 ? cantidad : 1;
+      setProductos((prev) => [
+        { ...yaEsta, cantidad: yaEsta.cantidad + suma },
+        ...prev.filter((p) => p.codigo !== yaEsta.codigo),
+      ]);
+      return true;
+    }
+    setSinCargar({ texto, cantidad });
+    return true;
+  };
+
+  const confirmarSinCargar = (articulo, codigoEscaneado) => {
+    setProductos((prev) => [crearRenglon(articulo, codigoEscaneado), ...prev]);
+    setSinCargar(null);
+    setTimeout(focusFirstInput, 0);
+  };
+
   // + / - en el buscador vacío: cambia la cantidad del último producto agregado
   const ajustarUltimo = (delta) => {
     // A un producto pesado no se le suma "uno": se vuelve a pedir el peso
@@ -252,6 +284,8 @@ export default function VentasComponent() {
             onAjustarUltimo={ajustarUltimo}
             onFiar={() => window.dispatchEvent(new Event("abrir-fiar"))}
             puedeFiar={productos.length > 0}
+            onNoEncontrado={noEncontrado}
+            onSinCargar={puedeFuera ? () => setSinCargar({ texto: "", cantidad: null }) : undefined}
           ></SearchIndex>
           {productos.length === 0 ? (
             <div className="no-products d-flex flex-column align-items-center justify-content-center py-5 h-100">
@@ -287,6 +321,15 @@ export default function VentasComponent() {
           <TicketComponent prods={productos} setProductos={setProductos} />
         </div>
       </div>
+      <FueraCatalogoModal
+        pedido={sinCargar}
+        conAutorizacion={estadoFuera === "AUTORIZACION"}
+        onConfirmar={confirmarSinCargar}
+        onCancelar={() => {
+          setSinCargar(null);
+          setTimeout(focusFirstInput, 0);
+        }}
+      />
       <PesoModal
         producto={pesando?.producto}
         onConfirmar={confirmarPeso}
