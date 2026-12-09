@@ -86,7 +86,7 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
           marcarCerrada();
           await asegurarCaja();
         } else if (error.codigo === AUTORIZACION_REQUERIDA) {
-          extra.autorizacion = await pedirAutorizacion(error.message);
+          extra.autorizacion = await pedirAutorizacion(error.message, error.motivo);
         } else {
           throw error;
         }

@@ -20,6 +20,8 @@ export function CajaProvider({ children }) {
   const esperando = useRef(null);
   // Pedido de autorización de un administrador o encargado: motivo en pantalla y quien espera la respuesta
   const [motivoAutorizacion, setMotivoAutorizacion] = useState(null);
+  // La operación exacta que mandó el servidor: la autorización queda atada a ella
+  const [operacionAutorizacion, setOperacionAutorizacion] = useState(null);
   const esperandoAutorizacion = useRef(null);
 
   const recargar = useCallback(async () => {
@@ -67,9 +69,10 @@ export function CajaProvider({ children }) {
    * o el retiro) o se rechaza con Error("Sin autorización") si se cancela.
    */
   const pedirAutorizacion = useCallback(
-    (motivo) =>
+    (motivo, operacion) =>
       new Promise((resolve, reject) => {
         esperandoAutorizacion.current = { resolve, reject };
+        setOperacionAutorizacion(operacion || motivo || null);
         setMotivoAutorizacion(motivo || "Un administrador o encargado tiene que autorizar esta operación.");
       }),
     [],
@@ -106,6 +109,7 @@ export function CajaProvider({ children }) {
       <AutorizarModal
         show={motivoAutorizacion !== null}
         motivo={motivoAutorizacion}
+        operacion={operacionAutorizacion}
         onAutorizar={alAutorizar}
         onCancelar={alCancelarAutorizacion}
       />
