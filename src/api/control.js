@@ -13,34 +13,41 @@ import { codigoParaServidor } from "./fueraCatalogo";
 // Código que manda el backend cuando falta la autorización de un administrador
 export const AUTORIZACION_REQUERIDA = "AUTORIZACION_REQUERIDA";
 
-/** Lee el error de la API ({ error, codigo } o texto) y lo devuelve como Error con status y codigo. */
+/**
+ * Lee el error de la API ({ error, codigo, motivo } o texto) y lo devuelve como Error con status y codigo.
+ * motivo: en un AUTORIZACION_REQUERIDA, la operación exacta a autorizar (la autorización queda atada a ella).
+ */
 export async function leerError(res, porDefecto) {
   const texto = await res.text().catch(() => "");
   let mensaje = texto;
   let codigo = null;
+  let motivo = null;
   try {
     const json = JSON.parse(texto);
     mensaje = json.error || texto;
     codigo = json.codigo || null;
+    motivo = json.motivo || null;
   } catch {
     /* el error vino como texto */
   }
   const error = new Error(mensaje && mensaje.length < 400 ? mensaje : porDefecto);
   error.status = res.status;
   error.codigo = codigo;
+  error.motivo = motivo;
   return error;
 }
 
 /**
  * Un administrador o encargado autoriza en la caja: devuelve { autorizacion, usuario }. No cambia la sesión
- * del cajero. La autorización sirve para una sola operación; si el encargado no puede autorizar esa operación
+ * del cajero. La autorización sirve para una sola operación, la del motivo que mandó el servidor (y que se
+ * le mostró a quien autoriza): no se puede usar para otra. Si el encargado no puede autorizar esa operación
  * en particular, el servidor lo dice al usarla y se vuelve a pedir.
  */
-export async function autorizar(usuario, contrasena) {
+export async function autorizar(usuario, contrasena, motivo) {
   const res = await apiFetch(`${API_ROOT}/auth/autorizar`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ usuario, contrasena }),
+    body: JSON.stringify({ usuario, contrasena, motivo }),
   });
   if (res.status === 403) throw new Error("Solo un administrador o encargado puede autorizar");
   if (!res.ok) throw await leerError(res, "No se pudo autorizar");
@@ -60,7 +67,7 @@ export async function conAutorizacion(operacion, pedirAutorizacion) {
       return await operacion(autorizacion);
     } catch (error) {
       if (error.codigo !== AUTORIZACION_REQUERIDA || intento >= 3) throw error;
-      autorizacion = await pedirAutorizacion(error.message);
+      autorizacion = await pedirAutorizacion(error.message, error.motivo);
     }
   }
 }

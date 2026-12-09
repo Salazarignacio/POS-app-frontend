@@ -69,6 +69,29 @@ describe("autorización en la caja", () => {
     expect(motivos[1]).toMatch(/marta no puede/);
   });
 
+  it("pasa la operación exacta que mandó el servidor, para atar la autorización a ella", async () => {
+    const error = Object.assign(new Error("Esa autorización ya se usó. Hace falta autorización: retiro de $100."), {
+      codigo: AUTORIZACION_REQUERIDA,
+      motivo: "Hace falta autorización: retiro de $100.",
+    });
+    const pedidos = [];
+    let primera = true;
+    await conAutorizacion(
+      async () => {
+        if (primera) {
+          primera = false;
+          throw error;
+        }
+        return "ok";
+      },
+      async (mensaje, operacion) => {
+        pedidos.push([mensaje, operacion]);
+        return "firma";
+      },
+    );
+    expect(pedidos).toEqual([[error.message, "Hace falta autorización: retiro de $100."]]);
+  });
+
   it("otros errores no piden autorización", async () => {
     await expect(conAutorizacion(async () => { throw new Error("sin caja"); }, async () => "x")).rejects.toThrow("sin caja");
   });

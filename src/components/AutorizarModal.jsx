@@ -7,7 +7,7 @@ import "../style/Caja.css";
  * Un administrador o encargado autoriza en la caja algo que pidió el cajero (descuento, retiro, anulación...).
  * Escribe su usuario y contraseña; la sesión del cajero no cambia. La autorización sirve para esta operación sola.
  */
-export default function AutorizarModal({ show, motivo, onAutorizar, onCancelar }) {
+export default function AutorizarModal({ show, motivo, operacion, onAutorizar, onCancelar }) {
   const [usuario, setUsuario] = useState("");
   const [contrasena, setContrasena] = useState("");
   const [error, setError] = useState("");
@@ -30,7 +30,7 @@ export default function AutorizarModal({ show, motivo, onAutorizar, onCancelar }
     setEnviando(true);
     setError("");
     try {
-      const { autorizacion, usuario: admin } = await autorizar(usuario.trim(), contrasena);
+      const { autorizacion, usuario: admin } = await autorizar(usuario.trim(), contrasena, operacion);
       setContrasena("");
       onAutorizar(autorizacion, admin);
     } catch (err) {
