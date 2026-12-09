@@ -410,3 +410,65 @@
     padding: 8px 6px;
   }
 }
+
+/* Con tres modos, que entren en paneles angostos */
+.modo-ia {
+  flex-wrap: wrap;
+}
+.modo-ia-opcion {
+  min-width: 0;
+  padding: 10px 8px;
+}
+
+/* Lista Excel */
+.ie-columnas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.ie-columna {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.ie-columna > span {
+  opacity: 0.75;
+}
+.ie-columna select {
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--n-200);
+  background: var(--bg-contenedores);
+  color: var(--font-color);
+  padding: 0 8px;
+  font: inherit;
+  font-weight: 500;
+}
+.dark .ie-columna select {
+  border-color: var(--n-700);
+}
+.ie-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ie-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--acento);
+}
+.ap-chip.ie-activa {
+  outline: 2px solid var(--acento);
+  outline-offset: -2px;
+}
+.ie-problema {
+  color: var(--ap-aviso);
+  font-size: 0.85rem;
+  font-weight: 600;
+}

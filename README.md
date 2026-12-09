@@ -29,7 +29,7 @@ La aplicación consume la API REST de [POS-app-backend](https://github.com/Salaz
 | F2 | **Edición** | Productos y proveedores: crear, editar, edición múltiple, filtros, etiquetas de precio |
 | F3 | **Historial** | Ventas registradas por día, con detalle, totales y más vendidos, y la vista **Cajas** con todos los turnos |
 | F4 | **Fiado** | Cuentas de clientes: lo que debe cada uno, movimientos y pagos |
-| F5 | **IA Carga** | Cargar productos o actualizar precios desde la lista de un proveedor |
+| F5 | **IA Carga** | Cargar productos o actualizar precios desde la lista de un proveedor (con IA, o sin IA si es un Excel con columnas) |
 | F6 | **Stock** | Conteos, entradas de mercadería y movimientos de stock |
 
 La caja del turno (abrir, retiros e ingresos, cierre) se maneja desde la barra de caja arriba del ticket, en Ventas.
@@ -102,6 +102,7 @@ La caja del turno (abrir, retiros e ingresos, cierre) se maneja desde la barra d
 ### 🧠 IA Carga
 * **Cargar productos**: lee fotos, PDF, Word o Excel de una lista y arma los productos para revisar antes de guardar. Al actualizar uno existente, conserva su proveedor y su stock si la lista no los trae.
 * **Actualizar precios**: cruza la lista del proveedor con tus productos aunque estén escritos distinto (código, nombre y emparejamiento con IA entre pocos candidatos). Muestra precio actual, nuevo y variación; permite tomar la lista como costo y sumar un margen, redondear a $10, $50 o $100, editar a mano y deshacer. Solo cambia el precio.
+* **Lista Excel** (sin IA): para el Excel de un proveedor que ya viene en columnas (código EAN, nombre, precio de costo y/o sugerido, categoría). Reconoce solas las columnas por sus títulos ("Cód. Barras", "Descripción", "P.V.P.", "Rubro"...), aunque no estén en la primera fila, y se pueden cambiar a mano. Precio: el sugerido si viene; si no, el costo más un margen, con redondeo. Antes de guardar muestra **nuevos**, **cambian de precio**, **sin cambios** y **con problemas** (sin código, nombre o precio, código repetido o EAN con el dígito verificador mal), y se puede destildar lo que no se quiera. Los nuevos se crean con stock 0 y el proveedor elegido; de los que ya existen (mismo código) se cambia **solo el precio**. Se guarda todo de una vez (hasta 20.000 productos) y queda en Stock → Movimientos.
 
 ### 🖨️ Etiquetas de precio
 * Impresión de etiquetas para góndola en impresoras térmicas, de a una o varias juntas.
