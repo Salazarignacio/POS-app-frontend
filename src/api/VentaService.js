@@ -1,5 +1,6 @@
 import { apiFetch } from "./http";
 import { leerError } from "./control";
+import { codigoParaServidor } from "./fueraCatalogo";
 // URL de ventas: se puede definir aparte; si no, se deriva de la de productos
 // (.../api/productos -> .../api/ventas), así no hace falta tocar el .env.
 const BASE_URL_VENTAS =
@@ -28,7 +29,7 @@ export async function registrarVenta(carrito, descuento = 0, clienteId = null, m
     factura: extra.factura ?? null,
     items: carrito.map((p) => ({
       productoId: p.id ?? null,
-      codigo: p.codigo ?? null,
+      codigo: codigoParaServidor(p),
       articulo: p.articulo,
       precioUnitario: Number(p.precio) || 0,
       cantidad: Number(p.cantidad) || 0,

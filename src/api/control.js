@@ -1,4 +1,5 @@
 import { API_ROOT, apiFetch } from "./http";
+import { codigoParaServidor } from "./fueraCatalogo";
 
 /**
  * Controles contra robos en la caja.
@@ -71,7 +72,7 @@ const CLAVE_QUITADOS = "carritoQuitados";
 /** Renglón de anulación a partir de un producto del carrito. */
 const renglon = (p, cantidad) => ({
   productoId: p.id ?? null,
-  codigo: p.codigo ?? null,
+  codigo: codigoParaServidor(p),
   articulo: p.articulo,
   cantidad,
   precioUnitario: Number(p.originalPrecio ?? p.precio) || 0,

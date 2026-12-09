@@ -6,7 +6,7 @@ import { Modal } from "react-bootstrap";
 import { toast } from "react-hot-toast";
 import { playScanBeep } from "./sound";
 
-export default function SearchIndex({ searchPosible, searchCode, posibles, inputRef, onAjustarUltimo, onFiar, puedeFiar }) {
+export default function SearchIndex({ searchPosible, searchCode, posibles, inputRef, onAjustarUltimo, onFiar, puedeFiar, onNoEncontrado, onSinCargar }) {
   const [code, setCode] = useState("");
   const [open, setOpen] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(-1);
@@ -39,7 +39,8 @@ export default function SearchIndex({ searchPosible, searchCode, posibles, input
     setCode("");
     const found = await searchCode(codigo, cantidad); // agrega producto real
 
-    if (!found) {
+    // Si se puede vender fuera del catálogo, se abre el cartel para cargarlo a mano
+    if (!found && !onNoEncontrado?.(codigo, cantidad)) {
       setPlaceholder("⚠️ Producto no encontrado");
       setTimeout(() => {
         setPlaceholder("Ingrese el código del producto ");
@@ -289,6 +290,19 @@ export default function SearchIndex({ searchPosible, searchCode, posibles, input
       <div className="create-product-btn-wrapper">
         <ModalCreate />
       </div>
+
+      {onSinCargar && (
+        <button
+          type="button"
+          className="btn-fiar-caja"
+          onClick={onSinCargar}
+          tabIndex={-1}
+          title="Vender algo que no está cargado: se escribe el nombre y el precio"
+        >
+          <i className="fa-solid fa-tag" aria-hidden="true"></i>
+          Sin cargar
+        </button>
+      )}
 
       {onFiar && (
         <button

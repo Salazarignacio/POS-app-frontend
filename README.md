@@ -45,6 +45,8 @@ La caja del turno (abrir, retiros e ingresos, cierre) se maneja desde la barra d
 * Precio y cantidad editables en el carrito.
 * **Cobrar e imprimir** (F9): registra la venta y descuenta el stock en una sola operación. Si el servidor no responde, ofrece imprimir el ticket igual.
 * **Fiar** (F8): anota la venta en la cuenta de un cliente. Se escribe el nombre y Enter; si el cliente no existe, se crea en el momento.
+* **Vender algo sin cargar**: si el código o el nombre no está en el catálogo (o con el botón **Sin cargar**), se abre un cartel para escribir qué es, el precio y la cantidad. No descuenta stock y queda con ese nombre (y el código escaneado, si lo hubo) en el historial, para cargarlo después. Sigue el permiso "Vender un artículo que no está en el catálogo": por defecto el cajero necesita autorización y el encargado no. Escanear otra vez el mismo código suma una unidad.
+* Lo que se vende siempre (caramelos, papitas embolsadas) conviene cargarlo como producto con un código corto (`car`, `pap`), y lo que va suelto por kilo, como **producto por peso**: así tiene precio fijo, stock y aparece con su nombre en los reportes.
 * El stock nunca bloquea una venta: baja hasta 0 como mínimo.
 
 ### 👥 Usuarios por cajero
