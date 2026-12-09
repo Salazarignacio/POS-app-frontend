@@ -2,7 +2,10 @@ import { useState } from "react";
 import { Modal } from "react-bootstrap";
 import { toast } from "react-hot-toast";
 import { cerrarCaja, getCajaActual, movimientoCaja } from "../api/CajaService";
-import { AUTORIZACION_REQUERIDA } from "../api/control";
+import { anularVenta } from "../api/FacturacionService";
+import { conAutorizacion } from "../api/control";
+import { estadoPermiso, puede } from "../api/http";
+import useSesion from "../context/useSesion";
 import { leerMonto, pesos } from "../api/medios";
 import ResumenCaja from "./ResumenCaja";
 import "../style/Caja.css";
@@ -12,20 +15,22 @@ import "../style/Caja.css";
  * Al cerrar muestra el resultado (faltante o sobrante) antes de volver.
  *
  * Un cajero ve su caja "a ciegas" (caja.ciego): cuenta el efectivo sin saber cuánto debería haber,
- * y la diferencia la ve el administrador. Para retirar efectivo necesita que un administrador autorice.
+ * y la diferencia la ve el administrador. Retirar efectivo depende de los permisos (puede pedir autorización).
  */
 export default function CajaModal({ show, caja, onHide, onCambio, pedirAutorizacion }) {
   const [modo, setModo] = useState("resumen"); // resumen | movimiento | cierre
-  const [tipo, setTipo] = useState("RETIRO");
+  const [tipoElegido, setTipo] = useState("RETIRO");
   const [monto, setMonto] = useState("");
   const [nota, setNota] = useState("");
   const [guardando, setGuardando] = useState(false);
   const [cerrada, setCerrada] = useState(null); // caja recién cerrada, para mostrar el resultado
+  const [numeroVenta, setNumeroVenta] = useState(""); // venta a anular, por el número del ticket
 
   const limpiar = () => {
     setModo("resumen");
     setMonto("");
     setNota("");
+    setNumeroVenta("");
   };
 
   const alEntrar = async () => {
@@ -46,6 +51,18 @@ export default function CajaModal({ show, caja, onHide, onCambio, pedirAutorizac
 
   const valor = leerMonto(monto);
   const ciega = !!caja?.ciego;
+  // Retirar: según los permisos puede necesitar autorización (siempre, o por encima de un tope) o no estar permitido
+  const sesion = useSesion();
+  const retiro = estadoPermiso(sesion, "CAJA_RETIRO");
+  const topeRetiro = sesion?.permisos?.CAJA_RETIRO?.tope;
+  const avisoRetiro =
+    retiro === "AUTORIZACION"
+      ? "Necesita autorización de un administrador o encargado"
+      : retiro === "PERMITIDO" && topeRetiro != null && sesion?.rol !== "ADMIN"
+        ? `Más de ${pesos(topeRetiro)} necesita autorización`
+        : null;
+  // Sin permiso para retirar, solo queda registrar ingresos
+  const tipo = retiro === "NO" ? "INGRESO" : tipoElegido;
   const diferencia = caja && !ciega && valor >= 0 ? Math.round((valor - caja.efectivoEsperado) * 100) / 100 : null;
 
   const registrarMovimiento = async (e) => {
@@ -56,17 +73,41 @@ export default function CajaModal({ show, caja, onHide, onCambio, pedirAutorizac
     }
     setGuardando(true);
     try {
-      let actualizada;
-      try {
-        actualizada = await movimientoCaja(tipo, valor, nota.trim());
-      } catch (err) {
-        if (err.codigo !== AUTORIZACION_REQUERIDA) throw err;
-        const autorizacion = await pedirAutorizacion(err.message);
-        actualizada = await movimientoCaja(tipo, valor, nota.trim(), autorizacion);
-      }
+      const actualizada = await conAutorizacion(
+        (autorizacion) => movimientoCaja(tipo, valor, nota.trim(), autorizacion),
+        pedirAutorizacion,
+      );
       onCambio(actualizada);
       toast.success(`${tipo === "RETIRO" ? "Retiro" : "Ingreso"} de ${pesos(valor)} registrado`);
       limpiar();
+    } catch (err) {
+      if (err.message !== "Sin autorización") toast.error(err.message);
+    } finally {
+      setGuardando(false);
+    }
+  };
+
+  /**
+   * Anular una venta por el número del ticket, sin ver el historial (así el cierre ciego sigue sirviendo).
+   * Según los permisos, la autoriza un administrador o encargado en la caja.
+   */
+  const anular = async (e) => {
+    e.preventDefault();
+    const id = Number(numeroVenta);
+    if (!Number.isInteger(id) || id <= 0) {
+      toast.error("Escribí el número de la venta (está en el ticket)");
+      return;
+    }
+    if (!nota.trim()) {
+      toast.error("Escribí por qué se anula (queda registrado)");
+      return;
+    }
+    setGuardando(true);
+    try {
+      await conAutorizacion((autorizacion) => anularVenta(id, nota.trim(), autorizacion), pedirAutorizacion);
+      toast.success(`Venta #${id} anulada`);
+      limpiar();
+      onCambio(await getCajaActual()); // la devolución en efectivo sale de esta caja
     } catch (err) {
       if (err.message !== "Sin autorización") toast.error(err.message);
     } finally {
@@ -133,13 +174,15 @@ export default function CajaModal({ show, caja, onHide, onCambio, pedirAutorizac
             {!cerrada && modo === "movimiento" && (
               <form className="caja-form" onSubmit={registrarMovimiento}>
                 <div className="caja-tipos" role="group" aria-label="Tipo de movimiento">
-                  <button
-                    type="button"
-                    className={`btn ${tipo === "RETIRO" ? "caja-btn-principal" : "btn-outline-secondary"}`}
-                    onClick={() => setTipo("RETIRO")}
-                  >
-                    Retiro (sale plata){ciega && <i className="fa-solid fa-user-shield ms-2" title="Necesita autorización de un administrador"></i>}
-                  </button>
+                  {retiro !== "NO" && (
+                    <button
+                      type="button"
+                      className={`btn ${tipo === "RETIRO" ? "caja-btn-principal" : "btn-outline-secondary"}`}
+                      onClick={() => setTipo("RETIRO")}
+                    >
+                      Retiro (sale plata){avisoRetiro && <i className="fa-solid fa-user-shield ms-2" title={avisoRetiro}></i>}
+                    </button>
+                  )}
                   <button
                     type="button"
                     className={`btn ${tipo === "INGRESO" ? "caja-btn-principal" : "btn-outline-secondary"}`}
@@ -175,6 +218,45 @@ export default function CajaModal({ show, caja, onHide, onCambio, pedirAutorizac
                   </button>
                   <button type="submit" className="btn caja-btn-principal" disabled={guardando}>
                     Registrar
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {!cerrada && modo === "anular" && (
+              <form className="caja-form" onSubmit={anular}>
+                <label className="caja-label" htmlFor="caja-anular-numero">
+                  Número de la venta (está en el ticket)
+                </label>
+                <div className="caja-campos">
+                  <input
+                    id="caja-anular-numero"
+                    className="form-control"
+                    autoFocus
+                    inputMode="numeric"
+                    placeholder="Ej: 1234"
+                    value={numeroVenta}
+                    onChange={(e) => setNumeroVenta(e.target.value.replace(/\D/g, ""))}
+                  />
+                  <input
+                    className="form-control"
+                    placeholder="Motivo (ej: el cliente devolvió el producto)"
+                    aria-label="Motivo"
+                    maxLength={200}
+                    value={nota}
+                    onChange={(e) => setNota(e.target.value)}
+                  />
+                </div>
+                <p className="caja-ayuda">
+                  Los productos vuelven al stock y, si se pagó en efectivo, la plata sale de esta caja.
+                  {estadoPermiso(sesion, "VENTA_ANULAR") === "AUTORIZACION" && " Necesita autorización de un administrador o encargado."}
+                </p>
+                <div className="caja-acciones">
+                  <button type="button" className="btn btn-outline-secondary" onClick={limpiar}>
+                    Cancelar
+                  </button>
+                  <button type="submit" className="btn caja-btn-principal" disabled={guardando || numeroVenta === ""}>
+                    {guardando ? "Anulando..." : "Anular venta"}
                   </button>
                 </div>
               </form>
@@ -232,6 +314,11 @@ export default function CajaModal({ show, caja, onHide, onCambio, pedirAutorizac
       </Modal.Body>
       {caja && !cerrada && modo === "resumen" && (
         <Modal.Footer>
+          {puede(sesion, "VENTA_ANULAR") && (
+            <button type="button" className="btn btn-outline-secondary" onClick={() => setModo("anular")}>
+              <i className="fa-solid fa-rotate-left me-2"></i>Anular venta
+            </button>
+          )}
           <button type="button" className="btn btn-outline-secondary" onClick={() => setModo("movimiento")}>
             <i className="fa-solid fa-right-left me-2"></i>Retiro / ingreso
           </button>

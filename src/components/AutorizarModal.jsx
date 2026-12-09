@@ -4,8 +4,8 @@ import { autorizar } from "../api/control";
 import "../style/Caja.css";
 
 /**
- * Un administrador autoriza en la caja algo que pidió el cajero (precio rebajado, descuento, retiro).
- * Escribe su usuario y contraseña; la sesión del cajero no cambia.
+ * Un administrador o encargado autoriza en la caja algo que pidió el cajero (descuento, retiro, anulación...).
+ * Escribe su usuario y contraseña; la sesión del cajero no cambia. La autorización sirve para esta operación sola.
  */
 export default function AutorizarModal({ show, motivo, onAutorizar, onCancelar }) {
   const [usuario, setUsuario] = useState("");
@@ -53,7 +53,7 @@ export default function AutorizarModal({ show, motivo, onAutorizar, onCancelar }
         </Modal.Header>
         <Modal.Body>
           <p className="caja-ayuda">{motivo}</p>
-          <label className="caja-label" htmlFor="autorizar-usuario">Usuario del administrador</label>
+          <label className="caja-label" htmlFor="autorizar-usuario">Usuario del administrador o encargado</label>
           <input
             id="autorizar-usuario"
             ref={usuarioRef}

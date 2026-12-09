@@ -18,7 +18,7 @@ export function CajaProvider({ children }) {
   const [verPanel, setVerPanel] = useState(false);
   // Quien espera que se abra la caja (asegurarCaja): se resuelve al abrirla o se rechaza al cancelar
   const esperando = useRef(null);
-  // Pedido de autorización de un administrador: motivo en pantalla y quien espera la respuesta
+  // Pedido de autorización de un administrador o encargado: motivo en pantalla y quien espera la respuesta
   const [motivoAutorizacion, setMotivoAutorizacion] = useState(null);
   const esperandoAutorizacion = useRef(null);
 
@@ -63,14 +63,14 @@ export function CajaProvider({ children }) {
   };
 
   /**
-   * Pide que un administrador autorice en la caja. Devuelve la autorización (para mandarla con la venta
+   * Pide que un administrador o encargado autorice en la caja. Devuelve la autorización (para mandarla con la venta
    * o el retiro) o se rechaza con Error("Sin autorización") si se cancela.
    */
   const pedirAutorizacion = useCallback(
     (motivo) =>
       new Promise((resolve, reject) => {
         esperandoAutorizacion.current = { resolve, reject };
-        setMotivoAutorizacion(motivo || "Un administrador tiene que autorizar esta operación.");
+        setMotivoAutorizacion(motivo || "Un administrador o encargado tiene que autorizar esta operación.");
       }),
     [],
   );

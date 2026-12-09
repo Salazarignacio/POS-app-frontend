@@ -1,11 +1,13 @@
 import { useRef, useState } from "react";
 import { Modal } from "react-bootstrap";
 import { anularVenta } from "../api/FacturacionService";
+import { conAutorizacion } from "../api/control";
+import { useCaja } from "../context/caja";
 import { pesos } from "../api/medios";
 import "../style/Caja.css";
 
 /**
- * Devolución de una venta (solo administradores): vuelve el stock; en efectivo la plata sale de la caja de quien
+ * Devolución de una venta (según los permisos, puede pedir autorización): vuelve el stock; en efectivo la plata sale de la caja de quien
  * anula; fiada, se descuenta de la cuenta del cliente; facturada, se hace la nota de crédito.
  * onAnulada(venta) recibe la venta actualizada.
  */
@@ -14,6 +16,7 @@ export default function AnularVentaModal({ venta, onCerrar, onAnulada }) {
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState("");
   const motivoRef = useRef(null);
+  const { pedirAutorizacion } = useCaja();
 
   const efectivo = venta?.medioPago === "EFECTIVO";
   const fiada = !!venta?.clienteId;
@@ -30,9 +33,9 @@ export default function AnularVentaModal({ venta, onCerrar, onAnulada }) {
     setEnviando(true);
     setError("");
     try {
-      onAnulada(await anularVenta(venta.id, motivo.trim()));
+      onAnulada(await conAutorizacion((a) => anularVenta(venta.id, motivo.trim(), a), pedirAutorizacion));
     } catch (err) {
-      setError(err.message);
+      if (err.message !== "Sin autorización") setError(err.message);
     } finally {
       setEnviando(false);
     }

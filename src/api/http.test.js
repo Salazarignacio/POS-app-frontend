@@ -108,22 +108,52 @@ describe("login", () => {
   });
 });
 
-describe("roles", () => {
-  it("guarda el rol que devuelve el login", async () => {
+describe("roles y permisos", () => {
+  const permisosCajero = {
+    CAJA_RETIRO: { estado: "AUTORIZACION" },
+    PROVEEDOR_CREAR: { estado: "PERMITIDO" },
+    PRODUCTO_EDITAR: { estado: "NO" },
+  };
+
+  it("guarda el rol y los permisos que devuelve el login", async () => {
     vi.stubGlobal("fetch", vi.fn(async () =>
-      new Response(JSON.stringify({ token: "t", usuario: "juan", rol: "CAJERO", vence: sesionValida().vence }), { status: 200 }),
+      new Response(JSON.stringify({
+        token: "t", usuario: "juan", rol: "CAJERO", permisos: permisosCajero, vence: sesionValida().vence,
+      }), { status: 200 }),
     ));
     await http.login("juan", "clave-caja");
     const sesion = http.leerSesion();
     expect(sesion.rol).toBe("CAJERO");
-    expect(http.esCajero(sesion)).toBe(true);
     expect(http.esAdmin(sesion)).toBe(false);
+    expect(http.estadoPermiso(sesion, "CAJA_RETIRO")).toBe("AUTORIZACION");
+    expect(http.puede(sesion, "CAJA_RETIRO")).toBe(true);
+    expect(http.permitido(sesion, "CAJA_RETIRO")).toBe(false);
+    expect(http.permitido(sesion, "PROVEEDOR_CREAR")).toBe(true);
+    expect(http.puede(sesion, "PRODUCTO_EDITAR")).toBe(false);
+    // Lo que no vino en los permisos no está permitido
+    expect(http.puede(sesion, "VENTAS_VER")).toBe(false);
   });
 
-  it("una sesión guardada sin rol (de antes de los roles) es de administrador", () => {
-    expect(http.esAdmin(sesionValida())).toBe(true);
-    expect(http.esCajero(sesionValida())).toBe(false);
-    expect(http.esAdmin(null)).toBe(false);
+  it("el administrador puede todo; sin sesión o sin rol, nada", () => {
+    const admin = { ...sesionValida(), rol: "ADMIN" };
+    expect(http.esAdmin(admin)).toBe(true);
+    expect(http.permitido(admin, "PRODUCTO_BORRAR")).toBe(true);
+    // Una sesión guardada sin rol (versión vieja) no habilita nada hasta refrescar los permisos
+    expect(http.esAdmin(sesionValida())).toBe(false);
+    expect(http.puede(sesionValida(), "VENTAS_VER")).toBe(false);
+    expect(http.puede(null, "VENTAS_VER")).toBe(false);
+  });
+
+  it("refrescar trae el rol y los permisos nuevos", async () => {
+    localStorage.setItem("pos-sesion", JSON.stringify(sesionValida()));
+    vi.stubGlobal("fetch", vi.fn(async () =>
+      new Response(JSON.stringify({ rol: "ENCARGADO", permisos: { VENTAS_VER: { estado: "PERMITIDO" } } }), { status: 200 }),
+    ));
+    await http.refrescarPermisos({ forzar: true });
+    const sesion = http.leerSesion();
+    expect(sesion.rol).toBe("ENCARGADO");
+    expect(sesion.token).toBe("token-valido");
+    expect(http.permitido(sesion, "VENTAS_VER")).toBe(true);
   });
 
   it("un 403 llega con un mensaje claro y sin cerrar la sesión", async () => {
@@ -135,5 +165,14 @@ describe("roles", () => {
     expect(res.status).toBe(403);
     expect(await res.text()).toMatch(/no tiene permiso/);
     expect(http.leerSesion()).not.toBeNull();
+  });
+
+  it("un 403 del servidor con motivo deja ver el motivo", async () => {
+    localStorage.setItem("pos-sesion", JSON.stringify({ ...sesionValida(), rol: "CAJERO" }));
+    vi.stubGlobal("fetch", vi.fn(async () =>
+      respuesta(403, JSON.stringify({ codigo: "SIN_PERMISO", error: "No tenés permiso para: retirar efectivo de la caja." })),
+    ));
+    const res = await http.apiFetch(URL_PRUEBA, { method: "POST" });
+    expect(await res.text()).toBe("No tenés permiso para: retirar efectivo de la caja.");
   });
 });

@@ -3,6 +3,8 @@ import { toast } from "react-hot-toast";
 import { getAll } from "../api/ProductoService";
 import { registrarConteo, registrarEntrada } from "../api/StockService";
 import { plural } from "../api/stock";
+import { permitido } from "../api/http";
+import useSesion from "../context/useSesion";
 import MovimientosStock from "./stock/MovimientosStock";
 import PlanillaStock from "./stock/PlanillaStock";
 import ResultadoConteo from "./stock/ResultadoConteo";
@@ -11,19 +13,24 @@ import "../style/Caja.css";
 import "../style/Stock.css";
 
 const VISTAS = [
-  { id: "conteo", texto: "Conteo" },
-  { id: "entrada", texto: "Entrada de mercadería" },
-  { id: "movimientos", texto: "Movimientos" },
+  { id: "conteo", texto: "Conteo", permiso: "STOCK_CONTEO" },
+  { id: "entrada", texto: "Entrada de mercadería", permiso: "STOCK_ENTRADA" },
+  { id: "movimientos", texto: "Movimientos", permiso: "STOCK_VER" },
 ];
 
 /**
- * Control de stock (solo administradores):
+ * Control de stock (cada parte según los permisos del rol):
  * - Conteo: se cuenta la mercadería y el sistema muestra lo que falta, en unidades y en pesos.
  * - Entrada: lo que llega de los proveedores suma al stock.
  * - Movimientos: cada cambio de stock y precio, con quién y cuándo.
  */
 export default function ControlStock() {
-  const [vista, setVista] = useState("conteo");
+  const sesion = useSesion();
+  // Sin sesión (demo de solo lectura) se ven todas: al confirmar, el servidor pide iniciar sesión
+  const vistas = sesion ? VISTAS.filter((v) => permitido(sesion, v.permiso)) : VISTAS;
+  const [elegida, setVista] = useState(null);
+  // La elegida, si todavía la puede ver; si no, la primera que pueda
+  const vista = vistas.some((v) => v.id === elegida) ? elegida : vistas[0]?.id;
   const [productos, setProductos] = useState([]);
   const [resultado, setResultado] = useState(null);
   const [error, setError] = useState("");
@@ -73,7 +80,7 @@ export default function ControlStock() {
         <div className="historial-vistas">
           <h2 className="historial-titulo">Control de stock</h2>
           <div className="historial-rangos" role="tablist" aria-label="Ver">
-            {VISTAS.map((v) => (
+            {vistas.map((v) => (
               <button
                 key={v.id}
                 type="button"
