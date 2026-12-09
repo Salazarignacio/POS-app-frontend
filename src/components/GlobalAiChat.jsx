@@ -231,7 +231,7 @@ export default function GlobalAiChat() {
       // Si el backend no responde, seguimos sin productos para que el chat funcione igual
       let productos = [];
       try {
-        productos = await getAll();
+        productos = await getAll({ completo: true });
       } catch (err) {
         console.warn("No se pudieron cargar productos para la IA:", err);
         toast("Sin conexión al backend: respondo sin datos del inventario", { icon: "⚠️" });

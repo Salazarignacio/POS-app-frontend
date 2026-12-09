@@ -1,8 +1,9 @@
 import { apiFetch } from "./http";
 const BASE_URL = import.meta.env.VITE_API_URL;
 
-export async function getAll() {
-  const res = await apiFetch(BASE_URL + "/all");
+/** Sin opciones, los últimos 20 productos cargados; con { completo: true }, todo el catálogo. */
+export async function getAll({ completo = false } = {}) {
+  const res = await apiFetch(BASE_URL + "/all" + (completo ? "?completo=true" : ""));
   if (!res.ok) {
     throw new Error("Error al obtener productos");
   }
