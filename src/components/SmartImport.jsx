@@ -2,6 +2,7 @@ import React, { useContext, useState } from "react";
 import { Spinner, Modal } from "react-bootstrap";
 import { SmartImportContext } from "../context/smartImport";
 import ActualizarPrecios from "./ActualizarPrecios";
+import ImportarExcel from "./ImportarExcel";
 import ModoIA from "./ModoIA";
 
 export default function SmartImport() {
@@ -28,7 +29,7 @@ export default function SmartImport() {
   } = useContext(SmartImportContext);
 
   const [showModal, setShowModal] = useState(false);
-  const [modo, setModo] = useState("cargar"); // cargar | precios
+  const [modo, setModo] = useState("cargar"); // cargar | precios | excel
 
   const renderProductList = () => {
     if (extractedProducts.length === 0 && pendingProducts.length === 0) return null;
@@ -399,6 +400,9 @@ export default function SmartImport() {
 
   if (modo === "precios") {
     return <ActualizarPrecios modo={modo} setModo={setModo} />;
+  }
+  if (modo === "excel") {
+    return <ImportarExcel modo={modo} setModo={setModo} />;
   }
 
   return (

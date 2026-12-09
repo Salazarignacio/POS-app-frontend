@@ -86,3 +86,20 @@ export async function filterProducts({ articulo, categoria, codigo, proveedorId 
   }
 }
 
+
+/**
+ * Carga la lista de un proveedor: crea los que no existen y a los existentes les cambia solo el precio.
+ * Todo o nada. Devuelve { creados, actualizados, sinCambios }; si falla, el Error trae el mensaje del servidor.
+ */
+export async function importarProductos({ proveedorId, productos }) {
+  const res = await apiFetch(BASE_URL + "/importar", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ proveedorId: proveedorId || null, productos }),
+  });
+  const datos = await res.json().catch(() => null);
+  if (!res.ok) {
+    throw new Error(datos?.error || datos?.mensaje || "No se pudieron guardar los productos");
+  }
+  return datos;
+}
