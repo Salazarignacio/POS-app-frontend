@@ -4,7 +4,7 @@ import { toast } from "react-hot-toast";
 import { MEDIOS, nombreMedio } from "../api/medios";
 import { useCaja } from "../context/caja";
 import useSesion from "../context/useSesion";
-import { esAdmin } from "../api/http";
+import { estadoPermiso, permitido } from "../api/http";
 import { conAutorizacion } from "../api/control";
 import { leerMonto } from "../api/medios";
 import { formatearCantidad } from "../api/peso";
@@ -78,9 +78,11 @@ export default function CuentasFiado() {
   const [editando, setEditando] = useState(false);
   const [formNombre, setFormNombre] = useState("");
   const [formTel, setFormTel] = useState("");
-  // Límite de crédito (vacío = sin límite): solo lo ve y lo cambia un administrador
+  // Límite de crédito (vacío = sin límite): solo lo ve y lo cambia quien puede editar clientes
   const [formLimite, setFormLimite] = useState("");
-  const admin = esAdmin(useSesion());
+  const sesion = useSesion();
+  const admin = permitido(sesion, "CLIENTE_EDITAR");
+  const crearConAutorizacion = estadoPermiso(sesion, "CLIENTE_CREAR") === "AUTORIZACION";
   const [creando, setCreando] = useState(false);
 
   const busquedaRef = useRef(null);
@@ -200,7 +202,7 @@ export default function CuentasFiado() {
         return;
       }
       if (creando) {
-        // Un cajero necesita la autorización de un administrador para crear un cliente
+        // Según los permisos, crear un cliente puede necesitar la autorización de un administrador o encargado
         const nuevo = await conAutorizacion(
           (autorizacion) => crearCliente(formNombre, formTel, { autorizacion, limite }),
           pedirAutorizacion,
@@ -288,9 +290,9 @@ export default function CuentasFiado() {
           />
         </label>
       )}
-      {!admin && creando && (
+      {crearConAutorizacion && creando && (
         <p className="small opacity-75 mb-0">
-          <i className="fa-solid fa-user-shield me-1"></i>Un administrador tiene que autorizar el cliente nuevo.
+          <i className="fa-solid fa-user-shield me-1"></i>Un administrador o encargado tiene que autorizar el cliente nuevo.
         </p>
       )}
       <div className="fiado-form-botones">
@@ -326,9 +328,11 @@ export default function CuentasFiado() {
             onChange={(e) => setBusqueda(e.target.value)}
             onKeyDown={alTeclearBusqueda}
           />
-          <button type="button" className="fiado-btn principal" onClick={abrirCreacion} title="Agregar cliente">
-            <i className="fa-solid fa-user-plus"></i>
-          </button>
+          {(!sesion || estadoPermiso(sesion, "CLIENTE_CREAR") !== "NO") && (
+            <button type="button" className="fiado-btn principal" onClick={abrirCreacion} title="Agregar cliente">
+              <i className="fa-solid fa-user-plus"></i>
+            </button>
+          )}
         </div>
 
         <ul className="fiado-clientes">

@@ -4,12 +4,15 @@ import { toast } from "react-hot-toast";
 import {
   EVENTO_AUTH_REQUERIDA,
   alCambiarSesion,
+  NOMBRES_ROL,
   esAdmin,
   leerSesion,
   login,
   logout,
+  refrescarPermisos,
 } from "../api/http";
 import UsuariosModal from "./UsuariosModal";
+import PermisosModal from "./PermisosModal";
 import NegocioModal from "./NegocioModal";
 import "../style/Sesion.css";
 
@@ -22,6 +25,7 @@ export default function SesionBoton() {
   const [menu, setMenu] = useState(false);
   const [verUsuarios, setVerUsuarios] = useState(false);
   const [verNegocio, setVerNegocio] = useState(false);
+  const [verPermisos, setVerPermisos] = useState(false);
   const [usuario, setUsuario] = useState("");
   const [contrasena, setContrasena] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -29,6 +33,14 @@ export default function SesionBoton() {
   const inputUsuario = useRef(null);
 
   useEffect(() => alCambiarSesion(() => setSesion(leerSesion())), []);
+
+  // El administrador puede cambiar roles y permisos con la app abierta: se releen al abrir la app y al volver a ella
+  useEffect(() => {
+    refrescarPermisos({ forzar: true });
+    const alVolver = () => refrescarPermisos();
+    window.addEventListener("focus", alVolver);
+    return () => window.removeEventListener("focus", alVolver);
+  }, []);
 
   useEffect(() => {
     const pedirLogin = () => {
@@ -76,7 +88,7 @@ export default function SesionBoton() {
     toast("Sesión cerrada: la app queda en modo solo lectura.", { icon: "🔒" });
   };
 
-  const rolTexto = esAdmin(sesion) ? "Administrador" : "Cajero";
+  const rolTexto = NOMBRES_ROL[sesion?.rol] ?? "Sin rol";
 
   return (
     <>
@@ -161,6 +173,18 @@ export default function SesionBoton() {
                 className="btn sesion-entrar"
                 onClick={() => {
                   setMenu(false);
+                  setVerPermisos(true);
+                }}
+              >
+                <i className="fa-solid fa-user-shield me-2"></i>Permisos
+              </button>
+            )}
+            {esAdmin(sesion) && (
+              <button
+                type="button"
+                className="btn sesion-entrar"
+                onClick={() => {
+                  setMenu(false);
                   setVerNegocio(true);
                 }}
               >
@@ -181,6 +205,8 @@ export default function SesionBoton() {
       />
 
       <NegocioModal show={verNegocio && esAdmin(sesion)} onHide={() => setVerNegocio(false)} />
+
+      <PermisosModal show={verPermisos && esAdmin(sesion)} onHide={() => setVerPermisos(false)} />
     </>
   );
 }

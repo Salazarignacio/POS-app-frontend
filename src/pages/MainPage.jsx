@@ -3,23 +3,33 @@ import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import { SelectedIds } from "../context/SelectedIds";
 import { SmartImportContext } from "../context/smartImport";
 import useSesion from "../context/useSesion";
-import { esCajero } from "../api/http";
+import { permitido } from "../api/http";
 import "../style/Style.css";
 
-// Pestañas que un cajero no ve: editar productos, ver el historial de ventas, la carga con IA y el control de stock
-const SOLO_ADMIN = ["/edicion", "/historial", "/import", "/destroy", "/stock"];
+// Pestañas que dependen de los permisos del rol (el administrador las ve todas)
+const PERMISO_DE = {
+  "/edicion": (s) => permitido(s, "PRODUCTO_EDITAR") || permitido(s, "PRODUCTO_BORRAR"),
+  "/import": (s) => permitido(s, "PRODUCTO_EDITAR"),
+  "/destroy": (s) => permitido(s, "PRODUCTO_BORRAR"),
+  "/historial": (s) => permitido(s, "VENTAS_VER") || permitido(s, "CAJAS_VER"),
+  "/stock": (s) => ["STOCK_CONTEO", "STOCK_ENTRADA", "STOCK_VER"].some((a) => permitido(s, a)),
+};
+
+/** ¿La sesión puede ver la pestaña? Sin sesión (demo de solo lectura) se ven todas. */
+const puedeVer = (sesion, ruta) => !sesion || !PERMISO_DE[ruta] || PERMISO_DE[ruta](sesion);
 
 export default function MainPage({ children }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { setSelectedProducts } = useContext(SelectedIds);
   const { loading: aiLoading } = useContext(SmartImportContext);
-  const cajero = esCajero(useSesion());
+  const sesion = useSesion();
+  const ver = (ruta) => puedeVer(sesion, ruta);
 
-  // Si un cajero entra (o queda) en una pestaña de administrador, vuelve a Ventas
+  // Si alguien entra (o queda, porque le cambiaron los permisos) en una pestaña que no puede ver, vuelve a Ventas
   useEffect(() => {
-    if (cajero && SOLO_ADMIN.includes(location.pathname)) navigate("/", { replace: true });
-  }, [cajero, location.pathname, navigate]);
+    if (!puedeVer(sesion, location.pathname)) navigate("/", { replace: true });
+  }, [sesion, location.pathname, navigate]);
 
   // Limpiar selección al cambiar de sección
   useEffect(() => {
@@ -49,14 +59,14 @@ export default function MainPage({ children }) {
 
       if (routes[e.key]) {
         e.preventDefault(); // Prevenir ayuda de Windows (F1), etc.
-        if (cajero && SOLO_ADMIN.includes(routes[e.key])) return;
+        if (!puedeVer(sesion, routes[e.key])) return;
         navigate(routes[e.key]);
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [navigate, cajero]);
+  }, [navigate, sesion]);
 
   return (
     <div className="app-layout">
@@ -70,7 +80,7 @@ export default function MainPage({ children }) {
           <span className="tab-label">Ventas</span>
         </NavLink>
 
-        {!cajero && (
+        {ver("/edicion") && (
           <NavLink
             to="/edicion"
             title="Edición (F2)"
@@ -88,7 +98,7 @@ export default function MainPage({ children }) {
           <span className="tab-label">Balance</span>
         </NavLink>
 
-        {!cajero && (
+        {ver("/historial") && (
           <NavLink
             to="/historial"
             title="Historial de ventas (F4)"
@@ -106,7 +116,7 @@ export default function MainPage({ children }) {
           <span className="tab-label">Fiado</span>
         </NavLink>
 
-        {!cajero && (
+        {ver("/import") && (
           <NavLink
             to="/import"
             title="IA Carga (F6)"
@@ -120,7 +130,7 @@ export default function MainPage({ children }) {
             </span>
           </NavLink>
         )}
-        {!cajero && (
+        {ver("/stock") && (
           <NavLink
             to="/stock"
             title="Control de stock: conteos, entradas y movimientos (F7)"

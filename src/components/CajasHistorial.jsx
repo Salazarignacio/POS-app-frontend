@@ -4,6 +4,8 @@ import { toast } from "react-hot-toast";
 import { cerrarCajaDe, getCajas } from "../api/CajaService";
 import { leerMonto, pesos } from "../api/medios";
 import ResumenCaja from "./ResumenCaja";
+import { permitido } from "../api/http";
+import useSesion from "../context/useSesion";
 import "../style/Caja.css";
 
 const fechaHora = (f) => (f ? `${f.slice(8, 10)}/${f.slice(5, 7)} ${f.slice(11, 16)}` : "");
@@ -15,13 +17,14 @@ function Diferencia({ caja }) {
   return <span className={d < 0 ? "falta" : "sobra"}>{d < 0 ? `Faltan ${pesos(-d)}` : `Sobran ${pesos(d)}`}</span>;
 }
 
-/** Cajas (turnos) del período, para el administrador: quién, cuándo, cuánto y si cerró justa. */
+/** Cajas (turnos) del período (para quien tiene el permiso CAJAS_VER): quién, cuándo, cuánto y si cerró justa. */
 export default function CajasHistorial({ desde, hasta }) {
   const [cajas, setCajas] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [abierta, setAbierta] = useState(null);
-  const [cerrando, setCerrando] = useState(null); // id de la caja que el administrador está cerrando
+  const [cerrando, setCerrando] = useState(null); // id de la caja que se está cerrando
+  const cerrarOtras = permitido(useSesion(), "CAJA_CERRAR_OTRA");
   const [contado, setContado] = useState("");
 
   const cargar = useCallback(async () => {
@@ -49,7 +52,7 @@ export default function CajasHistorial({ desde, hasta }) {
       return;
     }
     try {
-      const cerrada = await cerrarCajaDe(caja.id, valor, "Cerrada por un administrador");
+      const cerrada = await cerrarCajaDe(caja.id, valor, "Cerrada desde el historial de cajas");
       setCajas((lista) => lista.map((c) => (c.id === caja.id ? cerrada : c)));
       setCerrando(null);
       setContado("");
@@ -108,7 +111,7 @@ export default function CajasHistorial({ desde, hasta }) {
               {c.cerradoPor && c.cerradoPor !== c.usuario && (
                 <p className="caja-ayuda mt-2">Cerrada por {c.cerradoPor}</p>
               )}
-              {c.cierre == null &&
+              {c.cierre == null && cerrarOtras &&
                 (cerrando === c.id ? (
                   <form className="caja-form" onSubmit={(e) => cerrar(e, c)}>
                     <label className="caja-label" htmlFor={`contado-${c.id}`}>Efectivo contado en esa caja</label>

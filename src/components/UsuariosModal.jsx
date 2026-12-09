@@ -5,8 +5,10 @@ import { actualizarUsuario, crearUsuario, getUsuarios } from "../api/UsuarioServ
 
 const ROLES = [
   { valor: "CAJERO", texto: "Cajero" },
+  { valor: "ENCARGADO", texto: "Encargado" },
   { valor: "ADMIN", texto: "Administrador" },
 ];
+const TEXTO_ROL = Object.fromEntries(ROLES.map((r) => [r.valor, r.texto.toLowerCase()]));
 
 // Alta y administración de usuarios (solo administradores).
 // Los usuarios no se borran: se desactivan, porque las ventas guardan su nombre.
@@ -80,9 +82,9 @@ export default function UsuariosModal({ show, onHide, usuarioActual }) {
       </Modal.Header>
       <Modal.Body>
         <p className="sesion-ayuda">
-          Un <strong>cajero</strong> puede vender, fiar y cobrar fiado. Un <strong>administrador</strong> además
-          edita productos, ve el historial y maneja los usuarios. Cada venta queda registrada con el usuario que la
-          hizo.
+          Un <strong>administrador</strong> puede todo. Lo que pueden hacer un <strong>encargado</strong> y un{" "}
+          <strong>cajero</strong> se elige en <em>Permisos</em> (por defecto, el encargado maneja productos, stock y
+          autoriza en la caja; el cajero vende, fía y cobra). Cada venta queda registrada con el usuario que la hizo.
         </p>
 
         <form className="usuarios-nuevo" onSubmit={crear}>
@@ -151,7 +153,7 @@ export default function UsuariosModal({ show, onHide, usuarioActual }) {
                       aria-label={`Rol de ${u.nombre}`}
                       value={u.rol}
                       disabled={esYo(u)}
-                      onChange={(e) => cambiar(u, { rol: e.target.value }, `${u.nombre} ahora es ${e.target.value === "ADMIN" ? "administrador" : "cajero"}`)}
+                      onChange={(e) => cambiar(u, { rol: e.target.value }, `${u.nombre} ahora es ${TEXTO_ROL[e.target.value]}`)}
                     >
                       {ROLES.map((r) => (
                         <option key={r.valor} value={r.valor}>

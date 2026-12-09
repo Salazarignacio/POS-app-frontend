@@ -114,8 +114,9 @@ export const buscarClientesFiscales = (texto) =>
   pedir(`${BASE}/clientes?q=${encodeURIComponent(texto)}`, {}, "No se pudieron buscar clientes");
 
 /** Anula (devuelve) una venta: solo administradores. */
-export const anularVenta = (ventaId, motivo) =>
-  pedir(`${API_ROOT}/ventas/${ventaId}/anular`, { method: "POST", body: JSON.stringify({ motivo }) },
+/** Anula una venta; según los permisos puede necesitar una autorización (ver conAutorizacion). */
+export const anularVenta = (ventaId, motivo, autorizacion = null) =>
+  pedir(`${API_ROOT}/ventas/${ventaId}/anular`, { method: "POST", body: JSON.stringify({ motivo, autorizacion }) },
     "No se pudo anular la venta");
 
 // Desde este total, una factura a consumidor final tiene que llevar DNI o CUIT (RG 5866; el servidor tiene el valor vigente)

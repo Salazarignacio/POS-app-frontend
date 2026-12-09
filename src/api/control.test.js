@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { anotarQuitado, anulacionesAlCobrar, conMaximos, leerQuitados, limpiarQuitados } from "./control";
+import { AUTORIZACION_REQUERIDA, anotarQuitado, anulacionesAlCobrar, conAutorizacion, conMaximos, leerQuitados, limpiarQuitados } from "./control";
 
 // Los tests corren sin navegador: localStorage mínimo en memoria
 const datos = new Map();
@@ -40,5 +40,36 @@ describe("anulaciones del carrito", () => {
     expect(leerQuitados()).toHaveLength(1);
     limpiarQuitados();
     expect(leerQuitados()).toEqual([]);
+  });
+});
+
+describe("autorización en la caja", () => {
+  const falta = (mensaje) => Object.assign(new Error(mensaje), { codigo: AUTORIZACION_REQUERIDA });
+
+  it("sin necesidad de autorización no pide nada", async () => {
+    const pedir = async () => { throw new Error("no debería pedir"); };
+    expect(await conAutorizacion(async () => "ok", pedir)).toBe("ok");
+  });
+
+  it("pide autorización y la vuelve a pedir si la que dieron no alcanza", async () => {
+    const usadas = [];
+    const operacion = async (autorizacion) => {
+      usadas.push(autorizacion);
+      if (autorizacion !== "de-la-duena") throw falta(autorizacion ? "marta no puede autorizar esto" : "Hace falta autorización");
+      return "anulada";
+    };
+    const firmas = ["de-marta", "de-la-duena"];
+    const motivos = [];
+    const pedir = async (motivo) => {
+      motivos.push(motivo);
+      return firmas.shift();
+    };
+    expect(await conAutorizacion(operacion, pedir)).toBe("anulada");
+    expect(usadas).toEqual([null, "de-marta", "de-la-duena"]);
+    expect(motivos[1]).toMatch(/marta no puede/);
+  });
+
+  it("otros errores no piden autorización", async () => {
+    await expect(conAutorizacion(async () => { throw new Error("sin caja"); }, async () => "x")).rejects.toThrow("sin caja");
   });
 });

@@ -3,8 +3,8 @@ import { API_ROOT, apiFetch } from "./http";
 /**
  * Controles contra robos en la caja.
  *
- * - Autorización: cuando un cajero cobra por debajo del precio de lista, aplica un descuento o retira efectivo,
- *   el servidor responde AUTORIZACION_REQUERIDA y un administrador escribe su usuario y contraseña en la caja.
+ * - Autorización: si los permisos del rol lo piden (descuentos, retiros, anulaciones, clientes de fiado...),
+ *   el servidor responde AUTORIZACION_REQUERIDA y un administrador o encargado escribe su usuario y contraseña.
  * - Anulaciones: lo que estuvo en el carrito y no se cobró (productos sacados, cantidades bajadas o el carrito
  *   cancelado) se manda al servidor a nombre del cajero.
  */
@@ -30,29 +30,37 @@ export async function leerError(res, porDefecto) {
   return error;
 }
 
-/** Un administrador autoriza en la caja: devuelve { autorizacion, usuario }. No cambia la sesión del cajero. */
+/**
+ * Un administrador o encargado autoriza en la caja: devuelve { autorizacion, usuario }. No cambia la sesión
+ * del cajero. La autorización sirve para una sola operación; si el encargado no puede autorizar esa operación
+ * en particular, el servidor lo dice al usarla y se vuelve a pedir.
+ */
 export async function autorizar(usuario, contrasena) {
   const res = await apiFetch(`${API_ROOT}/auth/autorizar`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ usuario, contrasena }),
   });
-  if (res.status === 403) throw new Error("Solo un administrador puede autorizar");
+  if (res.status === 403) throw new Error("Solo un administrador o encargado puede autorizar");
   if (!res.ok) throw await leerError(res, "No se pudo autorizar");
   return res.json();
 }
 
 /**
- * Hace la operación; si el servidor pide la autorización de un administrador, la pide en pantalla
- * (pedirAutorizacion, del contexto de caja) y la repite con ella. operacion(autorizacion) devuelve una promesa.
+ * Hace la operación; si el servidor pide autorización, la pide en pantalla (pedirAutorizacion, del contexto
+ * de caja) y la repite con ella. operacion(autorizacion) devuelve una promesa. Cada autorización sirve una sola
+ * vez: si quien autorizó no podía (por ejemplo, un encargado sin ese permiso), se vuelve a pedir, hasta 3 veces.
  * Si nadie autoriza, se rechaza con Error("Sin autorización").
  */
 export async function conAutorizacion(operacion, pedirAutorizacion) {
-  try {
-    return await operacion(null);
-  } catch (error) {
-    if (error.codigo !== AUTORIZACION_REQUERIDA) throw error;
-    return operacion(await pedirAutorizacion(error.message));
+  let autorizacion = null;
+  for (let intento = 0; ; intento++) {
+    try {
+      return await operacion(autorizacion);
+    } catch (error) {
+      if (error.codigo !== AUTORIZACION_REQUERIDA || intento >= 3) throw error;
+      autorizacion = await pedirAutorizacion(error.message);
+    }
   }
 }
 

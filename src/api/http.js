@@ -40,17 +40,56 @@ export async function login(usuario, contrasena) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || "No se pudo iniciar sesión");
-  guardarSesion({ token: data.token, usuario: data.usuario, rol: data.rol, vence: data.vence });
+  guardarSesion({ token: data.token, usuario: data.usuario, rol: data.rol, permisos: data.permisos, vence: data.vence });
   return data;
 }
 
 /**
- * Roles: un CAJERO vende, fía y cobra fiado; un ADMIN además edita productos, proveedores y usuarios.
- * Sesiones guardadas antes de que existieran los roles eran del administrador.
- * Esto solo decide qué muestra la app: los permisos los controla el servidor en cada pedido.
+ * Roles: ADMIN puede todo; ENCARGADO y CAJERO, lo que el administrador les habilite en "Permisos".
+ * Cada acción está PERMITIDO, AUTORIZACION (hace falta que un administrador o encargado autorice en la caja)
+ * o NO. Esto solo decide qué muestra la app: los permisos los controla el servidor en cada pedido.
+ * Una sesión sin rol o sin permisos (guardada con una versión vieja) no habilita nada hasta refrescarlos.
  */
-export const esAdmin = (sesion) => !!sesion && (sesion.rol ?? "ADMIN") === "ADMIN";
-export const esCajero = (sesion) => !!sesion && sesion.rol === "CAJERO";
+export const esAdmin = (sesion) => !!sesion && sesion.rol === "ADMIN";
+
+export const NOMBRES_ROL = { ADMIN: "Administrador", ENCARGADO: "Encargado", CAJERO: "Cajero" };
+
+/** "PERMITIDO", "AUTORIZACION" o "NO". */
+export function estadoPermiso(sesion, accion) {
+  if (!sesion) return "NO";
+  if (sesion.rol === "ADMIN") return "PERMITIDO";
+  return sesion.permisos?.[accion]?.estado ?? "NO";
+}
+
+/** Lo puede hacer sin pedir nada (para pantallas y tareas de oficina). */
+export const permitido = (sesion, accion) => estadoPermiso(sesion, accion) === "PERMITIDO";
+
+/** Lo puede hacer, aunque sea con autorización (para mostrar el botón). */
+export const puede = (sesion, accion) => estadoPermiso(sesion, accion) !== "NO";
+
+let ultimoRefresco = 0;
+
+/**
+ * Vuelve a leer el rol y los permisos de la sesión: el administrador puede cambiarlos con la app abierta.
+ * Usa fetch directo (no apiFetch) para no entrar en un ciclo si responde 403.
+ */
+export async function refrescarPermisos({ forzar = false } = {}) {
+  const sesion = leerSesion();
+  if (!sesion) return;
+  if (!forzar && Date.now() - ultimoRefresco < 30_000) return;
+  ultimoRefresco = Date.now();
+  try {
+    const res = await fetch(`${API_ROOT}/permisos/mios`, { headers: { Authorization: `Bearer ${sesion.token}` } });
+    if (!res.ok) return;
+    const { rol, permisos } = await res.json();
+    const actual = leerSesion();
+    if (actual?.token !== sesion.token) return;
+    if (actual.rol === rol && JSON.stringify(actual.permisos) === JSON.stringify(permisos)) return;
+    guardarSesion({ ...actual, rol, permisos });
+  } catch {
+    /* sin conexión: se usan los permisos que había */
+  }
+}
 
 export function logout() {
   guardarSesion(null);
@@ -81,7 +120,18 @@ export async function apiFetch(url, opciones = {}) {
     });
   }
   if (res.status === 403) {
-    return new Response("Tu usuario no tiene permiso para hacer esto. Pedíselo a un administrador.", {
+    // Puede que el administrador le haya cambiado los permisos: se actualizan para no mostrar lo que no puede
+    refrescarPermisos({ forzar: true });
+    let mensaje = "";
+    try {
+      mensaje = JSON.parse(await res.text()).error || "";
+    } catch {
+      /* el 403 no trae un mensaje propio */
+    }
+    if (!mensaje || mensaje === "No tenés permiso para hacer esto.") {
+      mensaje = "Tu usuario no tiene permiso para hacer esto. Pedíselo a un administrador.";
+    }
+    return new Response(mensaje, {
       status: 403,
       headers: { "Content-Type": "text/plain; charset=utf-8" },
     });

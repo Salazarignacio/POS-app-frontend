@@ -155,3 +155,35 @@
   margin: 8px 0 0;
   padding-left: 18px;
 }
+
+/* Permisos de cajeros y encargados */
+.permisos-tabla td:not(:first-child) {
+  width: 190px;
+}
+.permisos-grupo td {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  opacity: 0.7;
+  padding-top: 16px;
+}
+.permisos-cambiado select {
+  border-color: var(--bs-warning, #f0ad4e);
+  box-shadow: 0 0 0 1px var(--bs-warning, #f0ad4e);
+}
+.permisos-tope {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+@media (max-width: 576px) {
+  .permisos-tabla td:not(:first-child) {
+    width: auto;
+  }
+  .permisos-grupo td {
+    padding-top: 8px;
+  }
+}

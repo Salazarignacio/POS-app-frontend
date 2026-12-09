@@ -3,7 +3,7 @@ import { Spinner } from "react-bootstrap";
 import { toast } from "react-hot-toast";
 import { getVentas } from "../api/VentaService";
 import { estadoComprobante, reintentarComprobante } from "../api/FacturacionService";
-import { esAdmin } from "../api/http";
+import { permitido, puede } from "../api/http";
 import useSesion from "../context/useSesion";
 import useNegocio from "../context/useNegocio";
 import { useCaja } from "../context/caja";
@@ -64,8 +64,13 @@ export default function HistorialVentas() {
   const [error, setError] = useState("");
   const [abiertas, setAbiertas] = useState(() => new Set());
   // Vista: ventas una por una, o cajas (turnos) con su cierre
-  const [vista, setVista] = useState("ventas");
-  const admin = esAdmin(useSesion());
+  const [vistaElegida, setVista] = useState("ventas");
+  const sesion = useSesion();
+  // Sin sesión (demo de solo lectura) se muestra todo; con sesión, según los permisos
+  const verVentas = !sesion || permitido(sesion, "VENTAS_VER");
+  const verCajas = !sesion || permitido(sesion, "CAJAS_VER");
+  const vista = vistaElegida === "cajas" ? (verCajas ? "cajas" : "ventas") : verVentas ? "ventas" : "cajas";
+  const puedeAnular = puede(sesion, "VENTA_ANULAR");
   const negocio = useNegocio();
   const caja = useCaja();
   const [anulando, setAnulando] = useState(null);
@@ -125,8 +130,8 @@ export default function HistorialVentas() {
   }, [desde, hasta]);
 
   useEffect(() => {
-    cargar();
-  }, [cargar]);
+    if (verVentas) cargar();
+  }, [cargar, verVentas]);
 
   const elegirRango = (id) => {
     const r = rangoDe(id, hoy);
@@ -199,12 +204,16 @@ export default function HistorialVentas() {
         <div className="historial-vistas" role="tablist" aria-label="Ver">
           <h2 className="historial-titulo">{vista === "ventas" ? "Historial de ventas" : "Cajas"}</h2>
           <div className="historial-rangos">
-            <button type="button" role="tab" aria-selected={vista === "ventas"} className={vista === "ventas" ? "activo" : ""} onClick={() => setVista("ventas")}>
-              Ventas
-            </button>
-            <button type="button" role="tab" aria-selected={vista === "cajas"} className={vista === "cajas" ? "activo" : ""} onClick={() => setVista("cajas")}>
-              Cajas
-            </button>
+            {verVentas && (
+              <button type="button" role="tab" aria-selected={vista === "ventas"} className={vista === "ventas" ? "activo" : ""} onClick={() => setVista("ventas")}>
+                Ventas
+              </button>
+            )}
+            {verCajas && (
+              <button type="button" role="tab" aria-selected={vista === "cajas"} className={vista === "cajas" ? "activo" : ""} onClick={() => setVista("cajas")}>
+                Cajas
+              </button>
+            )}
           </div>
         </div>
         <div className="historial-filtros">
@@ -440,7 +449,7 @@ export default function HistorialVentas() {
                                     {reintentando === c.id ? "Pidiendo a ARCA..." : `Reintentar ${c.nombre}`}
                                   </button>
                                 ))}
-                              {admin && !v.anuladaEn && (
+                              {puedeAnular && !v.anuladaEn && (
                                 <button type="button" className="historial-btn peligro" onClick={() => setAnulando(v)}>
                                   <i className="fa-solid fa-rotate-left me-1" aria-hidden="true"></i>
                                   Anular / devolver
