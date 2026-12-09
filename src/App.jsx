@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import MainPage from "./pages/MainPage.jsx";
 import EditComponent from "./components/EditComponent.jsx";
 import SmartImport from "./components/SmartImport.jsx";
@@ -7,7 +7,6 @@ import "./style/Style.css";
 import { ProductProviderWrapper } from "./context/ProductContext.jsx";
 import { SelectedProviderWrapper } from "./context/SelectedIds.jsx";  
 import VentasComponent from "./components/VentasComponent.jsx";       
-import BalanceWeb from "./components/BalanceWeb.jsx";
 import HistorialVentas from "./components/HistorialVentas.jsx";
 import ControlStock from "./components/ControlStock.jsx";
 import CuentasFiado from "./components/CuentasFiado.jsx";
@@ -63,10 +62,11 @@ function App() {
                       <Route path="/destroy" element={<DeleteProductoBDC />} />
                       <Route path="/" element={<VentasComponent />} />
 
-                      <Route path="/balance" element={<BalanceWeb isDarkMode={dark} />} />
                       <Route path="/historial" element={<HistorialVentas />} />
                       <Route path="/fiado" element={<CuentasFiado />} />
                       <Route path="/stock" element={<ControlStock />} />
+                      {/* Rutas viejas o mal escritas (por ejemplo la del Balance, que ya no existe) vuelven a Ventas */}
+                      <Route path="*" element={<Navigate to="/" replace />} />
                     </Routes>
                     <GlobalAiChat />
                   </MainPage>
