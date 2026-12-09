@@ -37,7 +37,7 @@ export default function ControlStock() {
 
   useEffect(() => {
     let vigente = true;
-    getAll()
+    getAll({ completo: true })
       .then((lista) => vigente && setProductos(lista))
       .catch((e) => vigente && setError(e.message));
     return () => {
@@ -45,7 +45,7 @@ export default function ControlStock() {
     };
   }, []);
 
-  const recargarProductos = () => getAll().then(setProductos).catch(() => {});
+  const recargarProductos = () => getAll({ completo: true }).then(setProductos).catch(() => {});
 
   const confirmarConteo = async (nota, items, resumen) => {
     const aviso = resumen.sinCargar > 0 ? `\n\n${plural(resumen.sinCargar, "producto", "productos")} sin cantidad no se van a tocar.` : "";

@@ -105,7 +105,7 @@ export default function ActualizarPrecios({ modo, setModo }) {
       if (conPrecio.length === 0) throw new Error("No encontré productos con precio en el archivo.");
 
       setProgreso("Cargando tus productos...");
-      let catalogo = await getAll();
+      let catalogo = await getAll({ completo: true });
       if (proveedorId !== "todos") {
         catalogo = catalogo.filter((p) => String(p.proveedorId) === String(proveedorId));
         if (catalogo.length === 0) throw new Error("Ese proveedor no tiene productos asignados. Elegí 'Todos mis productos'.");
