@@ -65,7 +65,13 @@ export default function PrimerosPasos() {
 
   return (
     <aside className={`pasos-tarjeta ${abierta ? "abierta" : ""}`} aria-label="Primeros pasos">
-      <button type="button" className="pasos-cabecera" onClick={alternar} aria-expanded={abierta}>
+      <button
+        type="button"
+        className="pasos-cabecera"
+        onClick={alternar}
+        aria-expanded={abierta}
+        title={`Primeros pasos: ${estado.hechos} de ${estado.total}`}
+      >
         <i className="fa-solid fa-flag-checkered" aria-hidden="true"></i>
         <span>
           Primeros pasos{!sesion ? " · Demo" : sesion.rol !== "ADMIN" ? ` · ${NOMBRES_ROL[sesion.rol] ?? ""}` : ""}

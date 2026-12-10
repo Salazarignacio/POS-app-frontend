@@ -21,7 +21,7 @@ export default function DeleteProductoBDC({ id }) {
   if (sesion && !permitido(sesion, "PRODUCTO_BORRAR")) return null;
   return (
     <>
-      <Button className="btn-edit" onClick={() => destroyBD(id)} title="Eliminar Producto">
+      <Button className="btn-edit" onClick={() => destroyBD(id)} title="Eliminar producto">
         <i className="fa-regular fa-trash-can"></i>
       </Button>
     </>

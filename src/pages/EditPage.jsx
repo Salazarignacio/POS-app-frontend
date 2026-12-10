@@ -181,8 +181,8 @@ export default function EditPage({
                   : searchCriteria === "categoria"
                   ? "Buscar por Categoría..."
                   : searchCriteria === "codigo"
-                  ? "Buscar por Código..."
-                  : "Buscar por Código, Nombre o Categoría..."
+                  ? "Buscar por código…"
+                  : "Buscar por código, nombre o categoría…"
               }
               style={{ paddingRight: "75px" }}
             />

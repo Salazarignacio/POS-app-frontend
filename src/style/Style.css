@@ -2756,3 +2756,68 @@ body.dark .update-form input::placeholder {
   display: block;
   margin-top: 0.35rem;
 }
+
+/* --- Esquina superior derecha: modo oscuro, colores, sesión y ayuda como una sola barra ---
+   Los cuatro botones siguen en su lugar; en escritorio pierden el círculo propio y comparten un fondo,
+   con íconos del mismo color (la sesión iniciada sigue marcada con el color de la app). */
+@media (min-width: 769px) {
+  .barra-esquina {
+    position: fixed;
+    top: 12px;
+    right: 16px;
+    width: 60px;
+    height: 228px;
+    border-radius: 30px;
+    background: var(--bg-contenedores);
+    box-shadow: var(--sh-contenedores);
+    z-index: 4; /* debajo de los cuatro botones (la ayuda vive dentro del panel, que es z-index 5) */
+    pointer-events: none;
+  }
+  .darkMode,
+  .paleta-btn,
+  .sesion-btn,
+  .ayuda-btn {
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--n-600) !important;
+    font-size: 1.05rem !important;
+  }
+  .sesion-btn.sesion-activa {
+    color: var(--acento-texto) !important;
+  }
+  .darkMode:hover,
+  .paleta-btn:hover,
+  .sesion-btn:hover,
+  .ayuda-btn:hover {
+    background: rgba(var(--acento-rgb), 0.12) !important;
+    color: var(--acento-texto) !important;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+  .darkMode:active {
+    transform: scale(0.94) !important;
+  }
+  body.dark .darkMode,
+  body.dark .paleta-btn,
+  body.dark .sesion-btn,
+  body.dark .ayuda-btn {
+    color: var(--n-300) !important;
+  }
+}
+
+/* --- Lista de productos (Edición): filas más bajas, precios con la letra de cifras ---
+   La altura la ponían los tres íconos de acciones; con filas más bajas entran más productos por pantalla */
+.productos-edit .producto-row,
+.producto-row {
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
+}
+.producto-row .prod-edit-btn .btn-edit {
+  padding: 6px 8px !important;
+}
+.producto-row span.precio {
+  font-family: var(--fuente-cifras) !important;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600 !important;
+  font-size: 1rem;
+}

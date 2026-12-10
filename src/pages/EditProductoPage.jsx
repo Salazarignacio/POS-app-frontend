@@ -55,13 +55,13 @@ export default function EditProductoPage({ props, onPrint, clearSearch }) {
         <span className="proveedor">{props.proveedorNombre || "-"}</span>
         <span className="precio">${Number(props.precio ?? 0).toLocaleString("es-AR")}</span>
         <span className="stock">
-          <span className={`stock-chip ${Number(props.stock) <= 0 ? "sin-stock" : ""}`}>
+          <span className={`stock-chip ${Number(props.stock) < 0 ? "negativo" : Number(props.stock) === 0 ? "sin-stock" : ""}`}>
             {Number(props.stock ?? 0).toLocaleString("es-AR")}
           </span>
         </span>
 
         <div className="prod-edit-btn">
-          <Button variant="primary" className="btn-edit" onClick={onPrint} title="Imprimir Etiqueta">
+          <Button variant="primary" className="btn-edit" onClick={onPrint} title="Imprimir etiqueta">
             <i className="fa-solid fa-print"></i>
           </Button>
           <ModalUpdate id={props.id}></ModalUpdate>

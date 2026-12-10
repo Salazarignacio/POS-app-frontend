@@ -187,7 +187,7 @@ export default function MovimientosStock() {
                 <th>Tipo</th>
                 <th className="num">Cantidad</th>
                 <th className="num">Stock</th>
-                <th>Precio</th>
+                <th className="num">Precio</th>
                 <th>Usuario</th>
                 <th>Detalle</th>
               </tr>
