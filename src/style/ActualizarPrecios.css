@@ -265,10 +265,8 @@
   top: 0;
   z-index: 1;
   background: var(--bg-contenedores);
-  font-size: 0.75rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   opacity: 0.85;
   padding: 8px 10px;
   border-bottom: 1px solid var(--n-200);
@@ -320,13 +318,11 @@
   margin-top: 2px;
 }
 .ap-origen {
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 700;
   padding: 1px 7px;
   border-radius: 999px;
   background: var(--white-black);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 .ap-origen.ia {
   background: rgba(var(--acento-rgb), 0.14);

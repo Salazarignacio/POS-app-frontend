@@ -1064,10 +1064,8 @@ background-color: red; */
   margin-left: 8px;
   padding: 1px 7px;
   border-radius: 999px;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
   background: rgba(128, 128, 128, 0.18);
   opacity: 0.85;
   white-space: nowrap;
@@ -1089,12 +1087,10 @@ background-color: red; */
 
 /* Título chico, como etiqueta: el protagonista es el total */
 .t-page .ticket-title {
-  font-size: 0.78rem;
+  font-size: 0.95rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
   text-align: left;
-  opacity: 0.6;
+  opacity: 0.8;
   margin: 0.25rem 0 -0.6rem 0.2rem;
 }
 
@@ -1136,9 +1132,9 @@ background-color: red; */
   padding-top: 0.6rem;
 }
 .t-page .ticket-row.total strong {
-  font-size: 2.4rem;
+  font-size: 2.9rem;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  line-height: 1;
   color: var(--acento);
   font-variant-numeric: tabular-nums;
 }

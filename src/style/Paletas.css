@@ -188,10 +188,8 @@
   gap: 2px;
 }
 .paleta-menu-titulo {
-  font-size: 0.72rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   opacity: 0.6;
   padding: 4px 8px 6px;
 }
@@ -283,10 +281,8 @@
   gap: 20px 28px;
 }
 .atajos-grupos h3 {
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--acento);
   margin: 0 0 10px;
 }

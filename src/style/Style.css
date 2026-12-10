@@ -940,8 +940,6 @@ li {
 
   font-weight: 700;
   font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
   color: var(--font-color);
   opacity: 0.8;
 
@@ -1006,12 +1004,10 @@ li {
 /* --- Inputs con Contraste y DefiniciÃ³n --- */
 
 .form-label {
-  font-size: 0.72rem !important;
+  font-size: 0.82rem !important;
   font-weight: 700 !important;
   color: var(--n-500) !important; /* Muted Slate en Light Mode */
   margin-bottom: 0.45rem !important;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   opacity: 1;
 }
 
@@ -1736,8 +1732,6 @@ body.dark .input-soft:focus {
 .scan-text {
   font-family: 'Courier New', Courier, monospace;
   font-weight: bold;
-  letter-spacing: 2px;
-  text-transform: uppercase;
   color: var(--btn-ppal);
   animation: blink-text 1s infinite alternate;
 }
@@ -2665,11 +2659,9 @@ body.dark .input-pill:focus {
 /* Etiquetas del formulario estilo Daily Box Control */
 .update-form .form-label {
   display: block !important;
-  font-size: 0.65rem !important;
+  font-size: 0.82rem !important;
   font-weight: 800 !important;
   color: var(--n-500) !important;
-  text-transform: uppercase !important;
-  letter-spacing: 0.5px !important;
   margin-bottom: 0.35rem !important;
 }
 
@@ -2682,8 +2674,6 @@ body.dark .update-form .form-label {
   border-radius: 8px !important;
   padding: 12px 28px !important;
   font-weight: 800 !important;
-  text-transform: uppercase !important;
-  letter-spacing: 0.5px !important;
   font-size: 0.9rem !important;
   transition: all 0.2s ease !important;
   margin-top: 0.75rem !important;
