@@ -56,6 +56,8 @@ describe("manual", () => {
     expect(de(cajero)).toEqual(expect.arrayContaining(["caja", "vender", "fiado", "anular", "autorizacion"]));
     expect(de(cajero)).not.toEqual(expect.arrayContaining(["usuarios"]));
     expect(de(cajero)).not.toContain("permisos");
+    expect(de(cajero)).not.toContain("fondo-caja");
+    expect(de(cajero)).not.toContain("conciliacion");
     expect(de(cajero)).not.toContain("lista-excel");
     expect(de(encargada)).toContain("lista-excel");
     expect(de(encargada)).toContain("historial");
@@ -81,6 +83,9 @@ describe("buscarSecciones", () => {
     expect(primera("¿cómo cierro la caja?")).toBe("caja");
     expect(primera("olvidé la contraseña")).toBe("problemas");
     expect(primera("quiero poner el modo oscuro")).toBe("colores");
+    expect(primera("el posnet no coincide con lo que vendí con tarjeta")).toBe("conciliacion");
+    expect(primera("cómo fijo el fondo de caja")).toBe("fondo-caja");
+    expect(primera("dónde están las copias de seguridad")).toBe("copias");
   });
 
   it("sin palabras útiles o sin coincidencias, nada", () => {
@@ -131,7 +136,7 @@ describe("primeros pasos", () => {
     const e = estadoPasos(admin, { hechos: ["permisos"], oculto: false }, { negocio: true, productos: false });
     expect(e.pasos.filter((p) => p.hecho).map((p) => p.id)).toEqual(["negocio", "permisos"]);
     expect(e.pasos.find((p) => p.id === "negocio").automatico).toBe(true);
-    expect([e.hechos, e.total, e.completo]).toEqual([2, 5, false]);
+    expect([e.hechos, e.total, e.completo]).toEqual([2, PASOS_ADMIN.length, false]);
   });
 
   it("todo hecho es completo", () => {
