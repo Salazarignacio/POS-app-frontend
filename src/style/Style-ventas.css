@@ -816,7 +816,7 @@ background-color: red; */
     height: auto !important;
   }
 
-  .btn-print-text {
+  .btn-cobrar-texto {
     display: inline !important;
     font-size: 0.95rem !important;
     font-weight: 600 !important;
@@ -1033,8 +1033,30 @@ background-color: red; */
   }
 }
 
-.btn-print-text {
-  display: none;
+/* Botón de cobrar: impresora + "Cobrar F9" */
+.ticket-actions .btn-print {
+  flex-direction: row !important;
+  gap: 16px !important;
+}
+.ticket-actions .btn-print img {
+  width: 5rem !important;
+  height: auto !important;
+}
+.btn-cobrar-texto {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.btn-cobrar-texto kbd {
+  font-size: 0.7rem;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.18);
+  color: inherit;
+  box-shadow: none;
 }
 
 /* Productos por peso */

@@ -1,4 +1,5 @@
 import { Button } from "react-bootstrap";
+import { pedirLogin } from "../ayuda/destino";
 import printlogo from "../assets/printlogo.png";
 import { useState, useEffect, useRef } from "react";
 import { toast } from "react-hot-toast";
@@ -300,7 +301,13 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
             <span>
               <i className="fa-regular fa-circle-user"></i>
             </span>
-            <strong>{usuario ?? "Sin sesión"}</strong>
+            {usuario ? (
+              <strong>{usuario}</strong>
+            ) : (
+              <button type="button" className="ticket-iniciar" onClick={pedirLogin} title="Iniciar sesión para vender">
+                Iniciar sesión
+              </button>
+            )}
           </div>
           <div className="ticket-row ticket-row-meta">
             <i className="fa-regular fa-calendar-days"></i>
@@ -314,7 +321,7 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
           </div>
           <div className="ticket-row">
             <i className="fa-solid fa-cart-shopping"></i>
-            <strong>{items} artículos</strong>
+            <strong>{items} {items === 1 ? "artículo" : "artículos"}</strong>
           </div>
 
           {discount > 0 && (
@@ -360,11 +367,13 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
         <Button
           className={`btn-print w-100 ${isPrinting ? "animating-print" : ""}`}
           onClick={handlePrint}
-          title="Imprimir (F9 / Ctrl+P)"
+          title="Cobrar e imprimir el ticket (F9)"
           disabled={prods.length === 0 || isPrinting}
         >
-          <img src={printlogo} alt="Imprimir" />
-          <span className="btn-print-text">Imprimir</span>
+          <img src={printlogo} alt="" aria-hidden="true" />
+          <span className="btn-cobrar-texto">
+            Cobrar <kbd>F9</kbd>
+          </span>
         </Button>
         <Button
           className="btn-cancel w-100"

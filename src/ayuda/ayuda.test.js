@@ -117,6 +117,7 @@ describe("primeros pasos", () => {
     expect(pasosPara(admin)).toBe(PASOS_ADMIN);
     expect(pasosPara(cajero)).toBe(PASOS_CAJA);
     expect(pasosPara(encargada)).toBe(PASOS_CAJA);
+    expect(pasosPara(null)).toBe(PASOS_ADMIN); // en la demo se ve cómo arranca el negocio
   });
 
   it("un paso está hecho si se tildó o si la app lo detectó", () => {

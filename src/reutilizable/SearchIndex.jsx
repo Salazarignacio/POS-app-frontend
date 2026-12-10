@@ -5,12 +5,17 @@ import { Html5Qrcode } from "html5-qrcode";
 import { Modal } from "react-bootstrap";
 import { toast } from "react-hot-toast";
 import { playScanBeep } from "./sound";
+import useSesion from "../context/useSesion";
+import { puede } from "../api/http";
+
+const TEXTO_BUSCADOR = "Buscá por nombre o código, o pasá el lector";
 
 export default function SearchIndex({ searchPosible, searchCode, posibles, inputRef, onAjustarUltimo, onFiar, puedeFiar, onNoEncontrado, onSinCargar }) {
+  const sesion = useSesion();
   const [code, setCode] = useState("");
   const [open, setOpen] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(-1);
-  const [placeholder, setPlaceholder] = useState("Ingrese el código del producto ");
+  const [placeholder, setPlaceholder] = useState(TEXTO_BUSCADOR);
   const itemsRef = useRef([]);
   const containerRef = useRef(null);
   
@@ -43,7 +48,7 @@ export default function SearchIndex({ searchPosible, searchCode, posibles, input
     if (!found && !onNoEncontrado?.(codigo, cantidad)) {
       setPlaceholder("⚠️ Producto no encontrado");
       setTimeout(() => {
-        setPlaceholder("Ingrese el código del producto ");
+        setPlaceholder(TEXTO_BUSCADOR);
       }, 2000);
     }
   };
@@ -287,9 +292,12 @@ export default function SearchIndex({ searchPosible, searchCode, posibles, input
         )}
       </div>
 
-      <div className="create-product-btn-wrapper">
-        <ModalCreate />
-      </div>
+      {/* Crear un producto: en la demo se muestra; con sesión, solo a quien puede editar productos */}
+      {(!sesion || puede(sesion, "PRODUCTO_EDITAR")) && (
+        <div className="create-product-btn-wrapper">
+          <ModalCreate />
+        </div>
+      )}
 
       {onSinCargar && (
         <button
