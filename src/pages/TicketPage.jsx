@@ -120,7 +120,6 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
       limpiarQuitados();
     }
     setProductos([]);
-    localStorage.removeItem("productos");
     volverAlBuscador();
   };
 
@@ -156,7 +155,6 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
     }
     procesandoRef.current = false;
     setProductos([]);
-    localStorage.removeItem("productos");
     volverAlBuscador();
   };
 
@@ -179,7 +177,6 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
     setTimeout(() => {
       window.print();
       setProductos([]);
-      localStorage.removeItem("productos");
       setCobro(null);
       setVendida(null);
       setIsPrinting(false);
