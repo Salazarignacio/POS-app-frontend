@@ -11,6 +11,7 @@ import AnularVentaModal from "./AnularVentaModal";
 import TicketImpreso from "./TicketImpreso";
 import { nombreMedio } from "../api/medios";
 import { articulosDe, formatearCantidad, sumarPeso } from "../api/peso";
+import FondoCaja from "./FondoCaja";
 import CajasHistorial from "./CajasHistorial";
 import { imprimirReporte } from "../api/ReporteVentas";
 import "../style/Historial.css";
@@ -274,7 +275,10 @@ export default function HistorialVentas() {
       </header>
 
       {vista === "cajas" ? (
-        <CajasHistorial desde={desde} hasta={hasta} />
+        <>
+          <FondoCaja />
+          <CajasHistorial desde={desde} hasta={hasta} />
+        </>
       ) : (
       <>
       <section className="historial-resumen" aria-label="Resumen del período">

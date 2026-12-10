@@ -343,3 +343,27 @@ button.caja-barra:hover {
   font-size: 1rem;
   text-align: right;
 }
+
+/* Fondo de caja (administrador), arriba del historial de cajas */
+.fondo-caja {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(var(--acento-rgb), 0.35);
+  background: rgba(var(--acento-rgb), 0.06);
+  font-size: 0.9rem;
+}
+.fondo-caja > span {
+  flex: 1 1 260px;
+}
+.fondo-caja.sin-fondo {
+  border-color: rgba(220, 38, 38, 0.45);
+  background: rgba(220, 38, 38, 0.06);
+}
+.fondo-caja .caja-con-signo {
+  max-width: 180px;
+}
