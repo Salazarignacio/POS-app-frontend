@@ -1,6 +1,5 @@
 import { Button } from "react-bootstrap";
 import { pedirLogin } from "../ayuda/destino";
-import printlogo from "../assets/printlogo.png";
 import { useState, useEffect, useRef } from "react";
 import { toast } from "react-hot-toast";
 import { CAJA_CERRADA, registrarVenta } from "../api/VentaService";
@@ -294,34 +293,28 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
   return (
     <div className="t-page">
       <div className="ticket-content">
-        <h3 className="ticket-title">Resumen de Venta</h3>
+        <h3 className="ticket-title">Venta actual</h3>
 
         <div className="ticket-info">
-          <div className="ticket-row ticket-row-meta">
-            <span>
-              <i className="fa-regular fa-circle-user"></i>
+          <div className="ticket-meta">
+            <span className="ticket-chip">
+              <i className="fa-regular fa-circle-user" aria-hidden="true"></i>
+              {usuario ? (
+                usuario
+              ) : (
+                <button type="button" className="ticket-iniciar" onClick={pedirLogin} title="Iniciar sesión para vender">
+                  Iniciar sesión
+                </button>
+              )}
             </span>
-            {usuario ? (
-              <strong>{usuario}</strong>
-            ) : (
-              <button type="button" className="ticket-iniciar" onClick={pedirLogin} title="Iniciar sesión para vender">
-                Iniciar sesión
-              </button>
-            )}
-          </div>
-          <div className="ticket-row ticket-row-meta">
-            <i className="fa-regular fa-calendar-days"></i>
-            <strong>{fechaFormateada}</strong>
-          </div>
-          <div className="ticket-row ticket-row-meta">
-            <span>
-              <i className="fa-regular fa-clock"></i>
+            <span className="ticket-chip ticket-row-meta" title={fechaFormateada}>
+              <i className="fa-regular fa-clock" aria-hidden="true"></i>
+              {hora}
             </span>
-            <strong>{hora}</strong>
-          </div>
-          <div className="ticket-row">
-            <i className="fa-solid fa-cart-shopping"></i>
-            <strong>{items} {items === 1 ? "artículo" : "artículos"}</strong>
+            <span className="ticket-chip">
+              <i className="fa-solid fa-basket-shopping" aria-hidden="true"></i>
+              {items} {items === 1 ? "artículo" : "artículos"}
+            </span>
           </div>
 
           {discount > 0 && (
@@ -370,9 +363,10 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
           title="Cobrar e imprimir el ticket (F9)"
           disabled={prods.length === 0 || isPrinting}
         >
-          <img src={printlogo} alt="" aria-hidden="true" />
+          <i className="fa-solid fa-cash-register btn-cobrar-icono" aria-hidden="true"></i>
           <span className="btn-cobrar-texto">
-            Cobrar <kbd>F9</kbd>
+            Cobrar{prods.length > 0 && <span className="btn-cobrar-monto">${totalFormateado}</span>}
+            <kbd>F9</kbd>
           </span>
         </Button>
         <Button

@@ -288,10 +288,17 @@ export default function VentasComponent() {
             onSinCargar={puedeFuera ? () => setSinCargar({ texto: "", cantidad: null }) : undefined}
           ></SearchIndex>
           {productos.length === 0 ? (
-            <div className="no-products d-flex flex-column align-items-center justify-content-center py-5 h-100">
-               <i className="fa-solid fa-cart-plus fa-3x mb-3 opacity-20"></i>
-               <p className="fs-5 fw-bold opacity-50">Tu carrito está vacío</p>
-               <p className="small opacity-40">Busca productos para comenzar la venta</p>
+            <div className="carrito-vacio">
+              <div className="carrito-vacio-icono" aria-hidden="true">
+                <i className="fa-solid fa-barcode"></i>
+              </div>
+              <h4>Listo para vender</h4>
+              <p>Escaneá un producto o escribí su nombre en el buscador.</p>
+              <ul className="carrito-vacio-pasos">
+                <li><kbd>Enter</kbd> agrega</li>
+                <li><kbd>3*</kbd> + código agrega 3</li>
+                <li><kbd>F9</kbd> cobra</li>
+              </ul>
             </div>
           ) : (
             <>
