@@ -18,21 +18,28 @@ import {
 
 const fecha = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
-/** Se fija en el servidor qué pasos ya están hechos. Lo que no se pueda consultar queda como no hecho. */
-async function detectar(sesion) {
-  const ok = (promesa, condicion) => promesa.then(condicion).catch(() => false);
-  if (esAdmin(sesion)) {
+// Cómo saber en el servidor si cada paso ya está hecho. Lo que no se pueda consultar queda como no hecho.
+const ok = (promesa, condicion) => promesa.then(condicion).catch(() => false);
+const DETECTORES = {
+  negocio: () => ok(cargarNegocio(), (n) => !!n?.nombre && n.nombre !== NOMBRE_POR_DEFECTO),
+  usuarios: () => ok(getUsuarios(), (u) => Array.isArray(u) && u.length > 0),
+  productos: () => ok(getAll(), (p) => Array.isArray(p) && p.length > 0),
+  // Las ventas de 30 días se piden como mucho una vez: al encontrar una, el paso queda hecho y no se vuelve a mirar
+  venta: () => {
     const hace30 = new Date();
     hace30.setDate(hace30.getDate() - 30);
-    const [negocio, usuarios, productos, venta] = await Promise.all([
-      ok(cargarNegocio(), (n) => !!n?.nombre && n.nombre !== NOMBRE_POR_DEFECTO),
-      ok(getUsuarios(), (u) => Array.isArray(u) && u.length > 0),
-      ok(getAll(), (p) => Array.isArray(p) && p.length > 0),
-      ok(getVentas(fecha(hace30), fecha(new Date())), (v) => Array.isArray(v) && v.length > 0),
-    ]);
-    return { negocio, usuarios, productos, venta };
-  }
-  return { caja: await ok(getCajaActual(), (c) => !!c) };
+    return ok(getVentas(fecha(hace30), fecha(new Date())), (v) => Array.isArray(v) && v.length > 0);
+  },
+  caja: () => ok(getCajaActual(), (c) => !!c),
+};
+
+/** Consulta solo los pasos automáticos que todavía faltan (los hechos quedan guardados y no se vuelven a mirar). */
+async function detectar(sesion) {
+  const avance = leerAvance(sesion);
+  if (avance.oculto) return {};
+  const pendientes = pasosPara(sesion).filter((p) => p.auto && !avance.hechos.includes(p.id) && (esAdmin(sesion) || p.auto === "caja"));
+  const resultados = await Promise.all(pendientes.map((p) => DETECTORES[p.auto]()));
+  return Object.fromEntries(pendientes.map((p, i) => [p.auto, resultados[i]]));
 }
 
 const suscribir = (aviso) => {

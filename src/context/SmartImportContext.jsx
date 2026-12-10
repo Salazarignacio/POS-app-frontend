@@ -2,8 +2,6 @@ import { apiFetch } from "../api/http";
 import { useState } from "react";
 import { SmartImportContext } from "./smartImport";
 import { toast } from "react-hot-toast";
-import mammoth from "mammoth";
-import * as XLSX from "xlsx";
 import {
   GROQ_TEXT_MODEL,
   GROQ_VISION_MODEL,
@@ -113,6 +111,7 @@ export function SmartImportProvider({ children }) {
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
       ) {
         const arrayBuffer = await selectedFile.arrayBuffer();
+        const { default: mammoth } = await import("mammoth"); // se descarga solo al leer un Word
         const { value } = await mammoth.extractRawText({ arrayBuffer });
         text = value;
       } else if (
@@ -120,6 +119,7 @@ export function SmartImportProvider({ children }) {
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
       ) {
         const data = await selectedFile.arrayBuffer();
+        const XLSX = await import("xlsx"); // se descarga solo al leer un Excel
         const workbook = XLSX.read(data);
         const csvData = XLSX.utils.sheet_to_csv(
           workbook.Sheets[workbook.SheetNames[0]],
