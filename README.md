@@ -92,7 +92,13 @@ La caja del turno (abrir, retiros e ingresos, cierre) se maneja desde la barra d
 
 > Solo incluye las ventas que se cobran o fían desde la caja. Si se cancela el carrito sin cobrar, esa venta no queda registrada.
 
+### ❓ Ayuda dentro de la app
+* **Centro de ayuda** (tecla `?` o el botón de ayuda, debajo del de sesión): **Cómo se usa** (el manual, con buscador y el botón **Ir ahí** que lleva a la pantalla), **Primeros pasos** y **Atajos**. Cada usuario ve solo lo que su rol puede hacer.
+* **Primeros pasos**: una tarjeta al lado del chat con una lista corta. Para el administrador: datos del negocio, usuarios, permisos, cargar productos y una venta de prueba; para cajeros y encargados: abrir la caja, vender y cerrar. Lo que la app ve que ya está hecho se tilda solo; lo demás se tilda a mano. Se puede ocultar y volver a ver desde la ayuda.
+* El manual está en `src/ayuda/manual.js`: **cuando cambie algo de la app, actualizar ahí la sección que corresponda** (lo usan la ayuda y el chat).
+
 ### 🤖 Asistente de IA (chat, F7)
+* **Responde dudas de cómo usar la app** ("¿cómo cierro la caja?", "¿dónde cargo el Excel del proveedor?") con el manual: solo las secciones que tienen que ver con la pregunta, según el rol de quien pregunta (a un cajero no le explica lo que solo hace el administrador). Si no está en el manual no inventa: sugiere consultar a quien instaló el sistema. Ofrece el botón **Ir ahí**.
 * Ejecuta acciones escritas en lenguaje natural: *"Aumentá 10% a las cervezas"*, *"Agregá 2 Coca al carrito"*, *"Creá el proveedor Pepsi"*. Varias acciones en un mismo mensaje.
 * Responde preguntas de ventas con datos reales: *"¿Cómo me fue hoy?"*, *"¿Qué fue lo más vendido esta semana?"*. Los números los calcula la app y la IA solo redacta la respuesta.
 * Arma el **PDF del historial de ventas**: *"Pasame un PDF de las ventas de noviembre"*, *"Reporte de esta semana para imprimir"*. La IA solo elige el período; el reporte es el mismo que el del botón PDF del Historial, con las ventas del servidor. Solo para quien puede ver el historial de ventas.
@@ -116,7 +122,7 @@ La caja del turno (abrir, retiros e ingresos, cierre) se maneja desde la barra d
 
 ## ⌨️ Atajos de teclado
 
-Con **`?`** se abre la lista completa dentro de la app.
+Con **`?`** se abre la ayuda (pestaña **Atajos** para la lista completa).
 
 | Atajo | Acción |
 |-------|--------|

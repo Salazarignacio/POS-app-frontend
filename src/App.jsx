@@ -14,7 +14,8 @@ import GlobalAiChat from "./components/GlobalAiChat.jsx";
 import PrintTagsProvider from "./components/PrintTagsProvider.jsx";
 import { SmartImportProvider } from "./context/SmartImportContext.jsx";
 import PaletaSelector from "./components/PaletaSelector.jsx";
-import AtajosTeclado from "./components/AtajosTeclado.jsx";
+import CentroAyuda from "./components/CentroAyuda.jsx";
+import PrimerosPasos from "./components/PrimerosPasos.jsx";
 import SesionBoton from "./components/SesionBoton.jsx";
 import { CajaProvider } from "./context/CajaContext.jsx";
 import { useEffect, useState } from "react";
@@ -47,7 +48,6 @@ function App() {
       </button>
       <PaletaSelector />
       <SesionBoton />
-      <AtajosTeclado />
       <div className="app">
         <ProductProviderWrapper>
           <SelectedProviderWrapper>
@@ -69,6 +69,8 @@ function App() {
                       <Route path="*" element={<Navigate to="/" replace />} />
                     </Routes>
                     <GlobalAiChat />
+                    <CentroAyuda />
+                    <PrimerosPasos />
                   </MainPage>
                   </CajaProvider>
                 </BrowserRouter>

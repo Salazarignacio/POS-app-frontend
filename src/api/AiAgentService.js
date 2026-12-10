@@ -1,4 +1,5 @@
-import { apiFetch } from "./http";
+import { apiFetch, leerSesion } from "./http";
+import { ayudaParaIA } from "../ayuda/buscar";
 import { getAllProv } from './ProveedorService';
 import { GROQ_TEXT_MODEL, GROQ_CHAT_URL, cleanModelText } from './groqConfig';
 import { pareceConsultaDeVentas, armarResumenVentas } from './ResumenVentas';
@@ -95,6 +96,11 @@ CONTEXTO DE VENTAS: no disponible (no se pudo conectar con el servidor). Si preg
     }
   }
 
+  // --- 3. AYUDA DE USO: el manual de la app, solo las secciones que tienen que ver con la pregunta ---
+  // (con la pregunta anterior también, para entender "¿y eso dónde está?")
+  const anterior = [...history].reverse().find((m) => m.role === "user")?.content ?? "";
+  const ayuda = ayudaParaIA(`${prompt} ${anterior}`, leerSesion());
+
   const hoy = new Date();
   const fechaHoy = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}-${String(hoy.getDate()).padStart(2, "0")}`;
   const diaHoy = hoy.toLocaleDateString("es-AR", { weekday: "long" });
@@ -134,7 +140,10 @@ ACCIONES DISPONIBLES:
 - create_supplier: { "name": "Nombre del proveedor" }
 - update_supplier: { "filter": "nombre_actual_del_proveedor", "name": "nuevo_nombre" }
 - delete_supplier: { "filter": "nombre_del_proveedor" }
+- open_help: { "seccion": "id_de_la_seccion" } // Muestra un botón "Ir ahí" a la pantalla de esa sección del manual (ver AYUDA DE USO). No cambia nada.
 - sales_pdf: { "desde": "AAAA-MM-DD", "hasta": "AAAA-MM-DD" } // Abre el reporte del historial de ventas del período para imprimirlo o guardarlo como PDF. Usalo cuando pidan un PDF, reporte o informe de ventas. Calculá las fechas desde la FECHA DE HOY ("noviembre" = del 1 al 30 de noviembre; "esta semana" = desde el lunes hasta hoy; "hoy" = desde y hasta hoy). Si no dicen el período, usá los últimos 7 días. En "mensaje" solo confirmá el período: NO pongas montos ni cantidades, los calcula el sistema.
+
+${ayuda}
 
 CONTEXTO DE PROVEEDORES DISPONIBLES:
 ${JSON.stringify(suppliersContext)}
@@ -153,10 +162,10 @@ Respuesta: {
   ]
 }`;
 
-  // Preparamos los mensajes incluyendo el historial
+  // Preparamos los mensajes incluyendo el historial (solo rol y texto: la app guarda otros datos en cada mensaje)
   const messages = [
     { role: "system", content: systemPrompt },
-    ...history,
+    ...history.map(({ role, content }) => ({ role, content })),
     { role: "user", content: prompt }
   ];
 

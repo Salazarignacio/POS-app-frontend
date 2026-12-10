@@ -1,0 +1,254 @@
+/* ============================================================
+   Ayuda: botón, centro de ayuda (tecla ?) y tarjeta de primeros pasos
+   ============================================================ */
+
+/* Botón de ayuda, debajo del de sesión */
+.ayuda-btn {
+  position: fixed;
+  top: 186px;
+  right: 22px;
+  z-index: 9999;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  font-size: 1.05rem;
+  background: var(--bg-contenedores);
+  color: var(--font-color);
+  opacity: 0.85;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+  transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+}
+.ayuda-btn:hover {
+  opacity: 1;
+  transform: translateY(-3px) scale(1.08);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+}
+.ayuda-btn:focus-visible,
+.ayuda-ir:focus-visible,
+.ayuda-seccion-titulo:focus-visible,
+.pasos-cabecera:focus-visible,
+.pasos-ocultar:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+@media (max-width: 768px) {
+  .ayuda-btn {
+    top: max(14px, env(safe-area-inset-top, 0px));
+    right: calc(max(10px, env(safe-area-inset-right, 0px)) + 132px);
+    width: 38px;
+    height: 38px;
+    font-size: 0.95rem;
+  }
+}
+
+/* Centro de ayuda */
+.ayuda-pestanas {
+  margin-bottom: 14px;
+}
+.ayuda-buscar {
+  width: 100%;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid var(--n-200);
+  background: var(--bg-contenedores);
+  color: var(--font-color);
+  padding: 0 14px;
+  margin-bottom: 12px;
+  font: inherit;
+}
+.dark .ayuda-buscar {
+  border-color: var(--n-700);
+}
+.ayuda-buscar:focus {
+  outline: 2px solid var(--acento);
+  outline-offset: -1px;
+}
+.ayuda-secciones {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ayuda-seccion {
+  border-radius: 12px;
+  background: var(--white-black);
+}
+.ayuda-seccion-titulo {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border: none;
+  background: transparent;
+  color: var(--font-color);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.ayuda-seccion.abierta .ayuda-seccion-titulo {
+  color: var(--acento);
+}
+.ayuda-seccion-cuerpo {
+  padding: 0 14px 14px;
+}
+.ayuda-texto p {
+  margin: 0 0 6px;
+}
+.ayuda-texto ul {
+  margin: 0 0 6px;
+  padding-left: 20px;
+}
+.ayuda-texto li {
+  margin-bottom: 4px;
+}
+.ayuda-ir {
+  border: none;
+  border-radius: 999px;
+  padding: 5px 14px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: rgba(var(--acento-rgb), 0.14);
+  color: var(--acento);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ayuda-ir:hover {
+  background: rgba(var(--acento-rgb), 0.24);
+}
+.ayuda-vacio,
+.ayuda-intro {
+  opacity: 0.8;
+  font-size: 0.9rem;
+}
+
+/* Primeros pasos */
+.pasos-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pasos-lista li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pasos-check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  cursor: pointer;
+  min-width: 0;
+}
+.pasos-check input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  accent-color: var(--acento);
+}
+.pasos-texto {
+  display: block;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.pasos-detalle {
+  display: block;
+  font-size: 0.78rem;
+  opacity: 0.7;
+}
+.pasos-lista li.hecho .pasos-texto {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.pasos-tarjeta {
+  position: fixed;
+  left: 96px;
+  bottom: 25px;
+  z-index: 9998;
+  width: min(340px, calc(100vw - 120px));
+  border-radius: 16px;
+  background: var(--bg-contenedores);
+  color: var(--font-color);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+}
+.pasos-cabecera {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pasos-cabecera > span:first-of-type {
+  flex: 1;
+  text-align: left;
+}
+.pasos-cabecera .fa-flag-checkered {
+  color: var(--acento);
+}
+.pasos-progreso {
+  font-size: 0.8rem;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(var(--acento-rgb), 0.14);
+  color: var(--acento);
+  font-variant-numeric: tabular-nums;
+}
+.pasos-cuerpo {
+  padding: 0 16px 14px;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+.pasos-barra {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--white-black);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.pasos-barra span {
+  display: block;
+  height: 100%;
+  background: var(--acento);
+  transition: width 0.3s;
+}
+.pasos-pie {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 0.78rem;
+  opacity: 0.8;
+}
+.pasos-ocultar {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+@media (max-width: 768px) {
+  .pasos-tarjeta {
+    left: 10px;
+    right: 10px;
+    width: auto;
+    bottom: 95px;
+  }
+}

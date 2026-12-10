@@ -1,4 +1,5 @@
 import React, { useContext, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { Spinner, Modal } from "react-bootstrap";
 import { SmartImportContext } from "../context/smartImport";
 import ActualizarPrecios from "./ActualizarPrecios";
@@ -29,7 +30,15 @@ export default function SmartImport() {
   } = useContext(SmartImportContext);
 
   const [showModal, setShowModal] = useState(false);
-  const [modo, setModo] = useState("cargar"); // cargar | precios | excel
+  // La ayuda puede traer a un modo en particular (navigate("/import", { state: { modo } }))
+  const location = useLocation();
+  const [modo, setModo] = useState(location.state?.modo ?? "cargar"); // cargar | precios | excel
+  // Si ya estaba en IA Carga y la ayuda pide otro modo: se ajusta al cambiar la navegación
+  const [estadoVisto, setEstadoVisto] = useState(location.state);
+  if (location.state !== estadoVisto) {
+    setEstadoVisto(location.state);
+    if (location.state?.modo) setModo(location.state.modo);
+  }
 
   const renderProductList = () => {
     if (extractedProducts.length === 0 && pendingProducts.length === 0) return null;
