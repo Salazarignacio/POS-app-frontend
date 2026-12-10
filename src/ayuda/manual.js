@@ -18,10 +18,11 @@ export const SECCIONES = [
     id: "sesion",
     titulo: "Entrar con tu usuario",
     destino: null,
-    claves: "login iniciar sesion entrar usuario contraseña candado salir cerrar sesion solo lectura demo",
+    claves: "login iniciar sesion entrar usuario contraseña candado salir cerrar sesion solo lectura demo cambiar de usuario carrito de otro",
     texto: `Cada persona entra con su usuario y contraseña desde el botón del **candado** (arriba a la derecha). Lo que vende o registra queda a su nombre.
 - Sin sesión la app es de **solo lectura** (lo avisa el cartel **Demo · solo lectura**, junto a las pestañas): se puede mirar pero no vender ni cambiar nada. Ese cartel también sirve para iniciar sesión.
 - La sesión dura 12 horas; después la app pide entrar de nuevo.
+- Cada usuario tiene **su propio carrito**: si otro entra en la misma computadora, ve el suyo, y al volver recuperás el tuyo tal como lo dejaste.
 - Para salir: candado → **Cerrar sesión**.
 - Si olvidaste la contraseña, la cambia el administrador desde Usuarios.`,
   },
@@ -36,15 +37,16 @@ export const SECCIONES = [
 - **Si llega mercadería**: en **Stock (F6)** → **Entrada de mercadería**. Si el proveedor cambió los precios, su lista se carga en **IA Carga (F5)**.
 - **Si un cliente paga lo que debe**: en **Fiado (F4)** se registra el pago.
 - **Al terminar**: barra de caja → **Ver / cerrar**, se cuenta el efectivo y se cierra.
-- **Después**: en **Historial (F3)** el administrador ve cuánto se vendió, lo más vendido y cómo cerró cada caja, y puede sacar el PDF.
+- **Después**: en **Historial (F3)** el administrador ve cuánto se vendió, lo más vendido y cómo cerró cada caja, saca el PDF y, en **Tarjetas y QR**, compara lo cobrado con el posnet y la billetera.
 Lo que se configura una sola vez (datos del negocio, usuarios y permisos) lo hace el administrador desde el candado. Para dudas: tecla **?** o el chat (**F7**).`,
   },
   {
     id: "caja",
     titulo: "Abrir y cerrar la caja",
     destino: { ruta: "/" },
-    claves: "turno abrir caja abro cerrar caja cierro cierre efectivo inicial arqueo contar plata retiro ingreso sacar plata pagar proveedor falta sobra",
-    texto: `Cada cajero tiene su caja. Se abre al cobrar la primera venta del turno: la app pide el **efectivo inicial** (puede ser 0).
+    claves: "turno abrir caja abro cerrar caja cierro cierre efectivo inicial fondo de caja cambio del cajon arqueo contar plata retiro ingreso sacar plata pagar proveedor falta sobra",
+    texto: `Cada cajero tiene su caja. Se abre al cobrar la primera venta del turno: la app pide contar el **efectivo inicial** que hay en el cajón (puede ser 0).
+- Si el administrador fijó un **fondo de caja**, la caja se calcula desde ese fondo. Lo que cuenta el cajero al abrir queda anotado y, si no coincide con el fondo, el administrador lo ve marcado.
 - La barra de caja está en **Ventas**, arriba del ticket; con la caja abierta dice **Ver / cerrar**. Desde ahí se ve la caja, se registran **retiros** (por ejemplo, pagarle a un proveedor) e **ingresos**, y se **cierra**.
 - Para cerrar: se cuenta el efectivo y se escribe cuánto hay. Contá con cuidado: después de cerrar no se puede corregir.
 - El cajero cierra **a ciegas**: no ve cuánto debería haber. Si faltó o sobró lo ve el administrador en Historial → Cajas.
@@ -54,11 +56,11 @@ Lo que se configura una sola vez (datos del negocio, usuarios y permisos) lo hac
     id: "vender",
     titulo: "Vender y cobrar",
     destino: { ruta: "/" },
-    claves: "vender venta cobrar ticket carrito buscar codigo de barras escanear lector medio de pago efectivo debito credito transferencia qr vuelto cantidad cancelar venta imprimir",
+    claves: "vender venta cobrar ticket carrito buscar codigo de barras escanear lector medio de pago efectivo debito credito transferencia qr vuelto numero de operacion cupon cantidad cancelar venta imprimir",
     texto: `En **Ventas (F1)** se busca el producto por código, nombre o categoría, o se escanea con el lector, y Enter lo agrega al carrito.
 - Para agregar varias unidades: **3*** y el código (por ejemplo 3*7790001). Con el buscador vacío, **+** y **-** cambian la cantidad del último.
 - En el carrito se pueden cambiar el precio y la cantidad. Bajar un precio lo marca en rojo y puede pedir autorización.
-- **Cobrar (F9)**, el botón grande debajo del total: se elige el medio de pago con las teclas 1 a 5 (Efectivo, Débito, Crédito, Transferencia, QR). En efectivo se escribe con cuánto paga y muestra el vuelto.
+- **Cobrar (F9)**, el botón grande debajo del total: se elige el medio de pago con las teclas 1 a 5 (Efectivo, Débito, Crédito, Transferencia, QR). En efectivo se escribe con cuánto paga y muestra el vuelto. Con tarjeta, QR o transferencia se puede anotar el **número de operación o cupón** (opcional): ayuda a encontrar esa venta al comparar con el posnet o la billetera.
 - **Cancelar la venta (F10)**: lo que estaba en el carrito queda registrado como cancelado.
 - Si el producto tiene poco stock igual se vende: el stock nunca frena una venta.`,
   },
@@ -185,8 +187,42 @@ Lo que se configura una sola vez (datos del negocio, usuarios y permisos) lo hac
     claves: "historial ventas cuanto vendi reporte pdf informe cajas turnos mas vendidos ticket promedio reimprimir factura",
     texto: `En **Historial (F3)** se ven las ventas del período (Hoy, 7 días, 30 días, Este mes o fechas a elección): total, cantidad, ticket promedio, lo más vendido y el detalle de cada venta.
 - **PDF**: arma el reporte del período para imprimir o guardar.
-- **Cajas**: todos los turnos con su resultado (si faltó o sobró), y se puede cerrar la caja de otro usuario.
+- **Cajas**: todos los turnos con su resultado (si faltó o sobró, y si al abrir contaron distinto del fondo de caja), y se puede cerrar la caja de otro usuario.
+- **Tarjetas y QR**: lo cobrado con débito, crédito, QR y transferencia, para comparar con el posnet y la billetera.
 - También se le puede preguntar al chat: "¿cómo me fue hoy?".`,
+  },
+  {
+    id: "fondo-caja",
+    titulo: "Fondo de caja",
+    destino: { ruta: "/historial" },
+    para: admin,
+    claves: "fondo de caja fondo fijo cambio cajon efectivo inicial declaro menos apertura diferencia al abrir cuanto dejo en la caja",
+    texto: `El **fondo de caja** es el cambio que queda en el cajón para empezar cada turno. Se fija en **Historial (F3) → Cajas**, arriba de la lista (**Fijar fondo** o **Cambiar**).
+- Con fondo, el efectivo esperado se calcula **desde el fondo y no desde lo que declara el cajero al abrir**: si alguien declara menos para quedarse con la diferencia, aparece como faltante al cerrar.
+- Si al abrir el cajero contó otra cosa, su caja queda marcada (un aviso en la lista y el detalle en "Para revisar").
+- El cajero no ve el fondo. Vale para las cajas que se abran desde que lo cambiás. Dejarlo vacío vuelve a usar lo que declara el cajero.`,
+  },
+  {
+    id: "conciliacion",
+    titulo: "Tarjetas y QR: comparar con el posnet y la billetera",
+    destino: { ruta: "/historial" },
+    para: (s) => permitido(s, "VENTAS_VER"),
+    claves: "conciliacion conciliar tarjeta tarjetas debito credito qr mercado pago transferencia posnet lote cierre de lote billetera numero de operacion cupon no coincide cobro en efectivo y puso tarjeta",
+    texto: `En **Historial (F3) → Tarjetas y QR** se ve, para el día elegido (la fecha **Hasta**), cuánto se cobró en el sistema con **débito, crédito, QR y transferencia**.
+- El administrador escribe al lado lo que muestra el **posnet** (cierre de lote) o la **billetera** (Mercado Pago, home banking) para ese día, y la app marca la **diferencia**.
+- Si el sistema dice más de lo que entró, puede ser una venta cobrada en efectivo y registrada como tarjeta o QR: la caja cierra justa, pero el faltante aparece acá.
+- Tocando cada medio se ven todos los cobros con hora, cajero, monto y **número de operación**. Las ventas sin número quedan marcadas: son las primeras para revisar.`,
+  },
+  {
+    id: "copias",
+    titulo: "Copias de seguridad",
+    destino: null,
+    para: admin,
+    claves: "copia de seguridad copias backup respaldo resguardo se rompio la computadora perder datos restaurar aviso rojo cartel rojo",
+    texto: `La base se copia **sola todos los días** en la computadora del negocio (y queda guardada una copia por día durante un tiempo).
+- Si una copia falla o no se hizo, al administrador le aparece un **cartel rojo** arriba, junto a las pestañas; tocándolo se ve qué pasó.
+- Conviene llevarse cada tanto una copia a un pendrive o a la nube, por si se rompe la computadora.
+- Restaurar una copia lo hace quien instaló el sistema.`,
   },
   {
     id: "usuarios",

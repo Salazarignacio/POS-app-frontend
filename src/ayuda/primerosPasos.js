@@ -6,6 +6,7 @@ export const PASOS_ADMIN = [
   { id: "negocio", texto: "Cargá los datos del negocio", detalle: "Nombre, dirección y teléfono para el ticket.", destino: { panel: "negocio" }, auto: "negocio" },
   { id: "usuarios", texto: "Creá un usuario para cada cajero", detalle: "Así cada venta queda a nombre de quien la hizo.", destino: { panel: "usuarios" }, auto: "usuarios" },
   { id: "permisos", texto: "Revisá qué puede hacer cada rol", detalle: "Qué necesita autorización y qué no.", destino: { panel: "permisos" } },
+  { id: "fondo", texto: "Fijá el fondo de caja", detalle: "El cambio que queda en el cajón: en Historial (F3) → Cajas.", destino: { ruta: "/historial" } },
   { id: "productos", texto: "Cargá tus productos", detalle: "Lo más rápido: el Excel del proveedor en IA Carga.", destino: { ruta: "/import", modo: "excel" }, auto: "productos" },
   { id: "venta", texto: "Abrí la caja y hacé una venta de prueba", detalle: "En Ventas (F1): buscá un producto y cobralo con F9.", destino: { ruta: "/" }, auto: "venta" },
 ];
