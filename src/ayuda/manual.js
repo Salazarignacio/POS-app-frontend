@@ -6,6 +6,7 @@
 // - destino: a dónde lleva "Ir ahí": { ruta, modo? } (una pestaña) o { panel } (usuarios, permisos, negocio, atajos)
 // - para(sesion): si le sirve a ese usuario (sin la función, a todos). Sin sesión (demo) se ven todas.
 // - claves: palabras con las que se suele preguntar (además del título y el texto)
+// - siLaPregunta (opcional): si la pregunta normalizada coincide, la sección suma puntos extra
 // - texto: líneas simples; "- " es una viñeta y **así** va en negrita
 import { esAdmin, permitido, puede } from "../api/http";
 
@@ -19,9 +20,24 @@ export const SECCIONES = [
     destino: null,
     claves: "login iniciar sesion entrar usuario contraseña candado salir cerrar sesion solo lectura demo",
     texto: `Cada persona entra con su usuario y contraseña desde el botón del **candado** (arriba a la derecha). Lo que vende o registra queda a su nombre.
-- Sin sesión la app es de **solo lectura**: se puede mirar pero no vender ni cambiar nada.
+- Sin sesión la app es de **solo lectura** (lo avisa el cartel **Demo · solo lectura**, junto a las pestañas): se puede mirar pero no vender ni cambiar nada. Ese cartel también sirve para iniciar sesión.
+- La sesión dura 12 horas; después la app pide entrar de nuevo.
 - Para salir: candado → **Cerrar sesión**.
 - Si olvidaste la contraseña, la cambia el administrador desde Usuarios.`,
+  },
+  {
+    id: "dia",
+    titulo: "Un día en el negocio, de punta a punta",
+    destino: { ruta: "/" },
+    claves: "como empiezo como se usa explicame la app entera de punta a punta recorrido general dia tipico rutina primer dia resumen todo que hace para que sirve funciones",
+    texto: `Así se usa la app en un día normal:
+- **Al abrir**: cada uno entra con su usuario (candado, arriba a la derecha). En la primera venta, la caja pide el **efectivo inicial**.
+- **Durante el día**: en **Ventas (F1)** se busca o escanea el producto, Enter, y **Cobrar (F9)**. Lo que no está cargado se vende con **Sin cargar**; a un cliente de confianza se le anota con **Fiar (F8)**.
+- **Si llega mercadería**: en **Stock (F6)** → **Entrada de mercadería**. Si el proveedor cambió los precios, su lista se carga en **IA Carga (F5)**.
+- **Si un cliente paga lo que debe**: en **Fiado (F4)** se registra el pago.
+- **Al terminar**: barra de caja → **Ver / cerrar**, se cuenta el efectivo y se cierra.
+- **Después**: en **Historial (F3)** el administrador ve cuánto se vendió, lo más vendido y cómo cerró cada caja, y puede sacar el PDF.
+Lo que se configura una sola vez (datos del negocio, usuarios y permisos) lo hace el administrador desde el candado. Para dudas: tecla **?** o el chat (**F7**).`,
   },
   {
     id: "caja",
@@ -29,7 +45,7 @@ export const SECCIONES = [
     destino: { ruta: "/" },
     claves: "turno abrir caja abro cerrar caja cierro cierre efectivo inicial arqueo contar plata retiro ingreso sacar plata pagar proveedor falta sobra",
     texto: `Cada cajero tiene su caja. Se abre al cobrar la primera venta del turno: la app pide el **efectivo inicial** (puede ser 0).
-- La barra de caja está en **Ventas**, arriba del ticket: desde ahí se ve la caja, se registran **retiros** (por ejemplo, pagarle a un proveedor) e **ingresos**, y se **cierra**.
+- La barra de caja está en **Ventas**, arriba del ticket; con la caja abierta dice **Ver / cerrar**. Desde ahí se ve la caja, se registran **retiros** (por ejemplo, pagarle a un proveedor) e **ingresos**, y se **cierra**.
 - Para cerrar: se cuenta el efectivo y se escribe cuánto hay. Contá con cuidado: después de cerrar no se puede corregir.
 - El cajero cierra **a ciegas**: no ve cuánto debería haber. Si faltó o sobró lo ve el administrador en Historial → Cajas.
 - Un retiro puede necesitar autorización, según los permisos.`,
@@ -42,7 +58,7 @@ export const SECCIONES = [
     texto: `En **Ventas (F1)** se busca el producto por código, nombre o categoría, o se escanea con el lector, y Enter lo agrega al carrito.
 - Para agregar varias unidades: **3*** y el código (por ejemplo 3*7790001). Con el buscador vacío, **+** y **-** cambian la cantidad del último.
 - En el carrito se pueden cambiar el precio y la cantidad. Bajar un precio lo marca en rojo y puede pedir autorización.
-- **Cobrar e imprimir (F9)**: se elige el medio de pago con las teclas 1 a 5 (Efectivo, Débito, Crédito, Transferencia, QR). En efectivo se escribe con cuánto paga y muestra el vuelto.
+- **Cobrar (F9)**, el botón grande debajo del total: se elige el medio de pago con las teclas 1 a 5 (Efectivo, Débito, Crédito, Transferencia, QR). En efectivo se escribe con cuánto paga y muestra el vuelto.
 - **Cancelar la venta (F10)**: lo que estaba en el carrito queda registrado como cancelado.
 - Si el producto tiene poco stock igual se vende: el stock nunca frena una venta.`,
   },
@@ -104,8 +120,8 @@ export const SECCIONES = [
     destino: { ruta: "/edicion" },
     para: editaProductos,
     claves: "producto crear producto nuevo cargar producto editar cambiar precio stock categoria proveedor borrar eliminar aumentar precios porcentaje edicion multiple filtro",
-    texto: `En **Edición (F2)** se crean, editan y borran productos y proveedores.
-- Se puede filtrar por nombre, categoría, código o proveedor, y seleccionar varios para cambiarles el precio o aumentarlos un porcentaje de una vez.
+    texto: `En **Edición (F2)** se crean (**Nuevo producto**), editan y borran productos y proveedores.
+- Se puede filtrar por nombre, categoría, código o proveedor, y tildar varios para cambiarles el precio o aumentarlos un porcentaje de una vez (**Edición múltiple**; se enciende al tildar).
 - Cada cambio de precio o stock queda registrado en Stock → Movimientos.
 - Para cargar muchos productos juntos conviene **IA Carga** (lista Excel o foto de la lista).`,
   },
@@ -211,6 +227,33 @@ export const SECCIONES = [
     texto: `El chat (**F7** o el botón flotante) responde dudas de cómo usar la app y hace cosas pedidas en palabras: "aumentá 10 % a las cervezas", "agregá 2 Coca al carrito", "¿cómo me fue hoy?", "pasame un PDF de las ventas de noviembre".
 - Antes de cambiar precios o stock pide confirmación, y se puede deshacer.
 - Necesita internet.`,
+  },
+  {
+    id: "problemas",
+    titulo: "Problemas comunes y qué hacer",
+    destino: null,
+    // Si la pregunta habla de algo que falla, esta sección pesa más ("no imprime" es un problema, no cómo vender)
+    siLaPregunta: /\b(no|nunca|error|falla|fallo|problema|colgo|trabo)\b/,
+    claves: "problema error falla no anda no funciona no imprime ticket impresora papel no conecta servidor caido se colgo no carga lento chat no responde limite olvide contraseña sesion vencida me saco caja abierta ayer me equivoque boton apagado gris no aparece",
+    texto: `- **No imprimió el ticket**: la venta igual quedó registrada. Revisá que la impresora esté prendida, con papel y elegida en el cartel de impresión, y reimprimilo desde **Historial** (botón **Reimprimir** en la venta), o pedíselo a quien tenga acceso al Historial.
+- **Errores en todas las pantallas o no carga nada**: la computadora no llega al servidor del sistema. Recargá con **Ctrl+R**; si sigue, consultá a quien instaló el sistema.
+- **Me pide iniciar sesión de nuevo**: la sesión dura 12 horas. Volvé a entrar con tu usuario.
+- **Olvidé la contraseña**: la cambia el administrador desde **Usuarios**. Si el que la olvidó es el administrador, consultá a quien instaló el sistema.
+- **El chat no responde o dice que llegó al límite**: usa internet y tiene un límite de uso por minuto. Esperá un momento y volvé a preguntar; el resto de la app funciona igual.
+- **Me equivoqué en una venta**: se anula desde **Historial** (ver "Anular una venta o hacer una devolución").
+- **No encuentro un producto**: probá con otra palabra o con el código. Si no está cargado, vendelo con **Sin cargar**.
+- **Quedó abierta la caja de ayer**: cerrala desde la barra de caja (**Ver / cerrar**) contando el efectivo; la próxima venta abre una nueva.
+- **Un botón está apagado o no aparece**: puede ser que tu usuario no tenga ese permiso. Lo configura el administrador en **Permisos**.`,
+  },
+  {
+    id: "colores",
+    titulo: "Colores y modo oscuro",
+    destino: null,
+    claves: "colores color tema paleta modo oscuro noche claro pantalla brillo luna aspecto cambiar color",
+    texto: `Con los botones redondos de arriba a la derecha:
+- **Luna**: modo oscuro, que cansa menos la vista de noche. Tocala otra vez para volver al claro.
+- **Paleta**: el color principal de la app: Ámbar, Naranja tostado, Verde caja, Azul tinta o Ciruela.
+- Queda guardado en esta computadora y no cambia ningún dato.`,
   },
   {
     id: "atajos",
