@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { EVENTO_PANEL } from "../ayuda/destino";
 import { Modal } from "react-bootstrap";
 import { toast } from "react-hot-toast";
 import {
@@ -33,6 +34,19 @@ export default function SesionBoton() {
   const inputUsuario = useRef(null);
 
   useEffect(() => alCambiarSesion(() => setSesion(leerSesion())), []);
+
+  // La ayuda (o el chat) puede pedir abrir un panel de administración: "usuarios", "permisos" o "negocio"
+  useEffect(() => {
+    const abrirPanel = (e) => {
+      if (!esAdmin(leerSesion())) return;
+      setMenu(false);
+      if (e.detail === "usuarios") setVerUsuarios(true);
+      else if (e.detail === "permisos") setVerPermisos(true);
+      else if (e.detail === "negocio") setVerNegocio(true);
+    };
+    window.addEventListener(EVENTO_PANEL, abrirPanel);
+    return () => window.removeEventListener(EVENTO_PANEL, abrirPanel);
+  }, []);
 
   // El administrador puede cambiar roles y permisos con la app abierta: se releen al abrir la app y al volver a ella
   useEffect(() => {

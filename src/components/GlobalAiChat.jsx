@@ -7,9 +7,15 @@ import { update, getAll, create, destroy } from '../api/ProductoService';
 import { getAllProv, create as createProv, update as updateProv, destroy as destroyProv } from '../api/ProveedorService';
 import ModalCreate from './ModalCreate';
 import { generarReporteVentas } from '../api/ReporteVentas';
+import { useNavigate } from 'react-router-dom';
+import { leerSesion } from '../api/http';
+import { seccionPorId, disponiblePara } from '../ayuda/buscar';
+import { irA } from '../ayuda/destino';
+import '../style/Ayuda.css';
 
 
 export default function GlobalAiChat() {
+  const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const [prompt, setPrompt] = useState('');
   const [loading, setLoading] = useState(false);
@@ -240,6 +246,7 @@ export default function GlobalAiChat() {
       const aiResponse = await processAiAction(prompt, productos, history);
       console.log("Global AI Full Response:", aiResponse);
 
+      let irAhi = null;
       // Si la IA devolvió acciones, las procesamos una por una
       if (aiResponse.actions && Array.isArray(aiResponse.actions)) {
         for (const actionObj of aiResponse.actions) {
@@ -409,6 +416,11 @@ export default function GlobalAiChat() {
               }
             }
 
+          } else if (action === 'open_help') {
+            // Solo un botón "Ir ahí" debajo de la respuesta, si esa sección existe y lleva a algún lado
+            const seccion = seccionPorId(params?.seccion);
+            if (seccion?.destino && disponiblePara(seccion, leerSesion())) irAhi = seccion;
+
           } else if (action === 'sales_pdf') {
             // Los números los calcula la app con las ventas del servidor; la IA solo eligió el período
             try {
@@ -456,7 +468,7 @@ export default function GlobalAiChat() {
       const newHistory = [
         ...history,
         { role: "user", content: prompt },
-        { role: "assistant", content: assistantMessage }
+        { role: "assistant", content: assistantMessage, ...(irAhi ? { ir: { titulo: irAhi.titulo, destino: irAhi.destino } } : {}) }
       ].slice(-10);
       setHistory(newHistory);
       setPrompt('');
@@ -619,7 +631,7 @@ export default function GlobalAiChat() {
             <div className="chat-messages-container" style={{ flex: 1, overflowY: 'auto', marginBottom: '15px', display: 'flex', flexDirection: 'column', gap: '10px', paddingRight: '5px' }}>
               {history.length === 0 ? (
                 <p className="small opacity-75 text-center my-auto">
-                  ¿Cuál es tu deseo para el inventario hoy?
+                  Preguntame cómo se usa algo ("¿cómo cierro la caja?") o pedime que haga algo ("aumentá 10% las galletitas").
                 </p>
               ) : (
                 history.map((msg, index) => (
@@ -635,6 +647,15 @@ export default function GlobalAiChat() {
                     boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
                   }}>
                     {renderMessageContent(msg.content)}
+                    {msg.ir && (
+                      <button
+                        type="button"
+                        className="ayuda-ir mt-1"
+                        onClick={() => irA(msg.ir.destino, navigate)}
+                      >
+                        Ir ahí: {msg.ir.titulo} <i className="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
+                      </button>
+                    )}
                   </div>
                 ))
               )}
