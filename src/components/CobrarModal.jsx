@@ -9,11 +9,14 @@ import "../style/Caja.css";
 /**
  * Cartel de cobro: se elige el medio de pago (teclas 1 a 5) y, en efectivo, con cuánto paga para ver el vuelto.
  * Con la factura electrónica activa se elige el comprobante (por defecto, factura a consumidor final).
- * Enter cobra; Esc cancela. onCobrar({ medioPago, pagaCon, vuelto, factura }) registra la venta e imprime.
+ * Con tarjeta, QR o transferencia se puede anotar el número de operación o cupón, para encontrar la venta al
+ * conciliar con el posnet o la billetera.
+ * Enter cobra; Esc cancela. onCobrar({ medioPago, pagaCon, vuelto, factura, operacion }) registra la venta e imprime.
  */
 export default function CobrarModal({ show, total, onCobrar, onCancelar }) {
   const [medio, setMedio] = useState("EFECTIVO");
   const [pagaCon, setPagaCon] = useState("");
+  const [operacion, setOperacion] = useState("");
   const [enviando, setEnviando] = useState(false);
   const negocio = useNegocio();
   const factura = facturaActiva(negocio);
@@ -31,6 +34,7 @@ export default function CobrarModal({ show, total, onCobrar, onCancelar }) {
   const alEntrar = () => {
     setMedio("EFECTIVO");
     setPagaCon("");
+    setOperacion("");
     setEnviando(false);
     setModoFactura(FACTURA_CONSUMIDOR_FINAL);
     setCliente({});
@@ -56,6 +60,7 @@ export default function CobrarModal({ show, total, onCobrar, onCancelar }) {
         pagaCon: efectivo && recibido > 0 ? recibido : null,
         vuelto: efectivo && recibido > 0 ? vuelto : null,
         factura: factura ? datosFactura(modoFactura, cliente) : null,
+        operacion: !efectivo && operacion.trim() ? operacion.trim() : null,
       });
     } finally {
       setEnviando(false);
@@ -136,6 +141,21 @@ export default function CobrarModal({ show, total, onCobrar, onCancelar }) {
                   )}
                 </div>
               )}
+            </div>
+          )}
+
+          {!efectivo && (
+            <div className="cobrar-efectivo">
+              <label className="caja-label" htmlFor="cobrar-operacion">N.º de operación o cupón (opcional)</label>
+              <input
+                id="cobrar-operacion"
+                className="form-control"
+                maxLength={40}
+                autoComplete="off"
+                placeholder="El que figura en el comprobante del posnet o la app"
+                value={operacion}
+                onChange={(e) => setOperacion(e.target.value)}
+              />
             </div>
           )}
 

@@ -12,6 +12,7 @@ import TicketImpreso from "./TicketImpreso";
 import { nombreMedio } from "../api/medios";
 import { articulosDe, formatearCantidad, sumarPeso } from "../api/peso";
 import CajasHistorial from "./CajasHistorial";
+import Conciliacion from "./Conciliacion";
 import { imprimirReporte } from "../api/ReporteVentas";
 import "../style/Historial.css";
 import "../style/Fiado.css";
@@ -70,7 +71,13 @@ export default function HistorialVentas() {
   // Sin sesión (demo de solo lectura) se muestra todo; con sesión, según los permisos
   const verVentas = !sesion || permitido(sesion, "VENTAS_VER");
   const verCajas = !sesion || permitido(sesion, "CAJAS_VER");
-  const vista = vistaElegida === "cajas" ? (verCajas ? "cajas" : "ventas") : verVentas ? "ventas" : "cajas";
+  // La conciliación de tarjetas y QR muestra cobros, así que pide el mismo permiso que ver ventas
+  const vista =
+    vistaElegida === "cajas"
+      ? verCajas ? "cajas" : "ventas"
+      : vistaElegida === "conciliacion" && verVentas && sesion
+        ? "conciliacion"
+        : verVentas ? "ventas" : "cajas";
   const puedeAnular = puede(sesion, "VENTA_ANULAR");
   const negocio = useNegocio();
   const caja = useCaja();
@@ -203,7 +210,7 @@ export default function HistorialVentas() {
     <div className="historial">
       <header className="historial-cabecera">
         <div className="historial-vistas" role="tablist" aria-label="Ver">
-          <h2 className="historial-titulo">{vista === "ventas" ? "Historial de ventas" : "Cajas"}</h2>
+          <h2 className="historial-titulo">{vista === "ventas" ? "Historial de ventas" : vista === "cajas" ? "Cajas" : "Tarjetas y QR"}</h2>
           <div className="historial-rangos">
             {verVentas && (
               <button type="button" role="tab" aria-selected={vista === "ventas"} className={vista === "ventas" ? "activo" : ""} onClick={() => setVista("ventas")}>
@@ -213,6 +220,18 @@ export default function HistorialVentas() {
             {verCajas && (
               <button type="button" role="tab" aria-selected={vista === "cajas"} className={vista === "cajas" ? "activo" : ""} onClick={() => setVista("cajas")}>
                 Cajas
+              </button>
+            )}
+            {verVentas && sesion && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={vista === "conciliacion"}
+                className={vista === "conciliacion" ? "activo" : ""}
+                title="Comparar lo cobrado con tarjeta, QR y transferencia con el posnet y la billetera"
+                onClick={() => setVista("conciliacion")}
+              >
+                Tarjetas y QR
               </button>
             )}
           </div>
@@ -273,7 +292,9 @@ export default function HistorialVentas() {
         </div>
       </header>
 
-      {vista === "cajas" ? (
+      {vista === "conciliacion" ? (
+        <Conciliacion fecha={hasta} />
+      ) : vista === "cajas" ? (
         <CajasHistorial desde={desde} hasta={hasta} />
       ) : (
       <>
@@ -348,7 +369,10 @@ export default function HistorialVentas() {
                               </span>
                             )}
                             {v.medioPago && v.medioPago !== "FIADO" && (
-                              <span className="historial-medio me-2">{nombreMedio(v.medioPago)}</span>
+                              <span className="historial-medio me-2" title={v.operacion ? `Operación ${v.operacion}` : undefined}>
+                                {nombreMedio(v.medioPago)}
+                                {v.operacion ? ` · ${v.operacion}` : ""}
+                              </span>
                             )}
                             {v.clienteId && (
                               <span className="historial-fiado me-2" title="Venta fiada">

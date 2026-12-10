@@ -73,8 +73,8 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
    * pide abrirla; si falta la autorización de un administrador (precio rebajado o descuento), la pide.
    * Después reintenta. Cancelar cualquiera de los dos carteles corta el cobro.
    */
-  const registrarEnCaja = async (clienteId, medioPago, factura = null) => {
-    const extra = { anulaciones: anulacionesAlCobrar(prods), autorizacion: null, factura };
+  const registrarEnCaja = async (clienteId, medioPago, factura = null, operacion = null) => {
+    const extra = { anulaciones: anulacionesAlCobrar(prods), autorizacion: null, factura, operacion };
     for (let intento = 0; ; intento++) {
       try {
         const venta = await registrarVenta(prods, discount, clienteId, medioPago, extra);
@@ -206,7 +206,7 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
     setIsPrinting(true);
 
     try {
-      const venta = await registrarEnCaja(null, datosCobro.medioPago, datosCobro.factura);
+      const venta = await registrarEnCaja(null, datosCobro.medioPago, datosCobro.factura, datosCobro.operacion);
       setVendida(venta);
       toast.success("Venta registrada");
       avisarFactura(venta);
