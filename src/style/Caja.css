@@ -67,7 +67,7 @@ button.caja-barra:hover {
 .caja-btn-principal:hover,
 .caja-btn-principal:focus {
   background: var(--acento);
-  color: #fff;
+  color: var(--texto-sobre-ppal);
   font-weight: 600;
 }
 .caja-btn-principal:hover {
@@ -151,7 +151,7 @@ button.caja-barra:hover {
   color: #b45309;
 }
 .justo {
-  color: #15803d;
+  color: var(--exito);
 }
 .caja-resultado {
   padding: 10px 12px;
@@ -180,7 +180,7 @@ button.caja-barra:hover {
   color: #dc2626;
 }
 .caja-movimientos .tipo.ingreso {
-  color: #15803d;
+  color: var(--exito);
 }
 .caja-movimientos .num {
   font-variant-numeric: tabular-nums;
@@ -217,7 +217,7 @@ button.caja-barra:hover {
 }
 .cobrar-total strong {
   font-size: 2rem;
-  color: var(--acento);
+  color: var(--acento-texto);
 }
 .cobrar-medios {
   display: grid;
@@ -270,7 +270,7 @@ button.caja-barra:hover {
 }
 .cobrar-vuelto strong {
   font-size: 1.5rem;
-  color: #15803d;
+  color: var(--exito);
 }
 .cobrar-vuelto.falta strong {
   color: #dc2626;

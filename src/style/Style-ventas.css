@@ -1117,7 +1117,7 @@ background-color: red; */
   color: var(--font-color);
 }
 .ticket-chip i {
-  color: var(--acento);
+  color: var(--acento-texto);
   font-size: 0.78rem;
 }
 .ticket-chip .ticket-iniciar {
@@ -1135,13 +1135,13 @@ background-color: red; */
   font-size: 2.9rem;
   font-weight: 800;
   line-height: 1;
-  color: var(--acento);
+  color: var(--acento-texto);
   font-variant-numeric: tabular-nums;
 }
 
-/* Botón Cobrar: plano, con degradé suave, ícono y el monto */
+/* Botón Cobrar: plano y liso, con ícono y el monto (es lo único llamativo de la pantalla) */
 .ticket-actions .btn-print {
-  background: linear-gradient(140deg, var(--acento) 0%, var(--acento-oscuro) 100%) !important;
+  background: var(--acento) !important;
   box-shadow: 0 12px 26px -10px rgba(var(--acento-rgb), 0.7) !important;
 }
 .btn-cobrar-icono {
@@ -1177,7 +1177,7 @@ background-color: red; */
   display: grid;
   place-items: center;
   font-size: 2.2rem;
-  color: var(--acento);
+  color: var(--acento-texto);
   background: rgba(var(--acento-rgb), 0.1);
   box-shadow: inset 0 0 0 1px rgba(var(--acento-rgb), 0.18);
   margin-bottom: 1.1rem;
@@ -1214,7 +1214,7 @@ background-color: red; */
   border-radius: 5px;
   margin-right: 4px;
   background: rgba(var(--acento-rgb), 0.15);
-  color: var(--acento);
+  color: var(--acento-texto);
   box-shadow: none;
   font-weight: 700;
 }

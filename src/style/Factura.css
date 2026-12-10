@@ -97,7 +97,7 @@
   padding: 2px 8px;
   border-radius: 999px;
   background: rgba(var(--acento-rgb), 0.12);
-  color: var(--acento);
+  color: var(--acento-texto);
 }
 .factura-modos {
   display: grid;
@@ -144,7 +144,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--acento);
+  color: var(--acento-texto);
   font-size: 0.85rem;
   font-weight: 600;
 }
@@ -183,7 +183,7 @@
 }
 .comprobante-badge.ok {
   background: rgba(21, 128, 61, 0.14);
-  color: #15803d;
+  color: var(--exito);
 }
 .comprobante-badge.aviso {
   background: rgba(202, 138, 4, 0.16);

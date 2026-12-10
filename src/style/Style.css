@@ -47,7 +47,7 @@
 
 .tab-active {
   background: #fcfbfb; /* Tono arena cálido y profesional */
-  color: var(--acento) !important;
+  color: var(--acento-texto) !important;
   border: 1px solid rgba(0, 0, 0, 0.08);
   border-bottom: 3px solid #fcfbfb; /* Une visualmente la pestaña al panel */
   position: relative;
@@ -104,7 +104,7 @@ body.dark .tab-link:not(.tab-active) {
 }
 body.dark .tab-link:hover:not(.tab-active) {
   background: rgba(var(--acento-rgb), 0.08);
-  color: var(--acento);
+  color: var(--acento-texto);
 }
 
 .ai-chat-body p {
@@ -114,7 +114,7 @@ body.dark .tab-link:hover:not(.tab-active) {
 body.dark .tab-active {
   background: var(--bg-contenedores) !important;
   border-bottom: 3px solid var(--bg-contenedores);
-  color: var(--acento) !important;
+  color: var(--acento-texto) !important;
 }
 
 body.dark .panel-content {
@@ -160,8 +160,8 @@ body.dark .panel-content {
   --bg-contenedores: linear-gradient(180deg, #ffffff 0%, var(--n-50) 100%);
   --sh-contenedores:
     0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  --btn-ppal: linear-gradient(135deg, var(--acento), var(--acento-hover));
-  --btn-scnd: linear-gradient(135deg, var(--acento-hover), var(--acento-oscuro));
+  --btn-ppal: var(--acento); /* liso: el degradé era adorno */
+  --btn-scnd: var(--acento-hover);
 
   --hover-color: rgba(var(--acento-rgb), 0.05);
   --hover-shadow:
@@ -170,12 +170,7 @@ body.dark .panel-content {
   --font-color: var(--n-900);
   --white-black: var(--n-100);
 
-  --background: radial-gradient(
-    circle at 20% 20%,
-    var(--n-50) 0%,
-    var(--n-200) 60%,
-    var(--n-300) 100%
-  );
+  --background: var(--n-100); /* fondo liso: el degradé radial era adorno */
   --spinner-color: var(--acento);
 }
 
@@ -186,8 +181,8 @@ body.dark .panel-content {
   --sh-contenedores:
     0 8px 32px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.05);
 
-  --btn-ppal: linear-gradient(135deg, var(--acento), var(--acento-hover));
-  --btn-scnd: linear-gradient(135deg, var(--acento-hover), var(--acento-oscuro));
+  --btn-ppal: var(--acento); /* liso: el degradé era adorno */
+  --btn-scnd: var(--acento-hover);
 
   --hover-color: rgba(var(--acento-rgb), 0.12);
   --hover-shadow: inset 0 0 0 1px rgba(var(--acento-rgb), 0.25);
@@ -291,7 +286,7 @@ input {
 }
 
 .btn-new::before, .btn-print::before, .btn-form-submit::before, .btn-mas::before, .ai-chat-header::before {
-  display: none; /* el brillo de arriba se sacó: botones planos, con un degradé suave */
+  display: none; /* el brillo de arriba se sacó: botones planos y lisos */
   content: "";
   position: absolute;
   top: 2px;
@@ -379,9 +374,32 @@ input {
 li {
   color: var(--font-color);
 }
-input {
+input,
+select,
+textarea {
   background-color: var(--white-black) !important;
   color: var(--font-color) !important;
+}
+
+/* Campos con el borde del color de la app al escribir (no el azul de Bootstrap) */
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--acento) !important;
+  box-shadow: 0 0 0 3px rgba(var(--acento-rgb), 0.2) !important;
+}
+
+/* Modo oscuro: listas desplegables, calendarios y barras nativas también oscuros */
+body.dark {
+  color-scheme: dark;
+}
+body.dark ::placeholder {
+  color: var(--n-400) !important;
+  opacity: 1;
+}
+body.dark .form-select {
+  /* La flecha de Bootstrap es gris oscura: en modo oscuro va clara */
+  --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23cbd5e1' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+  border-color: var(--n-600);
 }
 a {
   text-decoration: none;
@@ -405,7 +423,7 @@ a {
 }
 
 .app-title span {
-  color: var(--acento); /* unificado a naranja */
+  color: var(--acento-texto); /* unificado a naranja */
   font-weight: 700;
 }
 /* h2 */
@@ -1114,7 +1132,7 @@ body.dark .input-soft:focus {
 .dark .alert-info-custom {
   background: rgba(var(--acento-rgb), 0.05);
   border-color: rgba(var(--acento-rgb), 0.2);
-  color: var(--acento);
+  color: var(--acento-texto);
 }
 
 /* --- Layout de Fila Doble (Precio y Stock) --- */
@@ -1166,14 +1184,14 @@ body.dark .input-soft:focus {
 
 .price-options .form-check-input:checked + .form-check-label {
   background: white;
-  color: var(--acento);
+  color: var(--acento-texto);
   opacity: 1;
   box-shadow: 0 2px 4px rgba(0,0,0,0.05);
 }
 
 .dark .price-options .form-check-input:checked + .form-check-label {
   background: var(--n-800);
-  color: var(--acento);
+  color: var(--acento-texto);
 }
 
 @media (max-width: 576px) {
@@ -1478,7 +1496,7 @@ body.dark .input-soft:focus {
   width: 60px;
   height: 60px;
   border-radius: 50%;
-  background: linear-gradient(140deg, var(--acento) 0%, var(--acento-oscuro) 100%);
+  background: var(--acento);
   color: var(--texto-sobre-ppal, #fff);
   border: none;
   box-shadow:
@@ -1641,7 +1659,7 @@ body.dark .input-soft:focus {
   display: flex;
   justify-content: center;
   align-items: center;
-  background: linear-gradient(135deg, #10b981, #059669) !important;
+  background: var(--exito-boton) !important;
   border: none !important;
   color: white !important;
   border-radius: 12px;
@@ -1680,7 +1698,7 @@ body.dark .input-soft:focus {
 }
 
 .dark .btn-confirm-save {
-  background: linear-gradient(135deg, #059669, #064e3b) !important;
+  background: var(--exito-boton) !important;
 }
 
 .scanner-container {
@@ -1732,7 +1750,7 @@ body.dark .input-soft:focus {
 .scan-text {
   font-family: 'Courier New', Courier, monospace;
   font-weight: bold;
-  color: var(--btn-ppal);
+  color: var(--acento-texto);
   animation: blink-text 1s infinite alternate;
 }
 
@@ -2400,7 +2418,7 @@ body.dark .input-soft:focus {
   border: 1px solid var(--n-300) !important;
   background-color: var(--n-100) !important;
   border-radius: 10px !important;
-  color: var(--btn-ppal) !important;
+  color: var(--acento-texto) !important;
   width: 46px !important;
   height: 46px !important;
   display: flex !important;
@@ -2440,7 +2458,7 @@ body.dark .btn-camera-scan-input:hover {
 
 .filter-modal-btn:hover {
   opacity: 1;
-  color: var(--acento) !important;
+  color: var(--acento-texto) !important;
 }
 
 /* --- Windows Context Menu Styles --- */
@@ -2484,7 +2502,7 @@ body.dark .win-context-menu {
 .win-menu-item:hover,
 .win-menu-item.active {
   background-color: var(--hover-color) !important;
-  color: var(--acento) !important;
+  color: var(--acento-texto) !important;
 }
 
 .win-menu-item.active {
@@ -2601,7 +2619,7 @@ body.dark .input-soft:focus {
   background-color: #ffffff !important;
   border: 1px solid var(--n-300) !important;
   border-radius: 8px !important;
-  color: var(--btn-ppal) !important;
+  color: var(--acento-texto) !important;
   padding: 0.55rem 0.85rem !important;
   align-items: center !important;
   justify-content: center !important;
@@ -2689,6 +2707,6 @@ body.dark .update-form .form-label {
   display: grid;
   place-items: center;
   min-height: 40vh;
-  color: var(--acento);
+  color: var(--acento-texto);
   opacity: 0.6;
 }

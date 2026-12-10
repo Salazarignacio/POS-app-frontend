@@ -770,7 +770,7 @@ export default function SmartImport() {
                   setShowModal(false);
                 }}
                 disabled={loading}
-                style={{ height: "45px", width: "220px", background: "var(--btn-ppal)", borderRadius: "10px", fontWeight: "600", color: "#fff", border: "none" }}
+                style={{ height: "45px", width: "220px", background: "var(--btn-ppal)", borderRadius: "10px", fontWeight: "600", color: "var(--texto-sobre-ppal)", border: "none" }}
               >
                 <i className="fa-solid fa-cloud-arrow-up me-2"></i>
                 <span>Confirmar e Importar</span>

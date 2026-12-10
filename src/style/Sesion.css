@@ -20,7 +20,7 @@
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .sesion-btn.sesion-activa {
-  color: var(--acento);
+  color: var(--acento-texto);
   opacity: 1;
 }
 .sesion-btn:hover {
@@ -46,13 +46,13 @@
 }
 .sesion-entrar {
   background: var(--acento);
-  color: #fff;
+  color: var(--texto-sobre-ppal);
   font-weight: 600;
 }
 .sesion-entrar:hover,
 .sesion-entrar:focus {
   background: var(--acento);
-  color: #fff;
+  color: var(--texto-sobre-ppal);
   filter: brightness(1.08);
 }
 
