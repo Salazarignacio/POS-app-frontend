@@ -74,6 +74,13 @@ describe("buscarSecciones", () => {
     expect(primera("se vende por kilo el queso")).toBe("por-peso");
     expect(primera("no encuentro el producto, no está cargado")).toBe("sin-cargar");
     expect(primera("cómo creo un usuario para el cajero")).toBe("usuarios");
+    expect(primera("explicame la app de punta a punta")).toBe("dia");
+    expect(primera("no imprime el ticket")).toBe("problemas");
+    // Otra forma del verbo: alcanza con que esté entre las 3 que recibe el chat
+    expect(buscarSecciones("no me imprimió el ticket, ¿qué hago?", admin).map((s) => s.id)).toContain("problemas");
+    expect(primera("¿cómo cierro la caja?")).toBe("caja");
+    expect(primera("olvidé la contraseña")).toBe("problemas");
+    expect(primera("quiero poner el modo oscuro")).toBe("colores");
   });
 
   it("sin palabras útiles o sin coincidencias, nada", () => {

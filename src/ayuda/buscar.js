@@ -28,8 +28,10 @@ const INDICE = SECCIONES.map((s) => ({
   texto: ` ${normalizar(s.texto)} `,
 }));
 
-// La palabra entera, o como comienzo de otra ("cerrar" encuentra "cerrarla"; "imprim" no hace falta)
-const contiene = (campo, w) => campo.includes(` ${w}`);
+// La palabra como comienzo de otra, sin las dos últimas letras para que coincidan las formas del verbo:
+// "imprimió" encuentra "imprime", "cierro" encuentra "cierre" (como mínimo 5 letras, para no mezclar todo)
+const raiz = (w) => (w.length > 5 ? w.slice(0, Math.max(5, w.length - 2)) : w);
+const contiene = (campo, w) => campo.includes(` ${raiz(w)}`);
 
 /**
  * Las secciones más relacionadas con la pregunta (las de más puntos primero), con disponible = si le
@@ -38,6 +40,7 @@ const contiene = (campo, w) => campo.includes(` ${w}`);
 export function buscarSecciones(pregunta, sesion, limite = 3) {
   const palabras = palabrasDe(pregunta);
   if (!palabras.length) return [];
+  const frase = ` ${normalizar(pregunta)} `;
   const puntuadas = [];
   INDICE.forEach((x, i) => {
     let puntos = 0;
@@ -46,6 +49,7 @@ export function buscarSecciones(pregunta, sesion, limite = 3) {
       else if (contiene(x.claves, w)) puntos += 2;
       else if (contiene(x.texto, w)) puntos += 1;
     }
+    if (puntos > 0 && x.seccion.siLaPregunta?.test(frase)) puntos += 3;
     if (puntos > 0) puntuadas.push({ ...x.seccion, puntos, i, disponible: disponiblePara(x.seccion, sesion) });
   });
   return puntuadas
