@@ -7,7 +7,7 @@ import CajaBarra from "./CajaBarra";
 import TicketComponent from "./TicketComponent";
 import { useRef } from "react";
 import { toast } from "react-hot-toast";
-import { anotarQuitado, conMaximos } from "../api/control";
+import { anotarQuitado, conMaximos, guardarCarrito, leerCarrito } from "../api/control";
 import { esPesado, sumarPeso } from "../api/peso";
 import PesoModal from "./PesoModal";
 import FueraCatalogoModal from "./FueraCatalogoModal";
@@ -15,12 +15,18 @@ import useSesion from "../context/useSesion";
 import { estadoPermiso } from "../api/http";
 import { ACCION_FUERA_CATALOGO, buscarEscaneado, crearRenglon } from "../api/fueraCatalogo";
 
+/**
+ * Cada usuario tiene su propio carrito: al cambiar quien tiene la sesión, la pantalla de venta se arma
+ * de nuevo con el carrito de ese usuario (así nadie ve ni cobra la venta a medio cargar de otro).
+ */
 export default function VentasComponent() {
+  const usuario = useSesion()?.usuario ?? "";
+  return <Venta key={usuario} usuario={usuario} />;
+}
+
+function Venta({ usuario }) {
   const [prodPosibles, setProdPosibles] = useState([]);
-  const [productos, setCarrito] = useState(() => {
-    const guardados = localStorage.getItem("productos");
-    return guardados ? JSON.parse(guardados) : [];
-  });
+  const [productos, setCarrito] = useState(() => leerCarrito(usuario));
   // Cada cambio del carrito pasa por acá: cada producto recuerda la mayor cantidad que tuvo, así lo que
   // se baja antes de cobrar queda registrado como anulación (control contra cobros que después se anulan)
   const setProductos = (cambio) =>
@@ -132,8 +138,8 @@ export default function VentasComponent() {
   }, []);
 
   useEffect(() => {
-    localStorage.setItem("productos", JSON.stringify(productos));
-  }, [productos]);
+    guardarCarrito(usuario, productos);
+  }, [usuario, productos]);
 
   /* Focus */
   const focusFirstInput = () => {

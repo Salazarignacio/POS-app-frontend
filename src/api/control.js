@@ -1,4 +1,4 @@
-import { API_ROOT, apiFetch } from "./http";
+import { API_ROOT, apiFetch, leerSesion } from "./http";
 import { codigoParaServidor } from "./fueraCatalogo";
 
 /**
@@ -72,9 +72,37 @@ export async function conAutorizacion(operacion, pedirAutorizacion) {
   }
 }
 
-// ----- Anulaciones del carrito -----
+// ----- Carrito de cada usuario -----
 
-const CLAVE_QUITADOS = "carritoQuitados";
+// El carrito y lo que se sacó de él se guardan aparte para cada usuario: si una cajera cierra sesión
+// con una venta a medio cargar, la que entra después empieza con el carrito vacío, y la primera lo
+// recupera al volver a entrar. Sin sesión (demo pública) se usa un carrito propio.
+const usuarioActual = () => leerSesion()?.usuario ?? "";
+
+const claveCarrito = (usuario) => `carrito:${usuario}`;
+const claveQuitados = (usuario = usuarioActual()) => `carritoQuitados:${usuario}`;
+
+// Versiones anteriores guardaban un único carrito para todos: se descarta para que nadie herede una venta ajena
+if (typeof localStorage !== "undefined") {
+  localStorage.removeItem("productos");
+  localStorage.removeItem("carritoQuitados");
+}
+
+export function leerCarrito(usuario) {
+  try {
+    const carrito = JSON.parse(localStorage.getItem(claveCarrito(usuario)));
+    return Array.isArray(carrito) ? carrito : [];
+  } catch {
+    return [];
+  }
+}
+
+export function guardarCarrito(usuario, carrito) {
+  if (carrito.length) localStorage.setItem(claveCarrito(usuario), JSON.stringify(carrito));
+  else localStorage.removeItem(claveCarrito(usuario));
+}
+
+// ----- Anulaciones del carrito -----
 
 /** Renglón de anulación a partir de un producto del carrito. */
 const renglon = (p, cantidad) => ({
@@ -87,7 +115,7 @@ const renglon = (p, cantidad) => ({
 
 export function leerQuitados() {
   try {
-    return JSON.parse(localStorage.getItem(CLAVE_QUITADOS)) || [];
+    return JSON.parse(localStorage.getItem(claveQuitados())) || [];
   } catch {
     return [];
   }
@@ -97,11 +125,11 @@ export function leerQuitados() {
 export function anotarQuitado(producto) {
   const cantidad = Math.max(producto.maxCantidad ?? 0, producto.cantidad ?? 0);
   if (!(cantidad > 0)) return;
-  localStorage.setItem(CLAVE_QUITADOS, JSON.stringify([...leerQuitados(), renglon(producto, cantidad)]));
+  localStorage.setItem(claveQuitados(), JSON.stringify([...leerQuitados(), renglon(producto, cantidad)]));
 }
 
 export function limpiarQuitados() {
-  localStorage.removeItem(CLAVE_QUITADOS);
+  localStorage.removeItem(claveQuitados());
 }
 
 /** Cada producto del carrito recuerda la mayor cantidad que tuvo: si después baja, la diferencia es una anulación. */

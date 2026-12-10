@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { AUTORIZACION_REQUERIDA, anotarQuitado, anulacionesAlCobrar, conAutorizacion, conMaximos, leerQuitados, limpiarQuitados } from "./control";
+import { AUTORIZACION_REQUERIDA, anotarQuitado, anulacionesAlCobrar, conAutorizacion, conMaximos, guardarCarrito, leerCarrito, leerQuitados, limpiarQuitados } from "./control";
 
 // Los tests corren sin navegador: localStorage mínimo en memoria
 const datos = new Map();
@@ -40,6 +40,33 @@ describe("anulaciones del carrito", () => {
     expect(leerQuitados()).toHaveLength(1);
     limpiarQuitados();
     expect(leerQuitados()).toEqual([]);
+  });
+});
+
+describe("carrito de cada usuario", () => {
+  beforeEach(() => localStorage.clear());
+
+  const entrar = (usuario) =>
+    localStorage.setItem("pos-sesion", JSON.stringify({ token: "t", usuario, vence: "2999-01-01T00:00:00Z" }));
+
+  it("la cajera que entra no ve el carrito ni lo sacado por la anterior, y la anterior lo recupera", () => {
+    entrar("ana");
+    guardarCarrito("ana", [{ ...pan, cantidad: 2 }]);
+    anotarQuitado({ ...pan, cantidad: 1 });
+
+    entrar("bea");
+    expect(leerCarrito("bea")).toEqual([]);
+    expect(leerQuitados()).toEqual([]);
+
+    entrar("ana");
+    expect(leerCarrito("ana")).toHaveLength(1);
+    expect(leerQuitados()).toHaveLength(1);
+  });
+
+  it("un carrito vacío no deja nada guardado", () => {
+    guardarCarrito("ana", [{ ...pan, cantidad: 1 }]);
+    guardarCarrito("ana", []);
+    expect(localStorage.getItem("carrito:ana")).toBeNull();
   });
 });
 
