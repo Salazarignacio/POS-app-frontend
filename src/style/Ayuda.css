@@ -314,6 +314,37 @@
   }
 }
 
+/* Copias de seguridad fallidas o viejas (solo lo ve el administrador) */
+.aviso-backup {
+  margin-left: auto;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid #dc2626;
+  background: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.aviso-backup:hover {
+  background: rgba(220, 38, 38, 0.18);
+}
+.aviso-backup:focus-visible {
+  outline: 2px solid #dc2626;
+  outline-offset: 2px;
+}
+@media (max-width: 768px) {
+  .aviso-backup > span {
+    display: none;
+  }
+}
+
 /* "Iniciar sesión" en el resumen de venta (demo) */
 .ticket-iniciar {
   border: none;
