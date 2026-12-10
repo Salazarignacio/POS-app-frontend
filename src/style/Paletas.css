@@ -360,3 +360,21 @@ body.dark {
   opacity: 0.7;
   align-self: center;
 }
+
+/* Los botones de Bootstrap "primary" toman el color de la paleta: sin esto, al pasar el mouse o apretarlos
+   se veían en el azul de Bootstrap (el degradé de antes lo tapaba; con colores lisos quedó a la vista) */
+.btn-primary {
+  --bs-btn-color: var(--texto-sobre-ppal);
+  --bs-btn-bg: var(--acento);
+  --bs-btn-border-color: var(--acento);
+  --bs-btn-hover-color: var(--texto-sobre-ppal);
+  --bs-btn-hover-bg: var(--acento-hover);
+  --bs-btn-hover-border-color: var(--acento-hover);
+  --bs-btn-active-color: var(--texto-sobre-ppal);
+  --bs-btn-active-bg: var(--acento-oscuro);
+  --bs-btn-active-border-color: var(--acento-oscuro);
+  --bs-btn-focus-shadow-rgb: var(--acento-rgb);
+  --bs-btn-disabled-color: var(--texto-sobre-ppal);
+  --bs-btn-disabled-bg: var(--acento);
+  --bs-btn-disabled-border-color: var(--acento);
+}

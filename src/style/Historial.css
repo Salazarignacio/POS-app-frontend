@@ -369,6 +369,17 @@
   font-weight: 600;
   cursor: pointer;
 }
+/* Reimprimir: la acción habitual del detalle, con el contorno del color de la app (anular queda en rojo) */
+.historial-acciones .historial-btn:not(.peligro) {
+  border-color: var(--acento);
+  color: var(--acento-texto);
+}
+.historial-acciones .historial-btn:not(.peligro):hover {
+  background: rgba(var(--acento-rgb), 0.1);
+}
+.historial-btn .fa-print {
+  margin-right: 6px !important;
+}
 
 @media (max-width: 768px) {
   .historial {

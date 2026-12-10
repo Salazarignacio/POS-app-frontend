@@ -181,7 +181,8 @@ export default function CobrarModal({ show, total, onCobrar, onCancelar }) {
           <button type="button" className="btn btn-outline-secondary" onClick={onCancelar}>
             Cancelar <kbd>Esc</kbd>
           </button>
-          <button ref={confirmarRef} type="submit" className="btn caja-btn-principal" disabled={enviando || noAlcanza}>
+          <button ref={confirmarRef} type="submit" className="btn caja-btn-principal cobrar-confirmar" disabled={enviando || noAlcanza}>
+            <i className="fa-solid fa-print" aria-hidden="true"></i>
             {enviando ? "Cobrando..." : "Cobrar e imprimir"} <kbd>Enter</kbd>
           </button>
         </Modal.Footer>
