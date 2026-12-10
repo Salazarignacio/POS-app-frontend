@@ -110,8 +110,8 @@
   font-size: 1.05rem;
 }
 .dark .fiado-input {
-  border-color: var(--n-700);
-  background: var(--n-900);
+  border-color: var(--n-600);
+  background-color: var(--n-900) !important;
 }
 .fiado-input:focus {
   outline: none;
@@ -254,8 +254,9 @@
 .dark .fiado-buscar input,
 .dark .fiado-form input,
 .dark .fiado-pago input {
-  border-color: var(--n-700);
-  background: var(--n-900);
+  border-color: var(--n-600);
+  /* !important: la regla global de input pinta el fondo del color de la tarjeta y el campo desaparecía */
+  background-color: var(--n-900) !important;
 }
 .fiado-buscar input:focus,
 .fiado-form input:focus,

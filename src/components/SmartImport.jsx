@@ -82,17 +82,17 @@ export default function SmartImport() {
                   <div className="d-flex justify-content-between align-items-center mb-3">
                     {status === "actualizacion" && (
                       <span className="badge text-white px-2 py-1 rounded" style={{ fontSize: "0.7rem", fontWeight: "bold", background: "#0d6efd" }}>
-                        <i className="fa-solid fa-arrows-rotate me-1"></i> Actualizar Existente
+                        <i className="fa-solid fa-arrows-rotate me-1"></i> Actualizar existente
                       </span>
                     )}
                     {status === "nuevo" && (
                       <span className="badge text-white px-2 py-1 rounded" style={{ fontSize: "0.7rem", fontWeight: "bold", background: "#198754" }}>
-                        <i className="fa-solid fa-plus me-1"></i> Crear Nuevo
+                        <i className="fa-solid fa-plus me-1"></i> Crear nuevo
                       </span>
                     )}
                     {status === "sin_codigo" && (
                       <span className="badge text-dark px-2 py-1 rounded" style={{ fontSize: "0.7rem", fontWeight: "bold", background: "#ffc107" }}>
-                        <i className="fa-solid fa-triangle-exclamation me-1"></i> Sin Código
+                        <i className="fa-solid fa-triangle-exclamation me-1"></i> Sin código
                       </span>
                     )}
                   </div>
@@ -331,7 +331,7 @@ export default function SmartImport() {
                 style={{ gap: "10px", background: "var(--bs-warning)", color: "#000" }}
               >
                 <i className="fa-solid fa-floppy-disk fa-xl"></i>
-                <span>Guardar Pendientes Resueltos</span>
+                <span>Guardar los pendientes resueltos</span>
               </button>
               <button
                 className="btn-cancel"
@@ -339,7 +339,7 @@ export default function SmartImport() {
                 disabled={loading}
                 style={{ height: "54px" }}
               >
-                Descartar Pendientes
+                Descartar pendientes
               </button>
             </div>
           </div>
@@ -439,7 +439,7 @@ export default function SmartImport() {
           ></i>
           <div>
             <h5 className="mb-1" style={{ color: "var(--font-color)" }}>
-              {file ? file.name : "Click o Arrastrar Lista de Precios"}
+              {file ? file.name : "Hacé clic o arrastrá la lista de precios"}
             </h5>
             <p className="small opacity-50 mb-0">JPG, PNG, PDF, DOCX o XLSX</p>
           </div>
@@ -482,7 +482,7 @@ export default function SmartImport() {
           ) : (
             <>
               <i className="fa-solid fa-wand-magic-sparkles me-2"></i>
-              Escanear con Inteligencia Artificial
+              Leer la lista con IA
             </>
           )}
         </button>
@@ -516,7 +516,7 @@ export default function SmartImport() {
               <h4 className="scan-text">
                 {importProgress.total > 0 
                   ? `Guardando Productos... (${importProgress.current} de ${importProgress.total})` 
-                  : "Analizando Documento..."
+                  : "Leyendo la lista…"
                 }
               </h4>
               
@@ -579,8 +579,8 @@ export default function SmartImport() {
                   }}
                   className="btn-modal-trigger hover-effect"
                 >
-                  <i className="fa-solid fa-expand" style={{ color: "var(--btn-ppal)" }}></i>
-                  <span>Ver en Modal</span>
+                  <i className="fa-solid fa-expand" style={{ color: "var(--acento-texto)" }}></i>
+                  <span>Ver en grande</span>
                 </button>
                 <span
                   className="badge bg-primary rounded-pill px-3"
@@ -651,7 +651,7 @@ export default function SmartImport() {
                   style={{ gap: "10px" }}
                 >
                   <i className="fa-solid fa-cloud-arrow-up fa-xl"></i>
-                  <span>Confirmar y Guardar Todo</span>
+                  <span>Confirmar y guardar todo</span>
                 </button>
                 <button
                   className="btn-cancel"
@@ -680,7 +680,7 @@ export default function SmartImport() {
       >
         <Modal.Header closeButton style={{ background: "var(--bg-contenedores)", color: "var(--font-color)", borderBottom: "1px solid var(--hover-color)" }}>
           <Modal.Title className="d-flex align-items-center gap-2">
-            <i className="fa-solid fa-wand-magic-sparkles" style={{ color: "var(--btn-ppal)" }}></i>
+            <i className="fa-solid fa-wand-magic-sparkles" style={{ color: "var(--acento-texto)" }}></i>
             <span>Resultados de la extracción ({extractedProducts.length + pendingProducts.length} productos)</span>
           </Modal.Title>
         </Modal.Header>
@@ -761,7 +761,7 @@ export default function SmartImport() {
                 disabled={loading}
                 style={{ height: "45px", width: "160px", background: "rgba(239, 68, 68, 0.05)", border: "1px solid rgba(239, 68, 68, 0.2)", color: "#ef4444" }}
               >
-                Descartar Todo
+                Descartar todo
               </button>
               <button
                 className="btn-mas"
@@ -773,7 +773,7 @@ export default function SmartImport() {
                 style={{ height: "45px", width: "220px", background: "var(--btn-ppal)", borderRadius: "10px", fontWeight: "600", color: "var(--texto-sobre-ppal)", border: "none" }}
               >
                 <i className="fa-solid fa-cloud-arrow-up me-2"></i>
-                <span>Confirmar e Importar</span>
+                <span>Confirmar e importar</span>
               </button>
             </div>
           )}

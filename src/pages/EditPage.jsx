@@ -219,7 +219,7 @@ export default function EditPage({
               transform: "translateY(-50%)",
               background: "none",
               border: "none",
-              color: "var(--btn-ppal)",
+              color: "var(--acento-texto)",
               cursor: (searchCriteria !== "codigo" && searchCriteria !== "todos") ? "not-allowed" : "pointer",
               opacity: (searchCriteria !== "codigo" && searchCriteria !== "todos") ? 0.45 : 1,
               fontSize: "1.25rem",
@@ -478,7 +478,7 @@ export default function EditPage({
       <Modal show={isScanning} onHide={stopCameraScan} centered size="md">
         <Modal.Header closeButton style={{ background: "var(--bg-contenedores)", color: "var(--font-color)", borderBottom: "1px solid var(--hover-color)" }}>
           <Modal.Title className="d-flex align-items-center gap-2">
-            <i className="fa-solid fa-camera" style={{ color: "var(--btn-ppal)" }}></i>
+            <i className="fa-solid fa-camera" style={{ color: "var(--acento-texto)" }}></i>
             <span>Escaneo de Código de Barras</span>
           </Modal.Title>
         </Modal.Header>
