@@ -372,7 +372,7 @@ export default function TicketPage({ total, subtotal, discount, items, prods, se
           title="Cancelar Venta (F10)"
           disabled={prods.length === 0 || isPrinting}
         >
-          Cancelar <span className="btn-text-extra">Compra</span> <i className="fa-solid fa-arrow-rotate-left"></i>
+          Cancelar <span className="btn-text-extra">venta</span> <i className="fa-solid fa-arrow-rotate-left"></i>
         </Button>
       </div>
 

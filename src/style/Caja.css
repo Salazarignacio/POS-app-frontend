@@ -118,10 +118,8 @@ button.caja-barra:hover {
 }
 .caja-tabla tr.titulo td {
   padding-top: 14px;
-  font-size: 0.75rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   opacity: 0.6;
 }
 .caja-tabla tr:first-child.titulo td {

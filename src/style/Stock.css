@@ -93,10 +93,8 @@
   font-size: 0.92rem;
 }
 .stock-tabla th {
-  font-size: 0.75rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   opacity: 0.6;
   padding: 6px 8px;
   border-bottom: 1px solid rgba(128, 128, 128, 0.3);

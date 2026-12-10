@@ -11,6 +11,28 @@ button, input, select, textarea, span, p, div, table, th, td, h1, h2, h3, h4, h5
   font-family: 'Outfit', sans-serif !important;
 }
 
+/* --- CIFRAS ---
+   Los montos usan una letra angosta de cartel de precios (Barlow Semi Condensed) con números de ancho fijo:
+   se leen de reojo desde el mostrador y quedan encolumnados ($8.621 sobre $9.075). Outfit queda para el texto. */
+:root {
+  --fuente-cifras: 'Barlow Semi Condensed', 'Outfit', sans-serif;
+}
+
+.num,
+.ticket-row.total strong,
+.btn-cobrar-monto,
+.sell-input,
+.sell-input-subtotal,
+.historial-dato strong {
+  font-family: var(--fuente-cifras) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* El total de la venta es lo único grande de la pantalla: lo que la cajera le dice al cliente */
+.t-page .ticket-row.total strong {
+  font-weight: 700 !important;
+}
+
 /* --- GLASSMORPHISM PARA CHAT FLOTANTE IA --- */
 .ai-chat-popup {
   background: rgba(255, 255, 255, 0.72) !important;
@@ -111,7 +133,6 @@ button, input, select, textarea, span, p, div, table, th, td, h1, h2, h3, h4, h5
 .tab-link:hover:not(.tab-active) {
   background: rgba(var(--acento-rgb), 0.06) !important;
   color: var(--acento-hover) !important;
-  transform: translateY(-2px);
 }
 
 .tab-active {
@@ -203,7 +224,6 @@ button, input, select, textarea, span, p, div, table, th, td, h1, h2, h3, h4, h5
 
 .carrito-container:hover {
   background: var(--hover-color) !important;
-  transform: translateX(4px);
 }
 
 /* Animación sutil de pulso al actualizar total */
@@ -234,3 +254,12 @@ button, input, select, textarea, span, p, div, table, th, td, h1, h2, h3, h4, h5
   animation: micWave 1.2s infinite ease-out !important;
 }
 
+
+/* Quien pidió menos movimiento en su sistema no ve animaciones (entrada de filas, pulso del total, etc.) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
