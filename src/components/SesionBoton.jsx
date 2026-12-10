@@ -1,3 +1,4 @@
+import { getCajaActual } from "../api/CajaService";
 import { useEffect, useRef, useState } from "react";
 import { EVENTO_PANEL } from "../ayuda/destino";
 import { Modal } from "react-bootstrap";
@@ -108,8 +109,24 @@ export default function SesionBoton() {
     else setAbierto(true);
   };
 
-  const salir = () => {
+  const salir = async () => {
     setMenu(false);
+    // Hay un solo cajón: con la caja abierta, nadie más puede abrir la suya hasta que se cierre contando
+    let caja = null;
+    try {
+      caja = await getCajaActual();
+    } catch {
+      /* sin conexión: se sale igual */
+    }
+    if (
+      caja &&
+      !window.confirm(
+        "Tu caja sigue abierta.\n\nSi terminó tu turno, cerrala antes de salir (barra de caja → Ver / cerrar): " +
+          "mientras esté abierta nadie más puede abrir la suya.\n\n¿Salir igual y dejarla abierta? (por ejemplo, un relevo corto)",
+      )
+    ) {
+      return;
+    }
     logout();
     toast("Sesión cerrada: la app queda en modo solo lectura.", { icon: "🔒" });
   };
