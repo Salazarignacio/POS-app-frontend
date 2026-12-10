@@ -44,11 +44,12 @@ Lo que se configura una sola vez (datos del negocio, usuarios y permisos) lo hac
     id: "caja",
     titulo: "Abrir y cerrar la caja",
     destino: { ruta: "/" },
-    claves: "turno abrir caja abro cerrar caja cierro cierre efectivo inicial fondo de caja cambio del cajon arqueo contar plata retiro ingreso sacar plata pagar proveedor falta sobra",
+    claves: "turno cambio de turno relevo otra caja abierta caja ocupada no me deja abrir la caja abrir caja abro cerrar caja cierro cierre efectivo inicial fondo de caja cambio del cajon arqueo contar plata retiro ingreso sacar plata pagar proveedor falta sobra",
     texto: `Cada cajero tiene su caja. Se abre al cobrar la primera venta del turno: la app pide contar el **efectivo inicial** que hay en el cajón (puede ser 0).
 - Si el administrador fijó un **fondo de caja**, la caja se calcula desde ese fondo. Lo que cuenta el cajero al abrir queda anotado y, si no coincide con el fondo, el administrador lo ve marcado.
 - La barra de caja está en **Ventas**, arriba del ticket; con la caja abierta dice **Ver / cerrar**. Desde ahí se ve la caja, se registran **retiros** (por ejemplo, pagarle a un proveedor) e **ingresos**, y se **cierra**.
 - Para cerrar: se cuenta el efectivo y se escribe cuánto hay. Contá con cuidado: después de cerrar no se puede corregir.
+- Hay **una sola caja abierta a la vez** (un solo cajón): si la caja de otro sigue abierta, la app no deja abrir otra. Quien la tiene la cierra contando, o un encargado desde Historial → Cajas. Para un relevo corto se puede salir dejándola abierta (la app lo pregunta).
 - El cajero cierra **a ciegas**: no ve cuánto debería haber. Si faltó o sobró lo ve el administrador en Historial → Cajas.
 - Un retiro puede necesitar autorización, según los permisos.`,
   },

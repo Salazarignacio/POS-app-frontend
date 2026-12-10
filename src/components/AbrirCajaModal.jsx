@@ -10,7 +10,14 @@ export default function AbrirCajaModal({ show, onAbrir, onCancelar }) {
   const [monto, setMonto] = useState("");
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
+  const [ocupada, setOcupada] = useState(false);
   const inputRef = useRef(null);
+
+  const cancelar = () => {
+    setError("");
+    setOcupada(false);
+    onCancelar();
+  };
 
   const enviar = async (e) => {
     e.preventDefault();
@@ -27,7 +34,9 @@ export default function AbrirCajaModal({ show, onAbrir, onCancelar }) {
       setMonto("");
       onAbrir(caja);
     } catch (err) {
+      // CAJA_OCUPADA: hay un solo cajón y otro usuario dejó su caja abierta; el mensaje dice de quién
       setError(err.message);
+      setOcupada(err.codigo === "CAJA_OCUPADA");
     } finally {
       setGuardando(false);
     }
@@ -36,7 +45,7 @@ export default function AbrirCajaModal({ show, onAbrir, onCancelar }) {
   return (
     <Modal
       show={show}
-      onHide={onCancelar}
+      onHide={cancelar}
       centered
       onEntered={() => inputRef.current?.focus()}
     >
@@ -61,10 +70,15 @@ export default function AbrirCajaModal({ show, onAbrir, onCancelar }) {
               disabled={guardando}
             />
           </div>
-          {error && <div className="caja-error" role="alert">{error}</div>}
+          {error && (
+            <div className="caja-error" role="alert">
+              {ocupada && <i className="fa-solid fa-lock me-2" aria-hidden="true"></i>}
+              {error}
+            </div>
+          )}
         </Modal.Body>
         <Modal.Footer>
-          <button type="button" className="btn btn-outline-secondary" onClick={onCancelar}>
+          <button type="button" className="btn btn-outline-secondary" onClick={cancelar}>
             Cancelar
           </button>
           <button type="submit" className="btn caja-btn-principal" disabled={guardando}>
