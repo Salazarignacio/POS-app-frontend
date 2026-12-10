@@ -3,7 +3,6 @@ import { useState, useEffect, useRef } from "react";
 import { getByCode } from "../api/ProductoService";
 import { getAllProv, create as createProv, update as updateProv, destroy as destroyProv } from "../api/ProveedorService";
 
-import { Html5Qrcode } from "html5-qrcode";
 import { toast } from "react-hot-toast";
 import { playScanBeep } from "../reutilizable/sound";
 import SelectIva from "../components/SelectIva";
@@ -137,7 +136,10 @@ export default function CreatePageForm({ onSave, initialData }) {
 
   useEffect(() => {
     if (isScanning) {
-      setTimeout(() => {
+      setTimeout(async () => {
+        // La librería de la cámara se descarga recién acá (solo tablet y celular la usan)
+        const { Html5Qrcode } = await import("html5-qrcode");
+        if (!document.getElementById("create-camera-reader")) return; // se cerró el lector mientras se descargaba
         const html5QrCode = new Html5Qrcode("create-camera-reader");
         html5QrCodeRef.current = html5QrCode;
 

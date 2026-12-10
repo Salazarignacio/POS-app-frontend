@@ -1,15 +1,9 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import MainPage from "./pages/MainPage.jsx";
-import EditComponent from "./components/EditComponent.jsx";
-import SmartImport from "./components/SmartImport.jsx";
-import DeleteProductoBDC from "./components/DeleteProductBDC.jsx";    
 import "./style/Style.css";
 import { ProductProviderWrapper } from "./context/ProductContext.jsx";
 import { SelectedProviderWrapper } from "./context/SelectedIds.jsx";  
 import VentasComponent from "./components/VentasComponent.jsx";       
-import HistorialVentas from "./components/HistorialVentas.jsx";
-import ControlStock from "./components/ControlStock.jsx";
-import CuentasFiado from "./components/CuentasFiado.jsx";
 import GlobalAiChat from "./components/GlobalAiChat.jsx";
 import PrintTagsProvider from "./components/PrintTagsProvider.jsx";
 import { SmartImportProvider } from "./context/SmartImportContext.jsx";
@@ -18,11 +12,43 @@ import CentroAyuda from "./components/CentroAyuda.jsx";
 import PrimerosPasos from "./components/PrimerosPasos.jsx";
 import SesionBoton from "./components/SesionBoton.jsx";
 import { CajaProvider } from "./context/CajaContext.jsx";
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import useNegocio from "./context/useNegocio";
 import { NOMBRE_POR_DEFECTO } from "./api/NegocioService";
 
+// Ventas (la pantalla de inicio) viene en la carga inicial. Las demás pestañas se bajan aparte: así la app
+// abre antes, y apenas queda libre las precarga en segundo plano para que cambiar de pestaña siga siendo inmediato.
+const PESTANAS = {
+  edicion: () => import("./components/EditComponent.jsx"),
+  importar: () => import("./components/SmartImport.jsx"),
+  borrar: () => import("./components/DeleteProductBDC.jsx"),
+  historial: () => import("./components/HistorialVentas.jsx"),
+  fiado: () => import("./components/CuentasFiado.jsx"),
+  stock: () => import("./components/ControlStock.jsx"),
+};
+const EditComponent = lazy(PESTANAS.edicion);
+const SmartImport = lazy(PESTANAS.importar);
+const DeleteProductoBDC = lazy(PESTANAS.borrar);
+const HistorialVentas = lazy(PESTANAS.historial);
+const CuentasFiado = lazy(PESTANAS.fiado);
+const ControlStock = lazy(PESTANAS.stock);
+
+function precargarPestanas() {
+  const precargar = () => Object.values(PESTANAS).forEach((cargar) => cargar().catch(() => {}));
+  if ("requestIdleCallback" in window) window.requestIdleCallback(precargar, { timeout: 3000 });
+  else setTimeout(precargar, 1500);
+}
+
+// Mientras se baja una pestaña (solo si se entra antes de la precarga): un indicador discreto
+const CargandoPestana = () => (
+  <div className="pestana-cargando" role="status" aria-label="Cargando">
+    <span className="spinner-border spinner-border-sm" aria-hidden="true"></span>
+  </div>
+);
+
 function App() {
+  useEffect(precargarPestanas, []);
+
   const [dark, setDark] = useState(() => {
     return localStorage.getItem("dark") === "true";
   });
@@ -56,6 +82,7 @@ function App() {
                 <BrowserRouter>
                   <CajaProvider>
                   <MainPage>
+                    <Suspense fallback={<CargandoPestana />}>
                     <Routes>
                       <Route path="/edicion" element={<EditComponent />} />
                       <Route path="/import" element={<SmartImport />} />
@@ -68,6 +95,7 @@ function App() {
                       {/* Rutas viejas o mal escritas (por ejemplo la del Balance, que ya no existe) vuelven a Ventas */}
                       <Route path="*" element={<Navigate to="/" replace />} />
                     </Routes>
+                    </Suspense>
                     <GlobalAiChat />
                     <CentroAyuda />
                     <PrimerosPasos />

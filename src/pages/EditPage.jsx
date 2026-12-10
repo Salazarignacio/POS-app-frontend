@@ -7,7 +7,6 @@ import ModalPrintPlural from "../components/ModalPrintPlural.jsx";
 import Skeleton from "../reutilizable/Skeleton.jsx";
 import { useContext, useEffect, useRef, useState } from "react";
 import { SelectedIds } from "../context/SelectedIds.jsx";
-import { Html5Qrcode } from "html5-qrcode";
 import { Modal } from "react-bootstrap";
 import { toast } from "react-hot-toast";
 import { playScanBeep } from "../reutilizable/sound";
@@ -72,7 +71,10 @@ export default function EditPage({
 
   useEffect(() => {
     if (isScanning) {
-      setTimeout(() => {
+      setTimeout(async () => {
+        // La librería de la cámara se descarga recién acá (solo tablet y celular la usan)
+        const { Html5Qrcode } = await import("html5-qrcode");
+        if (!document.getElementById("edit-camera-reader")) return; // se cerró el lector mientras se descargaba
         const html5QrCode = new Html5Qrcode("edit-camera-reader");
         html5QrCodeRef.current = html5QrCode;
 

@@ -2601,14 +2601,14 @@ body.dark .input-soft:focus {
   box-shadow: 0 0 0 3px rgba(var(--acento-rgb), 0.25) !important;
 }
 
-/* Estilo de cámara para input de código */
+/* Estilo de cámara para input de código (sin "display": si lo fuerza, le gana a la regla que la
+   oculta en notebook y escritorio) */
 .btn-camera-scan-input {
   background-color: #ffffff !important;
   border: 1px solid var(--n-300) !important;
   border-radius: 8px !important;
   color: var(--btn-ppal) !important;
   padding: 0.55rem 0.85rem !important;
-  display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   transition: all 0.2s ease !important;
@@ -2692,3 +2692,13 @@ body.dark .update-form .form-label {
 
 
 
+
+/* Mientras se baja una pestaña (casi nunca se ve: se precargan al abrir la app) */
+.pestana-cargando {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 40vh;
+  color: var(--acento);
+  opacity: 0.6;
+}
