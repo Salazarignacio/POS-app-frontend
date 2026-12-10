@@ -55,18 +55,18 @@ export default function UpdatePlural({ clearSearch }) {
   return (
     <>
       <Button
-        variant="primary"
-        className={isEmpty ? "btn-vacio" : "btn-mas"}
+        variant=""
+        className="btn-secundario"
         disabled={isEmpty}
-        title={isEmpty ? "Tildá uno o más productos de la lista para usar esto" : undefined}
+        title={isEmpty ? "Tildá dos o más productos de la lista para usar esto" : undefined}
         onClick={handleShow}
       >
-        Edición Múltiple <i className="fa-regular fa-pen-to-square m-2"></i>
+        Editar varios <i className="fa-regular fa-pen-to-square" aria-hidden="true"></i>
       </Button>
 
       <Modal show={show} onHide={handleClose} centered backdrop="static">
         <Modal.Header closeButton className="modal-header-custom">
-          <Modal.Title>Editar Productos</Modal.Title>
+          <Modal.Title>Editar varios productos</Modal.Title>
         </Modal.Header>
         <Modal.Body>
           <UpdatePageForm updateFn={updateProds} isMultiple={true} />

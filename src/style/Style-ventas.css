@@ -1231,7 +1231,7 @@ background-color: red; */
   background: rgba(var(--acento-rgb), 0.12);
 }
 
-/* Edición: acciones múltiples apagadas, como contorno punteado (no un bloque gris) */
+/* Acciones apagadas (formularios sin completar, importaciones sin archivo): contorno punteado */
 .btn-vacio,
 .btn.btn-vacio:disabled {
   background: transparent !important;
@@ -1264,4 +1264,56 @@ background-color: red; */
 }
 .dark .stock-chip.sin-stock {
   color: #f87171;
+}
+
+/* Acción secundaria (Edición: "Editar varios" e "Imprimir etiquetas"): misma forma que el botón principal
+   de al lado (alto, radio, letra), pero con contorno del color de la app. Sin productos tildados, en gris. */
+.btn.btn-secundario {
+  --bs-btn-color: var(--acento-texto);
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: var(--acento);
+  --bs-btn-hover-color: var(--acento-texto);
+  --bs-btn-hover-bg: rgba(var(--acento-rgb), 0.1);
+  --bs-btn-hover-border-color: var(--acento);
+  --bs-btn-active-color: var(--acento-texto);
+  --bs-btn-active-bg: rgba(var(--acento-rgb), 0.18);
+  --bs-btn-active-border-color: var(--acento);
+  --bs-btn-disabled-color: var(--n-500);
+  --bs-btn-disabled-bg: transparent;
+  --bs-btn-disabled-border-color: var(--n-300);
+  --bs-btn-disabled-opacity: 1;
+  --bs-btn-focus-shadow-rgb: var(--acento-rgb);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  min-width: 180px;
+  padding: 0 20px;
+  margin-left: 10px;
+  border-width: 1.5px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+.dark .btn.btn-secundario {
+  --bs-btn-disabled-color: var(--n-400);
+  --bs-btn-disabled-border-color: var(--n-600);
+}
+
+/* Cobrar e imprimir (ventana de cobro): la acción principal, con la impresora */
+.cobrar-confirmar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.6rem 1.2rem;
+  font-size: 1rem;
+  font-weight: 700 !important;
+  border-radius: 10px;
+}
+.btn.cobrar-confirmar kbd {
+  background: rgba(0, 0, 0, 0.16) !important;
+  color: inherit !important;
+  opacity: 1 !important;
 }

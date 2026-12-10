@@ -124,7 +124,7 @@ Lo que se configura una sola vez (datos del negocio, usuarios y permisos) lo hac
     para: editaProductos,
     claves: "producto crear producto nuevo cargar producto editar cambiar precio stock categoria proveedor borrar eliminar aumentar precios porcentaje edicion multiple filtro",
     texto: `En **Edición (F2)** se crean (**Nuevo producto**), editan y borran productos y proveedores.
-- Se puede filtrar por nombre, categoría, código o proveedor, y tildar varios para cambiarles el precio o aumentarlos un porcentaje de una vez (**Edición múltiple**; se enciende al tildar).
+- Se puede filtrar por nombre, categoría, código o proveedor, y tildar varios para cambiarles el precio o aumentarlos un porcentaje de una vez (**Editar varios**; se enciende al tildar).
 - Cada cambio de precio o stock queda registrado en Stock → Movimientos.
 - Para cargar muchos productos juntos conviene **IA Carga** (lista Excel o foto de la lista).`,
   },
