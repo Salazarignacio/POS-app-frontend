@@ -431,3 +431,38 @@
   outline: 2px solid var(--acento);
   outline-offset: 2px;
 }
+
+/* Escritorio: "Primeros pasos" cerrado es un botón redondo con la bandera y el avance, arriba del
+   asistente y en el margen izquierdo, para no tapar las filas de las listas. Abierto, la tarjeta de siempre. */
+@media (min-width: 769px) {
+  .pasos-tarjeta:not(.abierta) {
+    left: 26px;
+    bottom: 97px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+  }
+  .pasos-tarjeta:not(.abierta) .pasos-cabecera {
+    position: relative;
+    height: 100%;
+    padding: 0;
+    justify-content: center;
+    font-size: 1.05rem;
+    color: var(--acento-texto);
+  }
+  .pasos-tarjeta:not(.abierta) .pasos-cabecera > span:first-of-type,
+  .pasos-tarjeta:not(.abierta) .pasos-cabecera > .fa-chevron-up {
+    display: none;
+  }
+  .pasos-tarjeta:not(.abierta) .pasos-progreso {
+    position: absolute;
+    top: -6px;
+    right: -10px;
+    font-size: 0.68rem;
+    padding: 1px 6px;
+    background: var(--acento);
+    color: var(--texto-sobre-ppal);
+    border-radius: 999px;
+    box-shadow: 0 0 0 2px var(--bg-contenedores, #fff);
+  }
+}

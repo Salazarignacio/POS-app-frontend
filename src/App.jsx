@@ -69,8 +69,15 @@ function App() {
   }, [nombre]);
   return (
     <>
-      <button className="darkMode" onClick={() => setDark(!dark)}>
-        {dark ? "☀️" : "🌙"}
+      {/* Fondo común de los cuatro botones de la esquina (solo se ve en escritorio) */}
+      <div className="barra-esquina" aria-hidden="true"></div>
+      <button
+        className="darkMode"
+        onClick={() => setDark(!dark)}
+        title={dark ? "Pasar a modo claro" : "Pasar a modo oscuro"}
+        aria-label={dark ? "Pasar a modo claro" : "Pasar a modo oscuro"}
+      >
+        <i className={`fa-solid ${dark ? "fa-sun" : "fa-moon"}`} aria-hidden="true"></i>
       </button>
       <PaletaSelector />
       <SesionBoton />

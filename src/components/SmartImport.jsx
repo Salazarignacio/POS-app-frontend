@@ -559,7 +559,7 @@ export default function SmartImport() {
             style={{ color: "var(--font-color)" }}
           >
             <div className="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
-              <h4 className="ticket-title mb-0">Resultados de Extracción</h4>
+              <h4 className="ticket-title mb-0">Resultados de la extracción</h4>
               <div className="d-flex align-items-center gap-2">
                 <button
                   onClick={() => setShowModal(true)}
@@ -681,7 +681,7 @@ export default function SmartImport() {
         <Modal.Header closeButton style={{ background: "var(--bg-contenedores)", color: "var(--font-color)", borderBottom: "1px solid var(--hover-color)" }}>
           <Modal.Title className="d-flex align-items-center gap-2">
             <i className="fa-solid fa-wand-magic-sparkles" style={{ color: "var(--btn-ppal)" }}></i>
-            <span>Resultados de Extracción ({extractedProducts.length + pendingProducts.length} productos)</span>
+            <span>Resultados de la extracción ({extractedProducts.length + pendingProducts.length} productos)</span>
           </Modal.Title>
         </Modal.Header>
         <Modal.Body style={{ background: "var(--bg-contenedores)", color: "var(--font-color)", padding: "24px" }}>
