@@ -41,3 +41,9 @@ export const getCajas = (desde, hasta) => {
 
 export const cerrarCajaDe = (id, monto, nota = "") =>
   pedir(`${BASE}/${id}/cierre`, { method: "POST", body: JSON.stringify({ monto, nota }) }, "No se pudo cerrar la caja");
+
+/** Fondo de caja: el efectivo con el que empieza cada turno. null = no se usa. */
+export const getFondoCaja = async () => (await pedir(`${BASE}/fondo`, {}, "No se pudo leer el fondo de caja")).fondo;
+
+export const guardarFondoCaja = async (fondo) =>
+  (await pedir(`${BASE}/fondo`, { method: "PUT", body: JSON.stringify({ fondo }) }, "No se pudo guardar el fondo de caja")).fondo;

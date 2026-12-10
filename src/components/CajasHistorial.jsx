@@ -13,8 +13,17 @@ const fechaHora = (f) => (f ? `${f.slice(8, 10)}/${f.slice(5, 7)} ${f.slice(11, 
 function Diferencia({ caja }) {
   if (caja.cierre == null) return <span className="cajas-estado abierta">Abierta</span>;
   const d = caja.diferencia ?? 0;
-  if (d === 0) return <span className="justo">Justa</span>;
-  return <span className={d < 0 ? "falta" : "sobra"}>{d < 0 ? `Faltan ${pesos(-d)}` : `Sobran ${pesos(d)}`}</span>;
+  // Si al abrir contó distinto del fondo de caja, se avisa aunque haya cerrado justa
+  const apertura = caja.diferenciaApertura ? (
+    <i className="fa-solid fa-triangle-exclamation falta ms-1" title="Al abrir contó distinto del fondo de caja"></i>
+  ) : null;
+  if (d === 0) return <span className="justo">Justa{apertura}</span>;
+  return (
+    <span className={d < 0 ? "falta" : "sobra"}>
+      {d < 0 ? `Faltan ${pesos(-d)}` : `Sobran ${pesos(d)}`}
+      {apertura}
+    </span>
+  );
 }
 
 /** Cajas (turnos) del período (para quien tiene el permiso CAJAS_VER): quién, cuándo, cuánto y si cerró justa. */

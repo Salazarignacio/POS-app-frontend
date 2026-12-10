@@ -110,7 +110,7 @@ export default function ResumenCaja({ caja, mostrarMovimientos = true }) {
             <td colSpan={2}>Efectivo en la caja</td>
           </tr>
           <tr>
-            <td>Inicial</td>
+            <td>{caja.montoDeclarado != null ? "Inicial (fondo de caja)" : "Inicial"}</td>
             <td className="num">{pesos(caja.montoInicial)}</td>
           </tr>
           <tr>
@@ -139,11 +139,20 @@ export default function ResumenCaja({ caja, mostrarMovimientos = true }) {
             <td>Debería haber</td>
             <td className="num">{pesos(caja.efectivoEsperado)}</td>
           </tr>
-          {(caja.cantidadAnulaciones > 0 || caja.ventasAutorizadas > 0) && (
+          {(caja.cantidadAnulaciones > 0 || caja.ventasAutorizadas > 0 || !!caja.diferenciaApertura) && (
             <>
               <tr className="titulo">
                 <td colSpan={2}>Para revisar</td>
               </tr>
+              {!!caja.diferenciaApertura && (
+                <tr className="caja-alerta">
+                  <td>
+                    Al abrir contó {pesos(caja.montoDeclarado)}:{" "}
+                    {caja.diferenciaApertura < 0 ? "faltaban" : "sobraban"}
+                  </td>
+                  <td className="num">{pesos(Math.abs(caja.diferenciaApertura))}</td>
+                </tr>
+              )}
               {caja.cantidadAnulaciones > 0 && (
                 <tr className="caja-alerta">
                   <td>Anulado sin cobrar · {caja.cantidadAnulaciones}</td>
