@@ -279,7 +279,7 @@ export default function CreatePageForm({ onSave, initialData }) {
                   value={formData.codigo}
                   onChange={handleChange}
                   onBlur={handleBlurCodigo}
-                  placeholder="Ej: PROD-001"
+                  placeholder="Pasá el lector o escribilo"
                   className={`input-soft w-100 ${
                     (touched.codigo && !formData.codigo.trim()) || codigoExiste ? "input-error" : ""
                   }`}
@@ -316,7 +316,7 @@ export default function CreatePageForm({ onSave, initialData }) {
               value={formData.articulo}
               onChange={handleChange}
               onBlur={() => setTouched((prev) => ({ ...prev, articulo: true }))}
-              placeholder="Nombre descriptivo"
+              placeholder="Ej: Coca-Cola 1,5 L"
               className={`input-soft ${
                 touched.articulo && !formData.articulo.trim() ? "input-error" : ""
               }`}
@@ -329,19 +329,19 @@ export default function CreatePageForm({ onSave, initialData }) {
           </Form.Group>
 
           <Form.Group className="mb-3">
-            <Form.Label className="fw-bold">Categoría</Form.Label>
+            <Form.Label className="fw-bold">Categoría <span className="form-opcional">(opcional)</span></Form.Label>
             <Form.Control
               type="text"
               name="categoria"
               value={formData.categoria}
               onChange={handleChange}
-              placeholder="Opcional"
+              placeholder="Ej: Bebidas"
               className="input-soft"
             />
           </Form.Group>
 
           <Form.Group className="mb-0">
-            <Form.Label className="fw-bold">Proveedor</Form.Label>
+            <Form.Label className="fw-bold">Proveedor <span className="form-opcional">(opcional)</span></Form.Label>
             <div className="d-flex gap-2">
               <Form.Select
                 name="proveedorId"
@@ -349,7 +349,7 @@ export default function CreatePageForm({ onSave, initialData }) {
                 onChange={handleChange}
                 className="input-soft flex-grow-1"
               >
-                <option value="">Seleccione un proveedor (Opcional)</option>
+                <option value="">Sin proveedor</option>
                 {proveedores.map((prov) => (
                   <option key={prov.id} value={prov.id}>
                     {prov.nombre}
@@ -400,7 +400,7 @@ export default function CreatePageForm({ onSave, initialData }) {
               inputMode="decimal"
               value={formData.precio}
               onChange={handleChange}
-              placeholder="0.00"
+              placeholder="0"
               className="input-pill"
             />
           </Form.Group>
@@ -485,11 +485,11 @@ export default function CreatePageForm({ onSave, initialData }) {
       {/* MODAL PARA AGREGAR NUEVO PROVEEDOR */}
       <Modal show={showNewProvModal} onHide={() => setShowNewProvModal(false)} centered size="sm">
         <Modal.Header closeButton style={{ background: "var(--bg-contenedores)", color: "var(--font-color)", borderBottom: "1px solid var(--hover-color)" }}>
-          <Modal.Title style={{ fontSize: "1.1rem" }}>Nuevo Proveedor</Modal.Title>
+          <Modal.Title style={{ fontSize: "1.1rem" }}>Nuevo proveedor</Modal.Title>
         </Modal.Header>
         <Modal.Body style={{ background: "var(--bg-contenedores)", color: "var(--font-color)", padding: "15px" }}>
           <Form.Group>
-            <Form.Label className="fw-bold">Nombre del Proveedor</Form.Label>
+            <Form.Label className="fw-bold">Nombre del proveedor</Form.Label>
             <Form.Control
               type="text"
               placeholder="Ej: Arcor"
@@ -519,11 +519,11 @@ export default function CreatePageForm({ onSave, initialData }) {
       {/* MODAL PARA EDITAR PROVEEDOR EXISTENTE */}
       <Modal show={showEditProvModal} onHide={() => setShowEditProvModal(false)} centered size="sm">
         <Modal.Header closeButton style={{ background: "var(--bg-contenedores)", color: "var(--font-color)", borderBottom: "1px solid var(--hover-color)" }}>
-          <Modal.Title style={{ fontSize: "1.1rem" }}>Editar Proveedor</Modal.Title>
+          <Modal.Title style={{ fontSize: "1.1rem" }}>Editar proveedor</Modal.Title>
         </Modal.Header>
         <Modal.Body style={{ background: "var(--bg-contenedores)", color: "var(--font-color)", padding: "15px" }}>
           <Form.Group>
-            <Form.Label className="fw-bold">Nombre del Proveedor</Form.Label>
+            <Form.Label className="fw-bold">Nombre del proveedor</Form.Label>
             <Form.Control
               type="text"
               placeholder="Ej: Arcor"

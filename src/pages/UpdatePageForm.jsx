@@ -230,7 +230,7 @@ export default function UpdatePageForm({ updateFn, producto, isMultiple }) {
         categoria: producto.categoria || "",
         precio: producto.precio || "",
         porcentaje: "",
-        stock: producto.stock || "",
+        stock: producto.stock ?? "",
         codigo: producto.codigo || "",
         proveedorId: producto.proveedorId || "",
         porPeso: producto.porPeso === true,
@@ -394,21 +394,21 @@ export default function UpdatePageForm({ updateFn, producto, isMultiple }) {
 
           <Form.Group className="mb-3">
             <Form.Label className="fw-bold">
-              {isMultiple ? "Nueva categoría (opcional)" : "Categoría"}
+              {isMultiple ? "Nueva categoría" : "Categoría"} <span className="form-opcional">(opcional)</span>
             </Form.Label>
             <Form.Control
               type="text"
               name="categoria"
               value={formData.categoria}
               onChange={handleChange}
-              placeholder={isMultiple ? "Mantener original" : ""}
+              placeholder={isMultiple ? "Mantener original" : "Ej: Bebidas"}
               className="input-soft"
             />
           </Form.Group>
 
           <Form.Group className="mb-0">
             <Form.Label className="fw-bold">
-              {isMultiple ? "Nuevo Proveedor (opcional)" : "Proveedor"}
+              {isMultiple ? "Nuevo proveedor" : "Proveedor"} <span className="form-opcional">(opcional)</span>
             </Form.Label>
             <div className="d-flex gap-2">
               <Form.Select
@@ -417,7 +417,7 @@ export default function UpdatePageForm({ updateFn, producto, isMultiple }) {
                 onChange={handleChange}
                 className="input-soft flex-grow-1"
               >
-                <option value="">{isMultiple ? "Mantener original" : "Seleccione un proveedor (Opcional)"}</option>
+                <option value="">{isMultiple ? "Mantener original" : "Sin proveedor"}</option>
                 {proveedores.map((prov) => (
                   <option key={prov.id} value={prov.id}>
                     {prov.nombre}
@@ -563,11 +563,11 @@ export default function UpdatePageForm({ updateFn, producto, isMultiple }) {
           >
             {isMultiple ? (
               <>
-                Actualizar productos seleccionados <i className="fa-solid fa-floppy-disk ms-2"></i>
+                Guardar en los seleccionados <i className="fa-solid fa-floppy-disk ms-2"></i>
               </>
             ) : (
               <>
-                Actualizar producto <i className="fa-solid fa-floppy-disk ms-2"></i>
+                Guardar cambios <i className="fa-solid fa-floppy-disk ms-2"></i>
               </>
             )}
           </Button>
@@ -607,11 +607,11 @@ export default function UpdatePageForm({ updateFn, producto, isMultiple }) {
       {/* MODAL PARA AGREGAR NUEVO PROVEEDOR */}
       <Modal show={showNewProvModal} onHide={() => setShowNewProvModal(false)} centered size="sm">
         <Modal.Header closeButton style={{ background: "var(--bg-contenedores)", color: "var(--font-color)", borderBottom: "1px solid var(--hover-color)" }}>
-          <Modal.Title style={{ fontSize: "1.1rem" }}>Nuevo Proveedor</Modal.Title>
+          <Modal.Title style={{ fontSize: "1.1rem" }}>Nuevo proveedor</Modal.Title>
         </Modal.Header>
         <Modal.Body style={{ background: "var(--bg-contenedores)", color: "var(--font-color)", padding: "15px" }}>
           <Form.Group>
-            <Form.Label className="fw-bold">Nombre del Proveedor</Form.Label>
+            <Form.Label className="fw-bold">Nombre del proveedor</Form.Label>
             <Form.Control
               type="text"
               placeholder="Ej: Arcor"
@@ -641,11 +641,11 @@ export default function UpdatePageForm({ updateFn, producto, isMultiple }) {
       {/* MODAL PARA EDITAR PROVEEDOR EXISTENTE */}
       <Modal show={showEditProvModal} onHide={() => setShowEditProvModal(false)} centered size="sm">
         <Modal.Header closeButton style={{ background: "var(--bg-contenedores)", color: "var(--font-color)", borderBottom: "1px solid var(--hover-color)" }}>
-          <Modal.Title style={{ fontSize: "1.1rem" }}>Editar Proveedor</Modal.Title>
+          <Modal.Title style={{ fontSize: "1.1rem" }}>Editar proveedor</Modal.Title>
         </Modal.Header>
         <Modal.Body style={{ background: "var(--bg-contenedores)", color: "var(--font-color)", padding: "15px" }}>
           <Form.Group>
-            <Form.Label className="fw-bold">Nombre del Proveedor</Form.Label>
+            <Form.Label className="fw-bold">Nombre del proveedor</Form.Label>
             <Form.Control
               type="text"
               placeholder="Ej: Arcor"
