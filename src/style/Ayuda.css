@@ -432,10 +432,12 @@
   outline-offset: 2px;
 }
 
-/* Escritorio: "Primeros pasos" cerrado es un botón redondo con la bandera y el avance, arriba del
-   asistente y en el margen izquierdo, para no tapar las filas de las listas. Abierto, la tarjeta de siempre. */
-@media (min-width: 769px) {
+/* "Primeros pasos" cerrado es un botón redondo con la bandera y el avance, arriba del asistente
+   y en el margen izquierdo, para no tapar las filas de las listas (en celular, la barra ancha tapaba
+   el carrito). Abierto, la tarjeta de siempre. */
+@media all {
   .pasos-tarjeta:not(.abierta) {
+    right: auto;
     left: 26px;
     bottom: 97px;
     width: 48px;

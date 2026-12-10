@@ -955,7 +955,7 @@ background-color: red; */
   }
   
   .carrito-container > div:nth-child(2)::before {
-    content: "Precio Unitario:";
+    content: "Precio unitario:";
     font-weight: 700;
     font-size: 0.85rem;
     opacity: 0.7;
@@ -1327,4 +1327,42 @@ background-color: red; */
   background: rgba(0, 0, 0, 0.16) !important;
   color: inherit !important;
   opacity: 1 !important;
+}
+
+/* --- Celular: el buscador de Ventas ocupa su propia fila (antes quedaba en "Buscá por n…" al lado
+   de los botones) y la tarjeta de cada producto del carrito es más compacta --- */
+@media (max-width: 576px) {
+  .productos-ventas .searcher-container {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+  .productos-ventas .searcher-container > .container-one {
+    flex: 1 0 100% !important;
+    width: 100% !important;
+  }
+  .productos-ventas .searcher-container > :not(.container-one) {
+    flex: 1 1 0 !important;
+  }
+}
+/* Desde tablet (donde el carrito pasa a tarjetas) */
+@media (max-width: 768px) {
+  /* Tacho arriba a la derecha, en la fila del nombre, en vez de una fila propia */
+  .carrito-container {
+    position: relative !important;
+  }
+  .carrito-container > div:nth-child(1) {
+    padding-right: 52px !important;
+  }
+  .carrito-container > div:nth-child(5) {
+    position: absolute !important;
+    top: 8px;
+    right: 8px;
+    width: auto !important;
+    border-top: none !important;
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+  }
+  .carrito-container > div:nth-child(4)::before {
+    font-size: 0.85rem;
+  }
 }

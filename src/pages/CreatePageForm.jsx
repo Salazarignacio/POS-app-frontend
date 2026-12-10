@@ -456,7 +456,7 @@ export default function CreatePageForm({ onSave, initialData }) {
       <Modal show={isScanning} onHide={stopCameraScan} centered size="md">
         <Modal.Header closeButton style={{ background: "var(--bg-contenedores)", color: "var(--font-color)", borderBottom: "1px solid var(--hover-color)" }}>
           <Modal.Title className="d-flex align-items-center gap-2">
-            <i className="fa-solid fa-camera" style={{ color: "var(--btn-ppal)" }}></i>
+            <i className="fa-solid fa-camera" style={{ color: "var(--acento-texto)" }}></i>
             <span>Escaneo de Código de Barras</span>
           </Modal.Title>
         </Modal.Header>

@@ -260,7 +260,7 @@ export default function SearchIndex({ searchPosible, searchCode, posibles, input
             transform: "translateY(-50%)",
             background: "none",
             border: "none",
-            color: "var(--btn-ppal)",
+            color: "var(--acento-texto)",
             cursor: "pointer",
             fontSize: "1.25rem",
             display: "flex",
@@ -333,7 +333,7 @@ export default function SearchIndex({ searchPosible, searchCode, posibles, input
       <Modal show={isScanning} onHide={stopCameraScan} centered size="md">
         <Modal.Header closeButton style={{ background: "var(--bg-contenedores)", color: "var(--font-color)", borderBottom: "1px solid var(--hover-color)" }}>
           <Modal.Title className="d-flex align-items-center gap-2">
-            <i className="fa-solid fa-camera" style={{ color: "var(--btn-ppal)" }}></i>
+            <i className="fa-solid fa-camera" style={{ color: "var(--acento-texto)" }}></i>
             <span>Escaneo de Código de Barras</span>
           </Modal.Title>
         </Modal.Header>

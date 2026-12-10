@@ -397,6 +397,20 @@ body.dark {
   --bs-emphasis-color: var(--font-color);
   --bs-secondary-color: var(--n-400);
   --bs-modal-color: var(--font-color);
+  /* Bordes de Bootstrap (separador de los modales, campos): el gris claro de fábrica brilla sobre fondo oscuro */
+  --bs-border-color: var(--n-700);
+  --bs-border-color-translucent: rgba(255, 255, 255, 0.08);
+}
+/* Botones grises de contorno ("Cancelar", "Fijar fondo"): en oscuro, legibles y no apagados */
+body.dark .btn-outline-secondary {
+  --bs-btn-color: var(--n-300);
+  --bs-btn-border-color: var(--n-600);
+  --bs-btn-hover-color: var(--font-color);
+  --bs-btn-hover-bg: var(--n-700);
+  --bs-btn-hover-border-color: var(--n-500);
+  --bs-btn-active-bg: var(--n-700);
+  --bs-btn-active-border-color: var(--n-500);
+  --bs-btn-active-color: var(--font-color);
 }
 body.dark .form-check-label {
   color: var(--font-color);
@@ -2341,7 +2355,7 @@ body.dark .input-soft:focus {
     overflow-y: hidden;
     scrollbar-width: none;
     overscroll-behavior-x: contain;
-    margin-right: 136px;
+    margin-right: 184px; /* lugar para los cuatro botones: ayuda, sesión, colores y modo oscuro */
   }
   .tabs-header::-webkit-scrollbar {
     display: none;
@@ -2820,4 +2834,14 @@ body.dark .update-form input::placeholder {
   font-variant-numeric: tabular-nums;
   font-weight: 600 !important;
   font-size: 1rem;
+}
+
+/* --- Tablet y celular: en la tarjeta de cada producto (Edición) también se ve el stock --- */
+@media (max-width: 900px) {
+  .productos-edit .producto-row span.stock {
+    display: flex !important;
+  }
+  .productos-edit .producto-row span.check {
+    padding-bottom: 4px !important;
+  }
 }
