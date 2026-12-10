@@ -7,7 +7,26 @@
      de la paleta. Style.css arma sus variables a partir de estas.
    La paleta elegida va en <html data-paleta="...">; el modo oscuro
    sigue siendo la clase .dark del <body>.
+
+   Además:
+   - --acento-texto: el acento cuando se usa como color de letra. Igual
+     a --acento salvo donde no se lee sobre blanco (ámbar).
+   - --texto-sobre-ppal: la letra encima de un botón del color principal.
+   - --exito: "salió bien / entró stock". Tiene que distinguirse del
+     acento (por eso en Verde caja es oliva y no esmeralda).
    ============================================================ */
+
+/* Valores comunes a todas las paletas (cada una pisa lo que necesite) */
+:root {
+  --acento-texto: var(--acento);
+  --exito: #15803d;
+  --exito-boton: #047857;
+}
+body.dark {
+  --acento-texto: var(--acento);
+  --exito: #4ade80;
+  --exito-boton: #059669;
+}
 
 /* Actual (ámbar sobre grises pizarra): es la de siempre y la de por defecto */
 :root,
@@ -16,7 +35,8 @@
   --acento-hover: #d97706;
   --acento-oscuro: #b45309;
   --acento-rgb: 245, 158, 11;
-  --texto-sobre-ppal: #ffffff;
+  /* Sobre los botones ámbar la letra es oscura, como en un cartel de precios (el blanco no se lee) */
+  --texto-sobre-ppal: #231400;
 
   --n-50: #f8fafc;
   --n-100: #f1f5f9;
@@ -28,6 +48,13 @@
   --n-700: #334155;
   --n-800: #1e293b;
   --n-900: #0f172a;
+}
+
+/* El ámbar brilla como fondo pero como letra sobre blanco no se lee (2,1:1): las letras van en ámbar
+   tostado (5:1). Solo en esta paleta: ":root" a secas valdría para todas. */
+:root:not([data-paleta]),
+:root[data-paleta="actual"] {
+  --acento-texto: #b45309;
 }
 
 /* Naranja tostado sobre grises piedra */
@@ -64,6 +91,9 @@
   --acento-oscuro: #064e3b;
   --acento-rgb: 4, 120, 87;
   --texto-sobre-ppal: #ffffff;
+  /* El verde de la marca ya es esmeralda: "salió bien" va en oliva para no confundirse con una venta */
+  --exito: #4d7c0f;
+  --exito-boton: #4d7c0f;
 
   --n-50: #f6f8f7;
   --n-100: #eef3f0;
@@ -82,6 +112,8 @@
   --acento-oscuro: #059669;
   --acento-rgb: 52, 211, 153;
   --texto-sobre-ppal: #052e1f;
+  --exito: #bef264;
+  --exito-boton: #4d7c0f;
 }
 
 /* Azul tinta sobre grises fríos */
@@ -156,7 +188,7 @@
   cursor: pointer;
   font-size: 1.15rem;
   background: var(--bg-contenedores);
-  color: var(--acento);
+  color: var(--acento-texto);
   box-shadow: var(--sh-contenedores);
   display: flex;
   align-items: center;
@@ -218,7 +250,7 @@
 }
 .paleta-opcion .fa-check {
   margin-left: auto;
-  color: var(--acento);
+  color: var(--acento-texto);
 }
 
 .paleta-muestras {
@@ -283,7 +315,7 @@
 .atajos-grupos h3 {
   font-size: 0.82rem;
   font-weight: 700;
-  color: var(--acento);
+  color: var(--acento-texto);
   margin: 0 0 10px;
 }
 .atajos-grupos dl {

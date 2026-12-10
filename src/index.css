@@ -56,7 +56,7 @@ button, input, select, textarea, span, p, div, table, th, td, h1, h2, h3, h4, h5
 }
 
 .ai-chat-header {
-  background: linear-gradient(135deg, var(--acento), var(--acento-hover)) !important;
+  background: var(--acento) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   font-weight: 800 !important;
 }
@@ -99,13 +99,13 @@ button, input, select, textarea, span, p, div, table, th, td, h1, h2, h3, h4, h5
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02) !important;
 }
 
-/* Mensajes del usuario con gradiente elegante */
+/* Mensajes del usuario: el color principal, liso */
 .ai-message-bubble[style*="background-color: rgb(245, 158, 11)"],
 .ai-message-bubble[style*="background-color: var(--acento)"] {
-  background: linear-gradient(135deg, var(--acento) 0%, var(--acento-hover) 100%) !important;
+  background: var(--acento) !important;
   box-shadow: 0 4px 12px rgba(var(--acento-rgb), 0.25) !important;
   border: none !important;
-  color: white !important;
+  color: var(--texto-sobre-ppal) !important;
 }
 
 /* Mensajes del asistente con fondo suave */
@@ -151,7 +151,7 @@ button, input, select, textarea, span, p, div, table, th, td, h1, h2, h3, h4, h5
   background: var(--n-800) !important;
   border: 1px solid rgba(255, 255, 255, 0.05) !important;
   border-bottom: 3px solid var(--n-800) !important;
-  color: var(--acento) !important;
+  color: var(--acento-texto) !important;
 }
 
 .panel-content {
@@ -229,7 +229,7 @@ button, input, select, textarea, span, p, div, table, th, td, h1, h2, h3, h4, h5
 /* Animación sutil de pulso al actualizar total */
 @keyframes pulseTotal {
   0% { transform: scale(1); }
-  50% { transform: scale(1.04); color: var(--acento); }
+  50% { transform: scale(1.04); color: var(--acento-texto); }
   100% { transform: scale(1); }
 }
 

@@ -31,7 +31,7 @@
   border-radius: 12px;
   border: 1.5px solid var(--acento);
   background: transparent;
-  color: var(--acento);
+  color: var(--acento-texto);
   font: inherit;
   font-weight: 600;
   font-size: 0.95rem;
@@ -169,7 +169,7 @@
   font-weight: 600;
 }
 .fiado-opcion.nuevo {
-  color: var(--acento);
+  color: var(--acento-texto);
   font-weight: 600;
 }
 .fiado-ayuda {
@@ -228,7 +228,7 @@
 }
 .fiado-total strong {
   font-size: 1.6rem;
-  color: var(--acento);
+  color: var(--acento-texto);
   font-variant-numeric: tabular-nums;
 }
 .fiado-total small {
@@ -570,7 +570,7 @@
   padding: 1px 8px;
   border-radius: 999px;
   background: rgba(var(--acento-rgb), 0.14);
-  color: var(--acento);
+  color: var(--acento-texto);
   white-space: nowrap;
 }
 

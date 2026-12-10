@@ -48,7 +48,7 @@
 }
 .modo-ia-opcion.activo {
   background: var(--bg-contenedores);
-  color: var(--acento);
+  color: var(--acento-texto);
   opacity: 1;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 }
@@ -151,7 +151,7 @@
 }
 .ap-segmentado label.activo {
   background: var(--bg-contenedores);
-  color: var(--acento);
+  color: var(--acento-texto);
   opacity: 1;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 }
@@ -326,7 +326,7 @@
 }
 .ap-origen.ia {
   background: rgba(var(--acento-rgb), 0.14);
-  color: var(--acento);
+  color: var(--acento-texto);
 }
 .ap-aviso {
   font-size: 0.78rem;

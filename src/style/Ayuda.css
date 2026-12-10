@@ -90,7 +90,7 @@
   cursor: pointer;
 }
 .ayuda-seccion.abierta .ayuda-seccion-titulo {
-  color: var(--acento);
+  color: var(--acento-texto);
 }
 .ayuda-seccion-cuerpo {
   padding: 0 14px 14px;
@@ -113,7 +113,7 @@
   font-size: 0.85rem;
   font-weight: 600;
   background: rgba(var(--acento-rgb), 0.14);
-  color: var(--acento);
+  color: var(--acento-texto);
   cursor: pointer;
   white-space: nowrap;
 }
@@ -199,14 +199,14 @@
   text-align: left;
 }
 .pasos-cabecera .fa-flag-checkered {
-  color: var(--acento);
+  color: var(--acento-texto);
 }
 .pasos-progreso {
   font-size: 0.8rem;
   padding: 2px 9px;
   border-radius: 999px;
   background: rgba(var(--acento-rgb), 0.14);
-  color: var(--acento);
+  color: var(--acento-texto);
   font-variant-numeric: tabular-nums;
 }
 .pasos-cuerpo {
@@ -349,7 +349,7 @@
 .ticket-iniciar {
   border: none;
   background: transparent;
-  color: var(--acento);
+  color: var(--acento-texto);
   font: inherit;
   font-weight: 700;
   text-decoration: underline;
@@ -361,7 +361,7 @@
 .caja-barra-accion {
   font-weight: 700;
   font-size: 0.78rem;
-  color: var(--acento);
+  color: var(--acento-texto);
   white-space: nowrap;
 }
 
@@ -398,7 +398,7 @@
   display: grid;
   place-items: center;
   font-size: 1.3rem;
-  color: var(--acento);
+  color: var(--acento-texto);
   background: rgba(var(--acento-rgb), 0.12);
 }
 .ai-bienvenida p {

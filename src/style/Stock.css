@@ -33,7 +33,7 @@
   margin: 0;
 }
 .stock-vacio.justo {
-  color: #15803d;
+  color: var(--exito);
   opacity: 1;
   font-weight: 600;
 }
@@ -192,12 +192,12 @@
 }
 .stock-tipo.venta {
   background: rgba(var(--acento-rgb), 0.15);
-  color: var(--acento);
+  color: var(--acento-texto);
 }
 .stock-tipo.entrada,
 .stock-tipo.alta {
-  background: rgba(21, 128, 61, 0.12);
-  color: #15803d;
+  background: color-mix(in srgb, var(--exito) 12%, transparent);
+  color: var(--exito);
 }
 .stock-tipo.conteo {
   background: rgba(180, 83, 9, 0.12);
@@ -244,4 +244,19 @@
   .stock-movimientos td:nth-child(8) {
     display: none;
   }
+}
+
+/* Modo oscuro: los colores de cada tipo de movimiento, más claros para que se lean sobre fondo oscuro */
+.dark .stock-tipo.entrada,
+.dark .stock-tipo.alta {
+  background: color-mix(in srgb, var(--exito) 16%, transparent);
+}
+.dark .stock-tipo.conteo {
+  background: rgba(251, 191, 36, 0.14);
+  color: #fbbf24;
+}
+.dark .stock-tipo.edicion,
+.dark .stock-tipo.baja {
+  background: rgba(248, 113, 113, 0.14);
+  color: #f87171;
 }

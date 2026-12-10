@@ -615,7 +615,7 @@ export default function GlobalAiChat() {
               style={{ 
                 background: 'none', 
                 border: 'none', 
-                color: 'white', 
+                color: 'inherit', 
                 fontSize: '1.2rem', 
                 cursor: 'pointer',
                 opacity: 0.8,
