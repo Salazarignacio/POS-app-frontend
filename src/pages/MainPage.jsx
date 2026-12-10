@@ -5,6 +5,7 @@ import { SelectedIds } from "../context/SelectedIds";
 import { SmartImportContext } from "../context/smartImport";
 import useSesion from "../context/useSesion";
 import { permitido } from "../api/http";
+import AvisoBackup from "../components/AvisoBackup";
 import "../style/Style.css";
 
 // Pestañas que dependen de los permisos del rol (el administrador las ve todas)
@@ -131,6 +132,7 @@ export default function MainPage({ children }) {
             <span className="tab-label">Stock<kbd className="tab-tecla">F6</kbd></span>
           </NavLink>
         )}
+        <AvisoBackup />
         {!sesion && (
           <button
             type="button"
