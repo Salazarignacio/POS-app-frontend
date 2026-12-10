@@ -48,7 +48,7 @@ export default function ModalCreate({ externalShow, externalOnHide, initialData 
 
       <Modal show={show} onHide={handleClose}>
         <Modal.Header closeButton>
-          <Modal.Title>{initialData ? "Smart Create (IA)" : "Crear Producto"}</Modal.Title>
+          <Modal.Title>{initialData ? "Nuevo producto (con IA)" : "Nuevo producto"}</Modal.Title>
         </Modal.Header>
         <Modal.Body>
           <CreatePageForm onSave={save} initialData={initialData}></CreatePageForm>

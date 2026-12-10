@@ -31,13 +31,13 @@ export default function ModalUpdate({ id }) {
   };
   return (
     <>
-      <Button variant="primary" className="btn-edit" onClick={handleShow} title="Editar Producto">
+      <Button variant="primary" className="btn-edit" onClick={handleShow} title="Editar producto">
         <i className="fa-regular fa-pen-to-square"></i>
       </Button>
 
       <Modal show={show} onHide={handleClose} centered backdrop="static">
         <Modal.Header closeButton className="modal-header-custom">
-          <Modal.Title>Editar Producto</Modal.Title>
+          <Modal.Title>Editar producto</Modal.Title>
         </Modal.Header>
         <Modal.Body>
           <UpdatePageForm

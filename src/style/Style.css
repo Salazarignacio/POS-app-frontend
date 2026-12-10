@@ -388,9 +388,18 @@ textarea {
   box-shadow: 0 0 0 3px rgba(var(--acento-rgb), 0.2) !important;
 }
 
-/* Modo oscuro: listas desplegables, calendarios y barras nativas también oscuros */
+/* Modo oscuro: listas desplegables, calendarios y barras nativas también oscuros. Y los colores de texto
+   de Bootstrap (etiquetas de los interruptores, aclaraciones debajo de los campos) pasan a los de la app:
+   si no, quedan en gris oscuro sobre fondo oscuro */
 body.dark {
   color-scheme: dark;
+  --bs-body-color: var(--font-color);
+  --bs-emphasis-color: var(--font-color);
+  --bs-secondary-color: var(--n-400);
+  --bs-modal-color: var(--font-color);
+}
+body.dark .form-check-label {
+  color: var(--font-color);
 }
 body.dark ::placeholder {
   color: var(--n-400) !important;
@@ -2709,4 +2718,41 @@ body.dark .update-form .form-label {
   min-height: 40vh;
   color: var(--acento-texto);
   opacity: 0.6;
+}
+
+/* --- Formularios de producto (nuevo, editar, editar varios) ---
+   Una sola columna con un único borde izquierdo: sin el recuadro de los primeros campos, que dejaba
+   tres alineaciones distintas. Los textos de ejemplo, claros y finos: antes se confundían con datos cargados. */
+.update-form .form-card-group {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin-bottom: 1rem !important;
+  gap: 1rem !important;
+}
+body.dark .update-form .form-card-group {
+  background: transparent !important;
+}
+.update-form .form-row-2 {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  margin-bottom: 1rem !important;
+}
+.update-form input::placeholder,
+.update-form textarea::placeholder {
+  color: var(--n-400) !important;
+  font-weight: 400 !important;
+  opacity: 1 !important;
+}
+body.dark .update-form input::placeholder {
+  color: var(--n-500) !important;
+}
+.form-opcional {
+  font-weight: 500;
+  color: var(--n-400);
+}
+.update-form .form-text {
+  display: block;
+  margin-top: 0.35rem;
 }
