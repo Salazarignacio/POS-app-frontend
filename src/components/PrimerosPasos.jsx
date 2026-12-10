@@ -5,6 +5,8 @@ import { irA } from "../ayuda/destino";
 import usePrimerosPasos from "../ayuda/usePrimerosPasos";
 import "../style/Ayuda.css";
 
+const CLAVE_PLEGADA = "primerosPasos:plegada";
+
 /** La lista de pasos con su tilde y el botón "Ir ahí" (en la tarjeta y en el centro de ayuda). */
 export function ListaPasos({ guia, alIr }) {
   const navigate = useNavigate();
@@ -50,17 +52,23 @@ export function ListaPasos({ guia, alIr }) {
  */
 export default function PrimerosPasos() {
   const guia = usePrimerosPasos();
-  const [abierta, setAbierta] = useState(true);
+  // Abierta la primera vez; después queda como la dejó el usuario (plegada no tapa el carrito)
+  const [abierta, setAbierta] = useState(() => localStorage.getItem(CLAVE_PLEGADA) !== "1");
+  const alternar = () =>
+    setAbierta((a) => {
+      localStorage.setItem(CLAVE_PLEGADA, a ? "1" : "0");
+      return !a;
+    });
   const { sesion, estado, oculto, ocultar } = guia;
 
-  if (!sesion || oculto || estado.completo) return null;
+  if (oculto || estado.completo) return null;
 
   return (
     <aside className={`pasos-tarjeta ${abierta ? "abierta" : ""}`} aria-label="Primeros pasos">
-      <button type="button" className="pasos-cabecera" onClick={() => setAbierta((a) => !a)} aria-expanded={abierta}>
+      <button type="button" className="pasos-cabecera" onClick={alternar} aria-expanded={abierta}>
         <i className="fa-solid fa-flag-checkered" aria-hidden="true"></i>
         <span>
-          Primeros pasos{sesion.rol !== "ADMIN" ? ` · ${NOMBRES_ROL[sesion.rol] ?? ""}` : ""}
+          Primeros pasos{!sesion ? " · Demo" : sesion.rol !== "ADMIN" ? ` · ${NOMBRES_ROL[sesion.rol] ?? ""}` : ""}
         </span>
         <span className="pasos-progreso">
           {estado.hechos}/{estado.total}
@@ -72,6 +80,9 @@ export default function PrimerosPasos() {
           <div className="pasos-barra" aria-hidden="true">
             <span style={{ width: `${(estado.hechos / estado.total) * 100}%` }} />
           </div>
+          {!sesion && (
+            <p className="pasos-demo">Así arranca el negocio con la app. En la demo podés recorrerlos con “Ir ahí”.</p>
+          )}
           <ListaPasos guia={guia} />
           <div className="pasos-pie">
             <span>Dudas: tecla <kbd>?</kbd> o preguntale al chat.</span>

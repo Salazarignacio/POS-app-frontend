@@ -211,7 +211,7 @@
 }
 .pasos-cuerpo {
   padding: 0 16px 14px;
-  max-height: 60vh;
+  max-height: 45vh;
   overflow-y: auto;
 }
 .pasos-barra {
@@ -251,4 +251,100 @@
     width: auto;
     bottom: 95px;
   }
+}
+
+/* ============================================================
+   Señales para que la app se entienda sola
+   ============================================================ */
+
+/* Tecla de cada pestaña (F1...F6) */
+.tab-tecla {
+  margin-left: 6px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(var(--acento-rgb), 0.12);
+  color: inherit;
+  opacity: 0.7;
+  box-shadow: none;
+  vertical-align: 1px;
+}
+@media (max-width: 768px) {
+  .tab-tecla {
+    display: none;
+  }
+}
+
+/* Aviso de demo, a la derecha de las pestañas */
+.demo-aviso {
+  margin-left: auto;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 14px;
+  border-radius: 999px;
+  border: 1px dashed rgba(var(--acento-rgb), 0.6);
+  background: rgba(var(--acento-rgb), 0.08);
+  color: var(--font-color);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.demo-aviso strong {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--acento);
+  color: var(--texto-sobre-ppal, #fff);
+  font-weight: 700;
+}
+.demo-aviso:hover {
+  background: rgba(var(--acento-rgb), 0.16);
+}
+.demo-aviso:focus-visible,
+.ticket-iniciar:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+@media (max-width: 768px) {
+  .demo-aviso > span {
+    display: none;
+  }
+}
+
+/* "Iniciar sesión" en el resumen de venta (demo) */
+.ticket-iniciar {
+  border: none;
+  background: transparent;
+  color: var(--acento);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* Barra de caja abierta: deja ver que ahí se cierra */
+.caja-barra-accion {
+  font-weight: 700;
+  font-size: 0.78rem;
+  color: var(--acento);
+  white-space: nowrap;
+}
+
+/* Explicación del modo en IA Carga */
+.modo-ia-ayuda {
+  margin: -4px 2px 12px;
+  font-size: 0.8rem;
+  opacity: 0.75;
+  line-height: 1.35;
+}
+
+/* Primeros pasos en la demo */
+.pasos-demo {
+  font-size: 0.78rem;
+  opacity: 0.75;
+  margin: 0 0 10px;
 }

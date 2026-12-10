@@ -58,6 +58,7 @@ export default function UpdatePlural({ clearSearch }) {
         variant="primary"
         className={isEmpty ? "btn-vacio" : "btn-mas"}
         disabled={isEmpty}
+        title={isEmpty ? "Tildá uno o más productos de la lista para usar esto" : undefined}
         onClick={handleShow}
       >
         Edición Múltiple <i className="fa-regular fa-pen-to-square m-2"></i>

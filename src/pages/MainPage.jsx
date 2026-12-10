@@ -1,4 +1,5 @@
 import { useEffect, useContext } from "react";
+import { pedirLogin } from "../ayuda/destino";
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import { SelectedIds } from "../context/SelectedIds";
 import { SmartImportContext } from "../context/smartImport";
@@ -76,7 +77,7 @@ export default function MainPage({ children }) {
           title="Ventas (F1)"
           className={({ isActive }) => `tab-link ${isActive ? "tab-active" : ""}`}
         >
-          <span className="tab-label">Ventas</span>
+          <span className="tab-label">Ventas<kbd className="tab-tecla">F1</kbd></span>
         </NavLink>
 
         {ver("/edicion") && (
@@ -85,7 +86,7 @@ export default function MainPage({ children }) {
             title="Edición (F2)"
             className={({ isActive }) => `tab-link ${isActive ? "tab-active" : ""}`}
           >
-            <span className="tab-label">Edición </span>
+            <span className="tab-label">Edición<kbd className="tab-tecla">F2</kbd></span>
           </NavLink>
         )}
 
@@ -95,7 +96,7 @@ export default function MainPage({ children }) {
             title="Historial de ventas (F3)"
             className={({ isActive }) => `tab-link ${isActive ? "tab-active" : ""}`}
           >
-            <span className="tab-label">Historial</span>
+            <span className="tab-label">Historial<kbd className="tab-tecla">F3</kbd></span>
           </NavLink>
         )}
 
@@ -104,7 +105,7 @@ export default function MainPage({ children }) {
           title="Fiado: cuentas de clientes (F4)"
           className={({ isActive }) => `tab-link ${isActive ? "tab-active" : ""}`}
         >
-          <span className="tab-label">Fiado</span>
+          <span className="tab-label">Fiado<kbd className="tab-tecla">F4</kbd></span>
         </NavLink>
 
         {ver("/import") && (
@@ -114,7 +115,7 @@ export default function MainPage({ children }) {
             className={({ isActive }) => `tab-link ${isActive ? "tab-active" : ""}`}
           >
             <span className="tab-label d-flex align-items-center gap-2">
-              IA Carga
+              IA Carga<kbd className="tab-tecla">F5</kbd>
               {aiLoading && (
                 <span className="spinner-border spinner-border-sm custom-spinner" style={{ width: "12px", height: "12px", borderWidth: "2px" }} role="status"></span>
               )}
@@ -127,8 +128,20 @@ export default function MainPage({ children }) {
             title="Control de stock: conteos, entradas y movimientos (F6)"
             className={({ isActive }) => `tab-link ${isActive ? "tab-active" : ""}`}
           >
-            <span className="tab-label">Stock</span>
+            <span className="tab-label">Stock<kbd className="tab-tecla">F6</kbd></span>
           </NavLink>
+        )}
+        {!sesion && (
+          <button
+            type="button"
+            className="demo-aviso"
+            onClick={pedirLogin}
+            title="Sin sesión se puede recorrer todo. Para vender o cambiar algo, iniciá sesión."
+          >
+            <i className="fa-solid fa-eye" aria-hidden="true"></i>
+            <span>Demo · solo lectura</span>
+            <strong>Iniciar sesión</strong>
+          </button>
         )}
       </nav>
 

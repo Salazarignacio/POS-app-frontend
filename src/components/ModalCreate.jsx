@@ -32,8 +32,14 @@ export default function ModalCreate({ externalShow, externalOnHide, initialData 
   return (
     <>
       {!isSmart && (
-        <Button variant="primary" className="btn-mas" onClick={handleShow} tabIndex={-1}>
-          Agregar Producto{" "}
+        <Button
+          variant="primary"
+          className="btn-mas"
+          onClick={handleShow}
+          tabIndex={-1}
+          title="Crear un producto nuevo en el catálogo (para vender, buscalo en el buscador)"
+        >
+          Nuevo producto{" "}
           <span className="m-2">
             <i className="fa-solid fa-plus"></i>
           </span>

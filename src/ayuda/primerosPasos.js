@@ -16,7 +16,8 @@ export const PASOS_CAJA = [
   { id: "cerrar", texto: "Cerrá la caja al terminar", detalle: "Desde la barra de caja, arriba del ticket: contá el efectivo.", destino: { ruta: "/" } },
 ];
 
-export const pasosPara = (sesion) => (esAdmin(sesion) ? PASOS_ADMIN : PASOS_CAJA);
+// Sin sesión (demo) se muestran los del administrador: es lo que hace quien instala la app
+export const pasosPara = (sesion) => (!sesion || esAdmin(sesion) ? PASOS_ADMIN : PASOS_CAJA);
 
 export const claveAvance = (sesion) => `primerosPasos:${sesion?.usuario ?? ""}`;
 const clave = claveAvance;

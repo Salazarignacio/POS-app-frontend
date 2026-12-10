@@ -38,7 +38,19 @@ export default function SesionBoton() {
   // La ayuda (o el chat) puede pedir abrir un panel de administración: "usuarios", "permisos" o "negocio"
   useEffect(() => {
     const abrirPanel = (e) => {
-      if (!esAdmin(leerSesion())) return;
+      const actual = leerSesion();
+      if (!actual) {
+        // En la demo: se pide entrar (como administrador, si era un panel de administración)
+        if (e.detail !== "login") {
+          toast("Eso lo configura el administrador: iniciá sesión con su usuario.", { icon: "🔒", id: "panel-admin" });
+        }
+        setAbierto(true);
+        return;
+      }
+      if (!esAdmin(actual)) {
+        if (e.detail !== "login") toast("Eso lo maneja un administrador.", { icon: "🔒", id: "panel-admin" });
+        return;
+      }
       setMenu(false);
       if (e.detail === "usuarios") setVerUsuarios(true);
       else if (e.detail === "permisos") setVerPermisos(true);
@@ -109,7 +121,13 @@ export default function SesionBoton() {
       <button
         type="button"
         className={`sesion-btn ${sesion ? "sesion-activa" : ""}`}
-        title={sesion ? `Sesión: ${sesion.usuario} (${rolTexto})` : "Iniciar sesión (sin sesión la demo es de solo lectura)"}
+        title={
+          sesion
+            ? esAdmin(sesion)
+              ? `Sesión: ${sesion.usuario} (${rolTexto}) · usuarios, permisos y datos del negocio`
+              : `Sesión: ${sesion.usuario} (${rolTexto}) · cerrar sesión`
+            : "Iniciar sesión (sin sesión la demo es de solo lectura)"
+        }
         aria-label={sesion ? "Sesión" : "Iniciar sesión"}
         onClick={alClickear}
       >

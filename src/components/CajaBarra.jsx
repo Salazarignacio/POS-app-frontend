@@ -30,6 +30,9 @@ export default function CajaBarra() {
         <i className="fa-solid fa-cash-register me-2" aria-hidden="true"></i>
         Caja abierta {caja.apertura?.slice(11, 16)}
       </span>
+      <span className="caja-barra-accion">
+        Ver / cerrar <i className="fa-solid fa-chevron-right ms-1" aria-hidden="true"></i>
+      </span>
     </button>
   );
 }

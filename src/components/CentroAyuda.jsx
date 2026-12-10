@@ -164,12 +164,10 @@ function Guia({ sesion, alIr }) {
 
 function Pasos({ alIr }) {
   const guia = usePrimerosPasos();
-  if (!guia.sesion) {
-    return <p className="ayuda-vacio">Iniciá sesión con tu usuario (botón del candado) para ver tus primeros pasos.</p>;
-  }
   return (
     <div>
       <p className="ayuda-intro">
+        {!guia.sesion && "Demo: así arranca el negocio con la app (lo hace el administrador). "}
         {guia.estado.completo
           ? "¡Listo! Ya hiciste todos los primeros pasos."
           : `Llevás ${guia.estado.hechos} de ${guia.estado.total}. Algunos se tildan solos cuando la app ve que ya están hechos.`}

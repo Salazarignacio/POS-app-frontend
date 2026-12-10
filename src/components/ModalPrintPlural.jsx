@@ -12,6 +12,7 @@ export default function ModalPrintPlural({ printMultiple }) {
         variant="primary"
         className={isEmpty ? "btn-vacio" : "btn-mas"}
         disabled={isEmpty}
+        title={isEmpty ? "Tildá uno o más productos de la lista para usar esto" : undefined}
         style={{ marginLeft: '10px' }}
         onClick={printMultiple}
       >

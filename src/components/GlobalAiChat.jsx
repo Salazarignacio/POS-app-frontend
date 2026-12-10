@@ -485,6 +485,8 @@ export default function GlobalAiChat() {
   useEffect(() => {
     // Mostrar saludo a los 2 segundos de cargar la app
     const timer = setTimeout(() => {
+      // Si está la tarjeta de primeros pasos al lado, el saludo la taparía
+      if (document.querySelector(".pasos-tarjeta")) return;
       setShowGreeting(true);
     }, 2000);
 
@@ -561,8 +563,8 @@ export default function GlobalAiChat() {
             zIndex: 999
           }}
         >
-          Pide un deseo! Puedo gestionar tu inventario y hacer tus tareas ✨
-          <button className="close-greeting" onClick={() => setShowGreeting(false)}>Ã—</button>
+          ¿Dudas? Preguntame cómo se usa algo, o pedime que haga cambios por vos ✨
+          <button className="close-greeting" onClick={() => setShowGreeting(false)} aria-label="Cerrar">×</button>
         </div>
       )}
 
@@ -581,7 +583,7 @@ export default function GlobalAiChat() {
           right: 'auto',
           transition: isDragging ? 'none' : 'transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
         }}
-        title="Pide un deseo (Arrastrame)"
+        title="Asistente (F7): preguntale cómo se usa algo o pedile cambios. Se puede arrastrar."
       >
         {isOpen ? <i className="fa-solid fa-xmark"></i> : (
           <div className="dragon-ball-stars">

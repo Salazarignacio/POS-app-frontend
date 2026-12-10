@@ -16,6 +16,11 @@ export function irA(destino, navigate) {
   }
 }
 
+/** Abre el cartel de inicio de sesión (si no hay sesión). */
+export function pedirLogin() {
+  window.dispatchEvent(new CustomEvent(EVENTO_PANEL, { detail: "login" }));
+}
+
 /** Abre el centro de ayuda en una pestaña: "guia", "pasos" o "atajos". */
 export function abrirAyuda(pestana = "guia") {
   window.dispatchEvent(new CustomEvent(EVENTO_ABRIR_AYUDA, { detail: pestana }));
