@@ -99,6 +99,9 @@
 }
 
 /* MODO OSCURO */
+body.dark .tab-link:not(.tab-active) {
+  color: var(--n-400);
+}
 body.dark .tab-link:hover:not(.tab-active) {
   background: rgba(var(--acento-rgb), 0.08);
   color: var(--acento);
@@ -288,6 +291,7 @@ input {
 }
 
 .btn-new::before, .btn-print::before, .btn-form-submit::before, .btn-mas::before, .ai-chat-header::before {
+  display: none; /* el brillo de arriba se sacó: botones planos, con un degradé suave */
   content: "";
   position: absolute;
   top: 2px;
@@ -330,6 +334,7 @@ input {
 }
 
 .btn-cancel::before {
+  display: none; /* sin brillo, igual que los demás botones */
   content: "";
   position: absolute;
   top: 1px;
@@ -1469,6 +1474,7 @@ body.dark .input-soft:focus {
 }
 
 /* AI Global Floating Styles */
+/* Botón del asistente: toma el color de la paleta elegida */
 .ai-floating-button {
   position: fixed;
   bottom: 25px;
@@ -1476,48 +1482,47 @@ body.dark .input-soft:focus {
   width: 60px;
   height: 60px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #ffcc33 0%, #ff8800 70%, #d35400 100%);
-  color: white;
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  box-shadow: 
-    0 4px 15px rgba(0, 0, 0, 0.2), 
-    inset -4px -4px 10px rgba(0, 0, 0, 0.2), 
-    inset 4px 4px 10px rgba(255, 255, 255, 0.4);
+  background: linear-gradient(140deg, var(--acento) 0%, var(--acento-oscuro) 100%);
+  color: var(--texto-sobre-ppal, #fff);
+  border: none;
+  box-shadow:
+    0 10px 24px -6px rgba(var(--acento-rgb), 0.55),
+    0 2px 6px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
   z-index: 1000;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
+  font-size: 1.35rem;
   transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   animation: bounceIn 1.2s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-  overflow: hidden;
 }
 
-/* BRILLO ESFÃ‰RICO (GLOSS) */
-.ai-floating-button::before {
+/* Un halo suave que respira, para que se note que está disponible */
+.ai-floating-button::after {
   content: "";
   position: absolute;
-  top: 5px;
-  left: 10px;
-  width: 30px;
-  height: 15px;
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.6) 0%, transparent 100%);
+  inset: -5px;
   border-radius: 50%;
-  transform: rotate(-15deg);
+  border: 2px solid rgba(var(--acento-rgb), 0.35);
+  animation: aiHalo 3.2s ease-in-out infinite;
   pointer-events: none;
 }
-
-.dragon-ball-stars {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2px;
-  transform: scale(0.7);
+.ai-floating-button.active::after {
+  display: none;
+}
+@keyframes aiHalo {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.12); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-floating-button::after { animation: none; }
 }
 
-.dragon-ball-stars i {
-  color: #e74c3c;
-  font-size: 0.8rem;
-  filter: drop-shadow(0 0 2px rgba(0,0,0,0.2));
+.ai-orbe {
+  display: flex;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.2));
 }
 
 @keyframes bounceIn {
@@ -1655,6 +1660,7 @@ body.dark .input-soft:focus {
 }
 
 .btn-confirm-save::before {
+  display: none; /* sin brillo, igual que los demás botones */
   content: "";
   position: absolute;
   top: 2px;
@@ -2422,8 +2428,9 @@ body.dark .btn-camera-scan-input:hover {
   background-color: var(--n-800) !important;
 }
 
-/* Ocultar botón de escaneo con cámara en laptop y escritorio (> 900px) */
-@media (min-width: 901px) {
+/* La cámara solo tiene sentido en tablet y celular: se oculta donde se usa mouse o touchpad
+   (notebook y escritorio, sin importar el ancho de la ventana) */
+@media (hover: hover) and (pointer: fine) {
   .btn-camera-scan-input,
   .camera-scan-btn {
     display: none !important;

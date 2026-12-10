@@ -769,7 +769,7 @@ background-color: red; */
   }
 
   .ticket-title {
-    font-size: 1.15rem !important;
+    font-size: 0.72rem !important;
     margin-bottom: 0.3rem !important;
   }
 
@@ -1081,4 +1081,191 @@ background-color: red; */
   color: inherit;
   border: 1px solid rgba(128, 128, 128, 0.35);
   padding: 2px 8px;
+}
+
+/* ============================================================
+   Pulido visual del resumen de venta y del carrito vacío
+   ============================================================ */
+
+/* Título chico, como etiqueta: el protagonista es el total */
+.t-page .ticket-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  text-align: left;
+  opacity: 0.6;
+  margin: 0.25rem 0 -0.6rem 0.2rem;
+}
+
+/* Quién, a qué hora y cuántos artículos: en una sola línea de chips */
+.ticket-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px dashed rgba(0, 0, 0, 0.08);
+}
+.dark .ticket-meta {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+.ticket-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: rgba(var(--acento-rgb), 0.1);
+  color: var(--font-color);
+}
+.ticket-chip i {
+  color: var(--acento);
+  font-size: 0.78rem;
+}
+.ticket-chip .ticket-iniciar {
+  font-size: 0.8rem;
+}
+
+/* Total grande y con el color de la paleta */
+.t-page .ticket-row.total {
+  align-items: baseline;
+  font-size: 1.15rem;
+  font-weight: 700;
+  padding-top: 0.6rem;
+}
+.t-page .ticket-row.total strong {
+  font-size: 2.4rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--acento);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Botón Cobrar: plano, con degradé suave, ícono y el monto */
+.ticket-actions .btn-print {
+  background: linear-gradient(140deg, var(--acento) 0%, var(--acento-oscuro) 100%) !important;
+  box-shadow: 0 12px 26px -10px rgba(var(--acento-rgb), 0.7) !important;
+}
+.btn-cobrar-icono {
+  font-size: 1.9rem;
+  opacity: 0.95;
+  position: relative;
+  z-index: 10;
+}
+.btn-cobrar-monto {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  margin-left: 2px;
+}
+.btn-print:disabled .btn-cobrar-icono {
+  opacity: 0.5;
+}
+
+/* Carrito vacío: bienvenida que enseña a vender */
+.carrito-vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  height: 100%;
+  padding: 3rem 1rem;
+  color: var(--font-color);
+}
+.carrito-vacio-icono {
+  width: 84px;
+  height: 84px;
+  border-radius: 24px;
+  display: grid;
+  place-items: center;
+  font-size: 2.2rem;
+  color: var(--acento);
+  background: rgba(var(--acento-rgb), 0.1);
+  box-shadow: inset 0 0 0 1px rgba(var(--acento-rgb), 0.18);
+  margin-bottom: 1.1rem;
+}
+.carrito-vacio h4 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  margin: 0 0 0.35rem;
+}
+.carrito-vacio p {
+  font-size: 0.9rem;
+  opacity: 0.6;
+  margin: 0 0 1.1rem;
+}
+.carrito-vacio-pasos {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.carrito-vacio-pasos li {
+  font-size: 0.8rem;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--white-black);
+  opacity: 0.85;
+}
+.carrito-vacio-pasos kbd {
+  font-size: 0.72rem;
+  padding: 1px 6px;
+  border-radius: 5px;
+  margin-right: 4px;
+  background: rgba(var(--acento-rgb), 0.15);
+  color: var(--acento);
+  box-shadow: none;
+  font-weight: 700;
+}
+
+/* Cobrar sin productos: tenue, con el color de la paleta (no un bloque gris) */
+.ticket-actions .btn-print:disabled {
+  background: rgba(var(--acento-rgb), 0.1) !important;
+  color: rgba(var(--acento-rgb), 0.55) !important;
+  box-shadow: inset 0 0 0 1px rgba(var(--acento-rgb), 0.18) !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+.ticket-actions .btn-print:disabled kbd {
+  background: rgba(var(--acento-rgb), 0.12);
+}
+
+/* Edición: acciones múltiples apagadas, como contorno punteado (no un bloque gris) */
+.btn-vacio,
+.btn.btn-vacio:disabled {
+  background: transparent !important;
+  border: 1px dashed rgba(var(--acento-rgb), 0.45) !important;
+  color: rgba(var(--acento-rgb), 0.75) !important;
+  opacity: 1 !important;
+  box-shadow: none !important;
+  filter: none !important;
+  border-radius: 999px;
+}
+.dark .btn-vacio,
+.dark .btn.btn-vacio:disabled {
+  opacity: 0.85 !important;
+}
+
+/* Stock en la lista de productos: un chip; en cero o negativo, en rojo suave */
+.stock-chip {
+  display: inline-block;
+  min-width: 34px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: rgba(var(--acento-rgb), 0.1);
+}
+.stock-chip.sin-stock {
+  background: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
+}
+.dark .stock-chip.sin-stock {
+  color: #f87171;
 }

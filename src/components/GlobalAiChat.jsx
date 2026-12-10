@@ -14,6 +14,8 @@ import { irA } from '../ayuda/destino';
 import '../style/Ayuda.css';
 
 
+const SUGERENCIAS = ["¿Cómo cierro la caja?", "¿Cuánto vendí hoy?", "¿Dónde cargo el Excel del proveedor?", "Aumentá 10% las galletitas"];
+
 export default function GlobalAiChat() {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
@@ -586,12 +588,9 @@ export default function GlobalAiChat() {
         title="Asistente (F7): preguntale cómo se usa algo o pedile cambios. Se puede arrastrar."
       >
         {isOpen ? <i className="fa-solid fa-xmark"></i> : (
-          <div className="dragon-ball-stars">
-            <i className="fa-solid fa-star"></i>
-            <i className="fa-solid fa-star"></i>
-            <i className="fa-solid fa-star"></i>
-            <i className="fa-solid fa-star"></i>
-          </div>
+          <span className="ai-orbe" aria-hidden="true">
+            <i className="fa-solid fa-wand-magic-sparkles"></i>
+          </span>
         )}
       </button>
 
@@ -609,7 +608,7 @@ export default function GlobalAiChat() {
           <div className="ai-chat-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
               <i className="fa-solid fa-wand-magic-sparkles me-2"></i>
-              Asistente de Deseos
+              Asistente
             </div>
             <button 
               onClick={() => setIsOpen(false)} 
@@ -632,9 +631,27 @@ export default function GlobalAiChat() {
           <div className="ai-chat-body" style={{ display: 'flex', flexDirection: 'column', height: '350px' }}>
             <div className="chat-messages-container" style={{ flex: 1, overflowY: 'auto', marginBottom: '15px', display: 'flex', flexDirection: 'column', gap: '10px', paddingRight: '5px' }}>
               {history.length === 0 ? (
-                <p className="small opacity-75 text-center my-auto">
-                  Preguntame cómo se usa algo ("¿cómo cierro la caja?") o pedime que haga algo ("aumentá 10% las galletitas").
-                </p>
+                <div className="ai-bienvenida my-auto">
+                  <span className="ai-bienvenida-icono" aria-hidden="true">
+                    <i className="fa-solid fa-wand-magic-sparkles"></i>
+                  </span>
+                  <p>Preguntame cómo se usa algo o pedime que haga algo por vos.</p>
+                  {/* Tocar un ejemplo solo lo escribe: se manda con Enter (así nada cambia sin querer) */}
+                  <div className="ai-sugerencias">
+                    {SUGERENCIAS.map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => {
+                          setPrompt(s);
+                          chatInputRef.current?.focus();
+                        }}
+                      >
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               ) : (
                 history.map((msg, index) => (
                   <div key={index} className="ai-message-bubble" style={{ 
