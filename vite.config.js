@@ -11,23 +11,20 @@ export default defineConfig({
       srcDir: 'src',
       filename: 'sw.js',
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'mask-icon.svg'],
+      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'logo.svg'],
       manifest: {
-        name: 'POS System',
+        name: 'Sistema POS para comercios',
         short_name: 'POS',
-        description: 'Point of Sale Application',
+        description: 'Punto de venta para kioscos y almacenes',
+        lang: 'es',
         theme_color: '#ffffff',
+        // Fondo de la pantalla de carga al abrir la app instalada: el mismo tinta del logo
+        background_color: '#0f172a',
         icons: [
-          {
-            src: 'icon.png',
-            sizes: '192x192',
-            type: 'image/png'
-          },
-          {
-            src: 'icon.png',
-            sizes: '512x512',
-            type: 'image/png'
-          }
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
+          // Para Android: fondo a sangre, el sistema lo recorta en círculo o gota
+          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
         ]
       }
     })
