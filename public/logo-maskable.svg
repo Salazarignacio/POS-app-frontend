@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Versión "maskable": fondo a sangre para los íconos que el sistema recorta en círculo o gota -->
+  <rect width="512" height="512" fill="#0f172a"/>
+  <path fill="#f59e0b" d="M136 114a18 18 0 0 1 18-18h204a18 18 0 0 1 18 18v284l-20 22-20-22-20 22-20-22-20 22-20-22-20 22-20-22-20 22-20-22-20 22-20-22z"/>
+  <g fill="#0f172a">
+    <rect x="175" y="286" width="18" height="64" rx="3"/>
+    <rect x="205" y="250" width="30" height="100" rx="3"/>
+    <rect x="247" y="214" width="14" height="136" rx="3"/>
+    <rect x="273" y="178" width="30" height="172" rx="3"/>
+    <rect x="315" y="142" width="22" height="208" rx="3"/>
+  </g>
+</svg>
